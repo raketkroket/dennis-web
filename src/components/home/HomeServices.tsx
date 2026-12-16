@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { useStudy } from './useStudy';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../i18n/useLanguage';
 import { photoLibrary } from '../../content/photoLibrary';
 import { photoAlt } from '../../content/photoAlt';
 import { pagePhotoAlt, usePagePhoto } from '../../content/pagePhotos';
+import { useStudy } from './useStudy';
 
 // An index of what Denra does. Pointing at a line shows a finished room of that kind.
 export default function HomeServices() {
@@ -12,9 +12,7 @@ export default function HomeServices() {
   const chosenPhoto = usePagePhoto('homeServices');
   const [active, setActive] = useState(0);
   const study = useStudy();
-  // Study C: a photo that follows the pointer over the index.
-  const [follow, setFollow] = useState<{ x: number; y: number; on: boolean }>({ x: 0, y: 0, on: false });
-  const onMove = (event: React.PointerEvent) => setFollow({ x: event.clientX + 28, y: event.clientY - 150, on: true });
+  const specHead = t('studio.specHead').split('|');
   const services = [
     { title: t('studio.sBathroom'), desc: t('marketing.bathroomServiceDesc'), path: '/badkamerrenovatie', photo: 'badkamer-5' },
     { title: t('studio.sToilet'), desc: t('marketing.toiletServiceDesc'), path: '/wc-renovatie', photo: 'wc-72934' },
@@ -42,11 +40,17 @@ export default function HomeServices() {
               <img key={photo.src} src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1024px) 36vw, 1px" alt={index === active ? photo.alt : ''} aria-hidden={index !== active} data-on={index === active} width={1086} height={1448} loading="lazy" decoding="async" />
             ))}
           </div>
-          <ol className="st-index" onPointerMove={study === 'c' ? onMove : undefined} onPointerLeave={study === 'c' ? () => setFollow((current) => ({ ...current, on: false })) : undefined}>
+          <div className="st-index-col">
+          {study === 'e' && (
+            <div className="st-spec-head st-label" aria-hidden="true">
+              <span>{specHead[0]}</span><span>{specHead[1]}</span><span className="hidden lg:block">{specHead[2]}</span>
+            </div>
+          )}
+          <ol className="st-index">
             {services.map((service, index) => (
               <li key={service.title}>
                 <Link to={service.path} onMouseEnter={() => setActive(index)} onFocus={() => setActive(index)}>
-                  <span className="st-index-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="st-index-num" aria-hidden="true" data-post={study === 'e' ? specHead[0] : undefined}>{String(index + 1).padStart(2, '0')}</span>
                   <span className="st-index-title">{service.title}</span>
                   <span className="st-index-desc">{service.desc}</span>
                   <img className="st-index-thumb" src={photos[index].src} srcSet={photos[index].srcSet} sizes="64px" alt="" width={64} height={80} loading="lazy" decoding="async" />
@@ -55,11 +59,7 @@ export default function HomeServices() {
               </li>
             ))}
           </ol>
-          {study === 'c' && (
-            <div className="st-follow" data-on={follow.on} style={{ '--fx': `${follow.x}px`, '--fy': `${follow.y}px` } as React.CSSProperties} aria-hidden="true">
-              {photos.map((photo, index) => <img key={photo.src} src={photo.src} srcSet={photo.srcSet} sizes="260px" alt="" data-on={index === active} width={260} height={325} decoding="async" />)}
-            </div>
-          )}
+          </div>
         </div>
       </div>
     </section>

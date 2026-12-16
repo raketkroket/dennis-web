@@ -51,8 +51,8 @@ export default function HomeProjects() {
                     <div>
                       <h3 className="st-work-title">{title}</h3>
                       <p className="st-work-meta">
-                        <span>{category(project.category)}</span>
-                        {project.location && <span>{project.location}</span>}
+                        <span data-k={t('studio.capKind')}>{category(project.category)}</span>
+                        {project.location && <span data-k={t('studio.capPlace')}>{project.location}</span>}
                       </p>
                     </div>
                     <span className="st-arrow" aria-hidden="true">↗</span>
