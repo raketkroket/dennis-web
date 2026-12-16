@@ -26,7 +26,7 @@ export default function HomeCalculator() {
           <Link to="/configurator" className="st-btn mt-10">{t('studio.calcCta')} <span className="st-arrow" aria-hidden="true">↗</span></Link>
         </div>
 
-        <figure className="col-span-12 lg:col-span-8 lg:col-start-5 xl:col-span-7 xl:col-start-6">
+        <figure className="st-calc-figure col-span-12 lg:col-span-8 lg:col-start-5 xl:col-span-7 xl:col-start-6">
           <div className="st-compare" style={{ '--split': `${split}%` } as React.CSSProperties}>
             <img src={shell.img.src} srcSet={Object.values(shell.sources)[0]} sizes={sizes} alt="" width={2000} height={1500} loading="lazy" decoding="async" />
             <img className="st-compare-top" src={finished.img.src} srcSet={Object.values(finished.sources)[0]} sizes={sizes} alt={t('studio.calcModelAlt')} width={2000} height={1500} loading="lazy" decoding="async" />

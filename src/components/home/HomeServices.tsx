@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useStudy } from './useStudy';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../i18n/useLanguage';
 import { photoLibrary } from '../../content/photoLibrary';
@@ -10,6 +11,10 @@ export default function HomeServices() {
   const { t, language } = useLanguage();
   const chosenPhoto = usePagePhoto('homeServices');
   const [active, setActive] = useState(0);
+  const study = useStudy();
+  // Study C: a photo that follows the pointer over the index.
+  const [follow, setFollow] = useState<{ x: number; y: number; on: boolean }>({ x: 0, y: 0, on: false });
+  const onMove = (event: React.PointerEvent) => setFollow({ x: event.clientX + 28, y: event.clientY - 150, on: true });
   const services = [
     { title: t('studio.sBathroom'), desc: t('marketing.bathroomServiceDesc'), path: '/badkamerrenovatie', photo: 'badkamer-5' },
     { title: t('studio.sToilet'), desc: t('marketing.toiletServiceDesc'), path: '/wc-renovatie', photo: 'wc-72934' },
@@ -24,7 +29,7 @@ export default function HomeServices() {
     : { src: service.image.src, srcSet: service.image.srcSet, alt: service.alt });
 
   return (
-    <section className="st-sec bg-c-eae6de" aria-labelledby="st-services-title">
+    <section className="st-sec st-services-sec bg-c-eae6de" aria-labelledby="st-services-title">
       <div className="st-wrap">
         <div className="st-grid gap-y-6">
           <p className="st-label col-span-12 md:col-span-3 md:pt-3">{t('studio.servicesLabel')}</p>
@@ -37,7 +42,7 @@ export default function HomeServices() {
               <img key={photo.src} src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 1024px) 36vw, 1px" alt={index === active ? photo.alt : ''} aria-hidden={index !== active} data-on={index === active} width={1086} height={1448} loading="lazy" decoding="async" />
             ))}
           </div>
-          <ol className="st-index">
+          <ol className="st-index" onPointerMove={study === 'c' ? onMove : undefined} onPointerLeave={study === 'c' ? () => setFollow((current) => ({ ...current, on: false })) : undefined}>
             {services.map((service, index) => (
               <li key={service.title}>
                 <Link to={service.path} onMouseEnter={() => setActive(index)} onFocus={() => setActive(index)}>
@@ -50,6 +55,11 @@ export default function HomeServices() {
               </li>
             ))}
           </ol>
+          {study === 'c' && (
+            <div className="st-follow" data-on={follow.on} style={{ '--fx': `${follow.x}px`, '--fy': `${follow.y}px` } as React.CSSProperties} aria-hidden="true">
+              {photos.map((photo, index) => <img key={photo.src} src={photo.src} srcSet={photo.srcSet} sizes="260px" alt="" data-on={index === active} width={260} height={325} decoding="async" />)}
+            </div>
+          )}
         </div>
       </div>
     </section>

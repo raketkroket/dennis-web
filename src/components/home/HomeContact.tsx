@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../i18n/useLanguage';
 import { useSiteContent } from '../../content/SiteContentProvider';
+import { useStudy } from './useStudy';
 
 // The one dark band: every way to reach Denra, and where Denra works.
 export default function HomeContact() {
@@ -15,6 +16,7 @@ export default function HomeContact() {
     { label: t('studio.contactCalc'), value: t('studio.contactCalcValue'), href: '/configurator', route: true },
   ];
   const areas = business.serviceAreas;
+  const study = useStudy();
 
   return (
     <section className="st-dark st-sec" aria-labelledby="st-contact-title">
@@ -43,6 +45,11 @@ export default function HomeContact() {
           })}
         </ul>
 
+        {study === 'c' && (
+          <div className="st-marquee col-span-12" aria-hidden="true">
+            <div>{[...areas, ...areas].map((area, index) => <span key={`${area}-${index}`}>{area}</span>)}</div>
+          </div>
+        )}
         <div className="col-span-12 grid gap-8 border-t border-c-f7f5f0/20 pt-8 md:grid-cols-12 md:gap-x-[var(--st-gap)]">
           <p className="st-label md:col-span-3">{t('studio.contactRegions')}</p>
           <p className="st-serif text-[1.35rem] leading-[1.45] text-c-f7f5f0/90 md:col-span-6">
