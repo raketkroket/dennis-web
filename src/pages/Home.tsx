@@ -2,31 +2,29 @@ import React from 'react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import HeroSection from '../components/HeroSection';
-import TrustBar from '../components/TrustBar';
-import ServicesSection from '../components/ServicesSection';
-import ProjectsSection from '../components/ProjectsSection';
-import StatsSection from '../components/StatsSection';
-import ReviewsSection from '../components/ReviewsSection';
-import CTASection from '../components/CTASection';
-import FaqList from '../components/FaqList';
+import HomeIntro from '../components/home/HomeIntro';
+import HomeProjects from '../components/home/HomeProjects';
+import HomeServices from '../components/home/HomeServices';
+import HomeCalculator from '../components/home/HomeCalculator';
+import HomeReviews from '../components/home/HomeReviews';
+import HomeContact from '../components/home/HomeContact';
 import WhatsAppButton from '../components/WhatsAppButton';
 
 export default function Home() {
   return (
-    <>
+    <div className="st">
       <Header />
       <main id="main" tabIndex={-1}>
         <HeroSection />
-        <TrustBar />
-        <ServicesSection />
-        <StatsSection />
-        <ReviewsSection preview />
-        <ProjectsSection />
-        <FaqList pages={['algemeen', 'badkamer', 'wc']} id="home-faq" />
-        <CTASection />
+        <HomeIntro />
+        <HomeProjects />
+        <HomeServices />
+        <HomeCalculator />
+        <HomeReviews />
+        <HomeContact />
       </main>
       <Footer />
       <WhatsAppButton />
-    </>
+    </div>
   );
 }

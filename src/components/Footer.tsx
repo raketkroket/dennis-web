@@ -1,216 +1,74 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Instagram, Facebook, MessageCircle, Phone, Mail, MapPin } from 'lucide-react';
-// 320 px wide is enough for the logo on sharp screens (it shows at about 90 px).
-import logo from '../../fotos/Denralogo.png?w=320&format=webp';
-import tiktokIcon from '../../fotos/tiktokicon.png?w=80&format=webp';
+// The logo without its empty margin; 444 px wide is enough for sharp screens.
+import logo from '../assets/denra-logo.png?w=444&format=webp';
 import { useLanguage } from '../i18n/useLanguage';
 import { useSiteContent } from '../content/SiteContentProvider';
-
-const locaties = [
-  'Almere',
-  'Amsterdam',
-  'Amstelveen',
-  'Lelystad',
-  "'t Gooi",
-  'Haarlem',
-  'Blaricum',
-  'Hilversum',
-  'Laren',
-  'Weesp',
-  'Muiden',
-  'Eemnes',
-  'Diemen',
-  'Muiderberg',
-  'Naarden',
-  'Amersfoort',
-];
 
 export default function Footer() {
   const { t, language } = useLanguage();
   const { business } = useSiteContent();
-  const diensten = [
-    { label: t('form.bathroom'), path: '/badkamerrenovatie' }, { label: t('form.toilet'), path: '/wc-renovatie' }, { label: t('form.interior'), path: '/binnenrenovatie' }, { label: t('site.costGuide'), path: '/badkamer-renovatie-kosten' }, { label: t('form.plastering'), path: '/binnenrenovatie' }, { label: t('form.floors'), path: '/binnenrenovatie' }, { label: t('form.painting'), path: '/binnenrenovatie' }, { label: t('form.ceiling'), path: '/binnenrenovatie' },
+  const services = [
+    { label: t('studio.sBathroom'), path: '/badkamerrenovatie' },
+    { label: t('studio.sToilet'), path: '/wc-renovatie' },
+    { label: t('nav.interior'), path: '/binnenrenovatie' },
+    { label: t('studio.costs'), path: '/badkamer-renovatie-kosten' },
   ];
-  const regionPages = language === 'en'
+  const company = [
+    { label: t('nav.projects'), path: '/projecten' },
+    { label: t('nav.reviews'), path: '/ervaringen' },
+    { label: t('nav.about'), path: '/over-ons' },
+    { label: t('nav.contact'), path: '/contact' },
+    { label: t('common.calculatePrice'), path: '/configurator' },
+  ];
+  // The region pages, so visitors and search engines can reach them.
+  const local = language === 'en'
     ? [{ label: 'Bathroom renovation Almere', path: '/badkamer-renovatie-almere' }, { label: 'Bathroom renovation Amsterdam', path: '/badkamer-renovatie-amsterdam' }, { label: 'Toilet renovation Almere', path: '/wc-renovatie-almere' }, { label: 'Toilet renovation Amsterdam', path: '/wc-renovatie-amsterdam' }]
     : [{ label: 'Badkamer renovatie Almere', path: '/badkamer-renovatie-almere' }, { label: 'Badkamer renovatie Amsterdam', path: '/badkamer-renovatie-amsterdam' }, { label: 'WC renovatie Almere', path: '/wc-renovatie-almere' }, { label: 'WC renovatie Amsterdam', path: '/wc-renovatie-amsterdam' }];
-  const informatie = [
-    { label: t('nav.about'), path: '/over-ons' }, { label: t('nav.projects'), path: '/projecten' }, { label: t('common.calculatePrice'), path: '/configurator' }, { label: t('nav.contact'), path: '/contact' },
-  ];
+  const socials = [
+    { label: 'Instagram', href: business.instagramUrl },
+    { label: 'Facebook', href: business.facebookUrl },
+    { label: 'TikTok', href: business.tiktokUrl },
+  ].filter((social) => social.href);
+  const column = (title: string, items: { label: string; path: string }[]) => (
+    <nav aria-label={title}>
+      <h2 className="st-label">{title}</h2>
+      <ul>{items.map((item) => <li key={item.label}><Link to={item.path}>{item.label}</Link></li>)}</ul>
+    </nav>
+  );
+
   return (
-    <footer className="bg-transparent text-c-5f544a border-t border-c-5c5147/12">
-      <div className="max-w-7xl mx-auto px-6 lg:px-8 py-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 lg:gap-10">
-          {/* Brand */}
-          <div className="lg:col-span-2">
-            <div className="mb-5 flex flex-col items-start gap-3">
-              <img loading="lazy" decoding="async" src={logo} alt="DENRA Badkamers" width={320} height={215} className="h-12 w-auto object-contain" />
-              <div className="flex items-center gap-3">
-                <span className="denra-line" />
-                <div className="denra-label">{t('shared.footerTagline')}</div>
-              </div>
-            </div>
-            <p className="text-sm text-c-5f544a leading-relaxed max-w-sm mb-6">
-              {t('shared.footerDescription')}
-            </p>
-            <p className="text-xs text-c-71665b mb-6">
-              {t('shared.performedBy')} <span className="text-c-1d1712 font-medium">{business.legalName}</span>
-            </p>
-            <div className="flex items-center gap-4">
-              <a
-                href={business.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="DENRA Instagram"
-                className="w-10 h-10 rounded-sm border border-c-5c5147/15 flex items-center justify-center text-c-71665b hover:border-c-5c5147/30 hover:text-c-1d1712 transition-all duration-200"
-              >
-                <Instagram size={16} />
-              </a>
-              <a
-                href={business.facebookUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="DENRA Facebook"
-                className="w-10 h-10 rounded-sm border border-c-5c5147/15 flex items-center justify-center text-c-71665b hover:border-c-5c5147/30 hover:text-c-1d1712 transition-all duration-200"
-              >
-                <Facebook size={16} />
-              </a>
-              <a
-                href={`https://wa.me/${business.whatsappNumber}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={t('common.whatsappDenra')}
-                className="w-10 h-10 rounded-sm border border-c-5c5147/15 flex items-center justify-center text-c-71665b hover:border-c-5c5147/30 hover:text-c-1d1712 transition-all duration-200"
-              >
-                <MessageCircle size={16} />
-              </a>
-              <a
-                href={business.tiktokUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="DENRA op TikTok"
-                className="w-10 h-10 rounded-sm overflow-hidden transition-opacity duration-200 hover:opacity-75"
-              >
-                <img loading="lazy" decoding="async" src={tiktokIcon} alt="" width={40} height={40} className="w-full h-full object-cover" />
-              </a>
-            </div>
-          </div>
-
-          {/* Diensten */}
-          <div>
-            <h3 className="denra-label mb-5">{t('shared.services')}</h3>
-            <ul className="space-y-3">
-              {diensten.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    to={item.path}
-                    className="text-sm text-c-5f544a hover:text-c-1d1712 transition-colors duration-200"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Informatie */}
-          <div>
-            <h3 className="denra-label mb-5">{t('shared.legalInformation')}</h3>
-            <ul className="space-y-3">
-              {informatie.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    to={item.path}
-                    className="text-sm text-c-5f544a hover:text-c-1d1712 transition-colors duration-200"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h3 className="denra-label mb-5">{t('nav.contact')}</h3>
-            <ul className="space-y-4">
-              <li>
-                <a
-                  href={`tel:${business.phoneLink}`}
-                  className="flex items-center gap-3 text-sm text-c-5f544a hover:text-c-1d1712 transition-colors duration-200"
-                >
-                  <Phone size={14} className="text-c-5c5147 shrink-0" />
-                  {business.phoneDisplay}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`mailto:${business.email}`}
-                  className="flex items-center gap-3 text-sm text-c-5f544a hover:text-c-1d1712 transition-colors duration-200"
-                >
-                  <Mail size={14} className="text-c-5c5147 shrink-0" />
-                  {business.email}
-                </a>
-              </li>
-              <li className="flex items-start gap-3 text-sm text-c-5f544a">
-                <MapPin size={14} className="text-c-5c5147 shrink-0 mt-0.5" />
-                <span>{language === 'en' ? business.addressEn || business.addressNl : business.addressNl}</span>
-              </li>
-            </ul>
-            <div className="mt-6">
-              <h4 className="denra-label mb-3">{t('shared.regions')}</h4>
-              <div className="flex flex-wrap gap-1.5">
-                {locaties.map((loc) => (
-                  <span
-                    key={loc}
-                    className="text-xs text-c-5f544a bg-c-e5ddcf border border-c-5c5147/12 px-2.5 py-1 rounded-sm"
-                  >
-                    {loc}
-                  </span>
-                ))}
-              </div>
-              {/* The region pages, so visitors and search engines can reach them. */}
-              <ul className="mt-3 space-y-1.5">
-                {regionPages.map((page) => (
-                  <li key={page.path}>
-                    <Link to={page.path} className="text-xs text-c-5f544a underline decoration-c-5c5147/30 underline-offset-4 transition-colors duration-200 hover:text-c-1d1712">
-                      {page.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <a
-              href={`https://wa.me/${business.whatsappNumber}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="denra-button-primary mt-6 w-full"
-            >
-              <MessageCircle size={16} />
-              {t('common.whatsappUs')}
-            </a>
-            <Link
-              to="/algemene-voorwaarden"
-              className="denra-button-secondary mt-3 w-full"
-            >
-              {t('shared.terms')}
-            </Link>
-          </div>
+    <footer className="st st-foot">
+      <div className="st-wrap st-grid gap-y-12 pb-10 pt-[clamp(64px,8vw,112px)]">
+        <div className="col-span-12 lg:col-span-4">
+          <img loading="lazy" decoding="async" src={logo} alt="DENRA Badkamers" width={444} height={119} className="h-9 w-auto" />
+          <p className="st-serif mt-6 max-w-[16em] text-[1.45rem] leading-snug">{t('studio.footerTagline')}</p>
+          <p className="mt-6 text-[14px] leading-7 text-c-4a443d">
+            <a href={`tel:${business.phoneLink}`} className="hover:text-c-272521">{business.phoneDisplay}</a><br />
+            <a href={`mailto:${business.email}`} className="hover:text-c-272521">{business.email}</a><br />
+            {language === 'en' ? business.addressEn || business.addressNl : business.addressNl}
+          </p>
+        </div>
+        <div className="col-span-6 md:col-span-3 lg:col-span-2">{column(t('studio.navServices'), services)}</div>
+        <div className="col-span-6 md:col-span-3 lg:col-span-2">{column(t('studio.footerCompany'), company)}</div>
+        <div className="col-span-12 md:col-span-4 lg:col-span-3">{column(t('studio.footerLocal'), local)}</div>
+        <div className="col-span-12 md:col-span-2 lg:col-span-1">
+          <h2 className="st-label">{t('studio.footerFollow')}</h2>
+          <ul>{socials.map((social) => <li key={social.label}><a href={social.href} target="_blank" rel="noopener noreferrer">{social.label}</a></li>)}</ul>
         </div>
       </div>
 
-      {/* Sub-footer */}
-      <div className="border-t border-c-5c5147/12">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-c-71665b">
-            &copy; 2026 DENRA. {t('shared.allRightsReserved')}
+      <div className="st-wrap overflow-hidden" aria-hidden="true">
+        <span className="st-wordmark">Denra</span>
+      </div>
+
+      <div className="st-wrap">
+        <div className="flex flex-col gap-3 border-t border-c-272521/15 py-6 text-[12.5px] text-c-6e665c sm:flex-row sm:items-center sm:justify-between">
+          <p>&copy; 2026 DENRA. {t('shared.allRightsReserved')}</p>
+          <p className="flex gap-6">
+            <Link to="/algemene-voorwaarden" className="hover:text-c-272521">{t('shared.terms')}</Link>
+            <a href="#main" className="hover:text-c-272521">{t('studio.footerTop')} ↑</a>
           </p>
-          <div className="flex items-center gap-6">
-            <Link to="/algemene-voorwaarden" className="text-xs text-c-71665b hover:text-c-1d1712 transition-colors duration-200">
-              {t('shared.terms')}
-            </Link>
-          </div>
         </div>
       </div>
     </footer>

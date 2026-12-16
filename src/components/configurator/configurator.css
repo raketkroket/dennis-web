@@ -1,0 +1,173 @@
+/* The price calculator: the room on the left (on top on phones), the steps on
+   the right, the price always in view. Colours are theme variables, so a
+   colour scheme chosen in the admin recolours the calculator too. */
+.cfg {
+  --cfg-stage: rgb(var(--c-e9e1d5));
+  --cfg-soft: rgb(var(--c-f2eee9));
+  --cfg-panel: rgb(var(--c-fffdf9));
+  --cfg-ink: rgb(var(--c-231a12));
+  --cfg-text: rgb(var(--c-4a4037));
+  --cfg-muted: rgb(var(--c-7d7369));
+  --cfg-line: rgb(var(--c-231a12) / 0.13);
+  --cfg-line2: rgb(var(--c-231a12) / 0.28);
+  /* The site's own dark brown marks what is chosen; a warm tint fills it. */
+  --cfg-accent: rgb(var(--c-231a12));
+  --cfg-accent-hover: rgb(var(--c-3a2d23));
+  --cfg-tint: rgb(var(--c-efe6dc));
+  --cfg-ease: cubic-bezier(.2, .7, .1, 1);
+  --cfg-top: var(--header-height, 74px);
+  --cfg-pad: clamp(24px, 2.4vw, 40px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(380px, 31vw, 480px);
+  color: var(--cfg-ink);
+  background: var(--cfg-stage);
+  font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.cfg button { cursor: pointer; }
+.cfg :focus-visible { outline: 1.5px solid var(--cfg-accent); outline-offset: 3px; }
+
+/* stage */
+.cfg-stage {
+  position: sticky; top: var(--cfg-top); height: calc(100svh - var(--cfg-top)); overflow: hidden; touch-action: pan-y;
+  /* soft daylight on the left, shade towards the far corner */
+  background:
+    radial-gradient(80% 70% at 30% 35%, rgb(var(--c-fffdf8) / .55), rgb(var(--c-fffdf8) / 0) 70%),
+    radial-gradient(90% 80% at 100% 100%, rgb(var(--c-231a12) / .07), rgb(var(--c-231a12) / 0) 60%),
+    var(--cfg-stage);
+}
+.cfg-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cfg-title { position: absolute; left: clamp(22px, 5vw, 88px); top: clamp(28px, 6vh, 64px); pointer-events: none; }
+.cfg-title h2, .cfg-title h1 { font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-weight: 500; font-size: clamp(38px, 4vw, 68px); line-height: 1; letter-spacing: -.01em; }
+.cfg-title p { margin-top: 12px; font-size: 14px; color: var(--cfg-muted); }
+.cfg-note3d { position: absolute; left: clamp(22px, 5vw, 88px); bottom: 22px; font-size: 12.5px; color: var(--cfg-muted); pointer-events: none; }
+.cfg-views { position: absolute; right: var(--cfg-pad); top: clamp(28px, 6vh, 64px); z-index: 2; display: flex; padding: 3px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--cfg-line2); background: rgb(var(--c-fffdf9) / .5); }
+.cfg-views button { height: 36px; padding: 0 14px; border-radius: 2px; font-size: 13.5px; color: var(--cfg-muted); transition: background-color .3s, color .3s; }
+.cfg-views button[aria-pressed="true"] { background: var(--cfg-ink); color: var(--cfg-panel); }
+.cfg-dims-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .5s; }
+.cfg-dims-lines[data-shown="true"] { opacity: 1; }
+.cfg-dims-lines path { fill: none; stroke: var(--cfg-ink); stroke-width: 1; }
+.cfg-dims-lines text { fill: var(--cfg-ink); font: 500 13px 'DM Sans', sans-serif; text-anchor: middle; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--cfg-stage); stroke-width: 5px; }
+.cfg-handle { position: absolute; left: 0; top: 0; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; cursor: grab; touch-action: none; z-index: 2; }
+.cfg-handle[hidden] { display: none; }
+.cfg-handle[data-dragging] { cursor: grabbing; }
+.cfg-handle .ring { position: absolute; inset: 22px; border-radius: 50%; background: var(--cfg-panel); box-shadow: inset 0 0 0 1.5px var(--cfg-ink), 0 2px 10px rgb(var(--c-231a12) / .18); }
+.cfg-handle .ring::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: var(--cfg-ink); }
+.cfg-handle .pulse { position: absolute; inset: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--cfg-ink); animation: cfg-pulse 2.4s var(--cfg-ease) infinite; }
+.cfg-handle .hint { position: absolute; left: 62px; top: 25px; font-size: 13px; font-weight: 500; white-space: nowrap; transition: opacity .4s; }
+.cfg-handle[data-touched="true"] .hint, .cfg-handle[data-touched="true"] .pulse { opacity: 0; animation: none; }
+@keyframes cfg-pulse { 0% { transform: scale(.6); opacity: .7; } 100% { transform: scale(1.6); opacity: 0; } }
+
+/* panel */
+.cfg-panel { position: sticky; top: var(--cfg-top); display: flex; flex-direction: column; height: calc(100svh - var(--cfg-top)); background: var(--cfg-panel); box-shadow: -1px 0 0 var(--cfg-line), -30px 0 60px -40px rgb(var(--c-231a12) / .25); }
+.cfg-head { padding: clamp(28px, 6vh, 64px) var(--cfg-pad) 0; }
+.cfg-steps { list-style: none; display: flex; gap: 4px; padding: 4px; margin: 0; border-radius: 3px; background: var(--cfg-soft); }
+.cfg-steps li { flex: 1; min-width: 0; }
+.cfg-steps button { width: 100%; height: 40px; border-radius: 2px; font-size: 13px; color: var(--cfg-muted); display: flex; align-items: center; justify-content: center; gap: 7px; transition: background-color .35s, color .35s; }
+.cfg-steps button:disabled { cursor: not-allowed; opacity: .55; }
+.cfg-steps button .n { font-size: 12px; }
+.cfg-steps button[data-done="true"] { color: var(--cfg-ink); }
+.cfg-steps button[aria-current="step"] { background: var(--cfg-panel); color: var(--cfg-ink); box-shadow: 0 1px 3px rgb(var(--c-231a12) / .14); }
+.cfg-body { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 30px var(--cfg-pad); scrollbar-width: thin; scrollbar-color: var(--cfg-line2) transparent; }
+.cfg-pane { animation: cfg-in .55s var(--cfg-ease); }
+@keyframes cfg-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.cfg-lede { color: var(--cfg-text); font-size: 15px; line-height: 1.6; max-width: 42ch; }
+.cfg-rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 26px 0 0; padding: 0; border: 0; }
+.cfg-room { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: 20px; min-height: 200px; border-radius: 3px; cursor: pointer; box-shadow: inset 0 0 0 1px var(--cfg-line); transition: box-shadow .3s, background-color .3s; }
+.cfg-room input { position: absolute; opacity: 0; pointer-events: none; }
+.cfg-room:has(:focus-visible) { outline: 1.5px solid var(--cfg-accent); outline-offset: 3px; }
+.cfg-room .nm { font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-size: 34px; font-weight: 500; line-height: 1; }
+.cfg-room .ds { margin-top: 8px; font-size: 13.5px; color: var(--cfg-muted); line-height: 1.4; }
+.cfg-room .pr { margin-top: auto; padding-top: 18px; font-size: 14.5px; font-weight: 500; }
+.cfg-room .pr em { display: block; font-style: normal; font-weight: 400; color: var(--cfg-muted); font-size: 12.5px; }
+.cfg-room:hover { box-shadow: inset 0 0 0 1px var(--cfg-ink); }
+.cfg-room[data-on="true"] { box-shadow: inset 0 0 0 1.5px var(--cfg-accent); background: var(--cfg-tint); }
+.cfg-sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 28px; }
+.cfg-kk { display: block; font-size: 13px; color: var(--cfg-muted); margin-bottom: 8px; }
+.cfg-field .rw { display: grid; grid-template-columns: 38px 1fr auto 38px; align-items: center; height: 60px; border-radius: 3px; background: var(--cfg-soft); box-shadow: inset 0 0 0 1px transparent; transition: box-shadow .3s; }
+.cfg-field .rw:focus-within { box-shadow: inset 0 0 0 1px var(--cfg-ink); }
+.cfg-field[data-invalid="true"] .rw { box-shadow: inset 0 0 0 1px rgb(var(--c-8b6b45)); }
+.cfg-field .st { height: 100%; font-size: 20px; color: var(--cfg-text); }
+.cfg-field .st:hover { color: var(--cfg-ink); }
+.cfg-field input { width: 100%; min-width: 0; text-align: right; font-size: 26px; font-weight: 300; letter-spacing: -.03em; background: none; border: 0; outline: 0; padding: 0 4px 0 0; color: inherit; }
+.cfg-field .u { font-size: 13px; color: var(--cfg-muted); }
+.cfg-field .err { margin-top: 6px; font-size: 13px; line-height: 1.4; color: rgb(var(--c-8b6b45)); }
+.cfg-area { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--cfg-line); }
+.cfg-area .big { font-size: 52px; font-weight: 300; letter-spacing: -.05em; line-height: 1; white-space: nowrap; }
+.cfg-tip { margin-top: 12px; font-size: 13.5px; line-height: 1.5; color: var(--cfg-muted); }
+.cfg-notice { margin-bottom: 18px; padding: 10px 14px; border-left: 2px solid var(--cfg-accent); background: var(--cfg-tint); font-size: 13.5px; }
+.cfg-group { border: 0; margin: 26px 0 0; padding: 0; }
+.cfg-group:first-of-type { margin-top: 0; }
+.cfg-group legend { font-size: 13px; color: var(--cfg-muted); margin-bottom: 8px; padding: 0; }
+.cfg-opt { display: block; margin-bottom: 6px; border-radius: 3px; cursor: pointer; box-shadow: inset 0 0 0 1px var(--cfg-line); transition: box-shadow .3s, background-color .3s; }
+.cfg-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.cfg-opt:has(:focus-visible) { outline: 1.5px solid var(--cfg-accent); outline-offset: 2px; }
+.cfg-opt .row { display: grid; grid-template-columns: 20px 1fr auto; gap: 12px; align-items: center; padding: 13px 14px; font-size: 15px; }
+.cfg-opt .ck { width: 18px; height: 18px; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--cfg-line2); position: relative; transition: background-color .3s, box-shadow .3s; }
+.cfg-opt .ck::after { content: ""; position: absolute; left: 6px; top: 2.5px; width: 5px; height: 9px; border: solid var(--cfg-panel); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg) scale(0); transition: transform .3s var(--cfg-ease); }
+.cfg-opt .pr { color: var(--cfg-muted); font-size: 14px; white-space: nowrap; }
+.cfg-opt .info { display: block; font-size: 13px; line-height: 1.5; color: var(--cfg-muted); padding: 0 14px 0 46px; overflow: hidden; max-height: 0; transition: max-height .5s var(--cfg-ease), padding .5s var(--cfg-ease); }
+.cfg-opt .info span { display: block; }
+.cfg-opt:hover { box-shadow: inset 0 0 0 1px var(--cfg-line2); }
+.cfg-opt[data-on="true"] { box-shadow: inset 0 0 0 1.5px var(--cfg-accent); background: var(--cfg-tint); }
+.cfg-opt[data-on="true"] .ck { background: var(--cfg-accent); box-shadow: none; }
+.cfg-opt[data-on="true"] .ck::after { transform: rotate(45deg) scale(1); }
+.cfg-opt[data-on="true"] .pr { color: var(--cfg-ink); }
+.cfg-opt[data-on="true"] .info { max-height: 140px; padding-bottom: 13px; }
+.cfg-sum dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; }
+.cfg-sum dl div { padding: 14px; border-radius: 3px; background: var(--cfg-soft); min-width: 0; }
+.cfg-sum dt { font-size: 12.5px; color: var(--cfg-muted); }
+.cfg-sum dd { font-size: 15px; margin: 2px 0 0; }
+.cfg-sum ul { list-style: none; margin: 18px 0 0; padding: 0; }
+.cfg-sum li { display: flex; justify-content: space-between; gap: 20px; padding: 10px 0; font-size: 14.5px; border-bottom: 1px solid var(--cfg-line); }
+.cfg-sum li b { font-weight: 400; white-space: nowrap; }
+.cfg-sum li.none span { color: var(--cfg-muted); }
+.cfg-sum .tot { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 16px; }
+.cfg-sum .tot b { font-size: 30px; font-weight: 300; letter-spacing: -.03em; }
+.cfg-legal { margin-top: 20px; font-size: 12.5px; line-height: 1.6; color: var(--cfg-muted); }
+.cfg-legal p + p { margin-top: 6px; }
+.cfg-restart { margin-top: 18px; font-size: 13.5px; color: var(--cfg-muted); text-decoration: underline; text-underline-offset: 4px; }
+.cfg-restart:hover { color: var(--cfg-ink); }
+.cfg-foot { display: grid; grid-template-columns: auto 1fr; gap: 12px 16px; align-items: end; padding: 18px var(--cfg-pad) 24px; border-top: 1px solid var(--cfg-line); }
+.cfg-price .cfg-kk { margin-bottom: 2px; }
+.cfg-price strong { display: block; font-size: clamp(40px, 3.4vw, 56px); font-weight: 300; letter-spacing: -.05em; line-height: 1; white-space: nowrap; }
+.cfg-nav { display: flex; justify-content: flex-end; gap: 8px; }
+.cfg-back { height: 52px; width: 52px; border-radius: 2px; box-shadow: inset 0 0 0 1px var(--cfg-line2); font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
+.cfg-next { height: 52px; padding: 0 22px; border-radius: 2px; background: var(--cfg-ink); color: var(--cfg-panel); font-size: 14.5px; font-weight: 500; white-space: nowrap; transition: background-color .3s; }
+.cfg-next:hover { background: var(--cfg-accent-hover); }
+.cfg-next .short { display: none; }
+.cfg[data-step="4"] .cfg-nav { grid-column: 1 / -1; }
+.cfg[data-step="4"] .cfg-next { flex: 1; }
+.sr-only-cfg { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 999px) {
+  .cfg { display: block; }
+  .cfg-stage { z-index: 5; height: 46svh; border-bottom: 1px solid var(--cfg-line); }
+  .cfg-title { top: 18px; left: var(--cfg-pad); }
+  .cfg-title h2, .cfg-title h1 { font-size: 24px; }
+  .cfg-title br, .cfg-title p, .cfg-note3d { display: none; }
+  .cfg-views { top: auto; bottom: 12px; right: 12px; }
+  .cfg-views button { height: 32px; padding: 0 12px; }
+  .cfg-panel { position: relative; top: 0; height: auto; z-index: 2; box-shadow: none; }
+  .cfg-head { position: sticky; top: calc(var(--cfg-top) + 46svh); z-index: 3; background: var(--cfg-panel); padding: 14px var(--cfg-pad) 12px; }
+  .cfg-steps button .t { display: none; }
+  .cfg-steps button[aria-current="step"] .t { display: inline; }
+  .cfg-body { overflow: visible; padding: 18px var(--cfg-pad) 36px; }
+  .cfg-room { min-height: 170px; padding: 16px; }
+  .cfg-room .nm { font-size: 30px; }
+  .cfg-foot { position: sticky; bottom: 0; z-index: 4; background: var(--cfg-panel); padding: 12px var(--cfg-pad) calc(12px + env(safe-area-inset-bottom)); grid-template-columns: 1fr auto; box-shadow: 0 -1px 0 var(--cfg-line), 0 -20px 30px rgb(var(--c-fffdf9) / .9); }
+  .cfg-price strong { font-size: 36px; }
+  .cfg[data-step="4"] .cfg-nav { grid-column: auto; }
+  .cfg[data-step="4"] .cfg-price strong { font-size: 30px; }
+  .cfg-next { padding: 0 18px; }
+  .cfg-next .long { display: none; }
+  .cfg-next .short { display: inline; }
+}
+@media (max-width: 380px) {
+  .cfg-sum dl { grid-template-columns: 1fr 1fr; }
+  .cfg-area .big { font-size: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cfg-pane, .cfg-handle .pulse { animation: none; }
+}

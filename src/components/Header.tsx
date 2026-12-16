@@ -1,197 +1,156 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Calculator, Menu, X, MessageCircle } from 'lucide-react';
-import { m, AnimatePresence } from 'framer-motion';
-// 320 px wide is enough for the logo on sharp screens (it shows at about 90 px).
-import logo from '../../fotos/Denralogo.png?w=320&format=webp';
+// The logo without its empty margin; 444 px wide is enough for sharp screens.
+import logo from '../assets/denra-logo.png?w=444&format=webp';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useLanguage } from '../i18n/useLanguage';
 import { useSiteContent } from '../content/SiteContentProvider';
 
 export default function Header() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const { t } = useLanguage();
   const { business } = useSiteContent();
-  const navLinks = [
-    { label: t('nav.home'), path: '/' },
-    { label: t('nav.bathroom'), path: '/badkamerrenovatie' },
-    { label: t('nav.toilet'), path: '/wc-renovatie' },
+  // Over the film at the top of the home page the header is clear; it turns to paper once you scroll.
+  const overFilm = location.pathname === '/';
+  const [scrolled, setScrolled] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const servicesRef = useRef<HTMLDivElement>(null);
+
+  const services = [
+    { label: t('studio.sBathroom'), path: '/badkamerrenovatie' },
+    { label: t('studio.sToilet'), path: '/wc-renovatie' },
     { label: t('nav.interior'), path: '/binnenrenovatie' },
+    { label: t('studio.costs'), path: '/badkamer-renovatie-kosten' },
+  ];
+  const links = [
     { label: t('nav.projects'), path: '/projecten' },
-    { label: t('nav.reviews'), path: '/ervaringen' },
     { label: t('nav.about'), path: '/over-ons' },
     { label: t('nav.contact'), path: '/contact' },
   ];
 
   useEffect(() => {
-    const onScroll = () => {
-      const nextIsScrolled = window.scrollY > 12;
-      setIsScrolled((currentIsScrolled) => currentIsScrolled === nextIsScrolled ? currentIsScrolled : nextIsScrolled);
-    };
-    window.addEventListener('scroll', onScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   useEffect(() => {
-    setMobileOpen(false);
+    setDrawerOpen(false);
+    setServicesOpen(false);
   }, [location.pathname]);
 
+  // The services menu closes on Escape and on a click or focus outside it.
   useEffect(() => {
-    if (!mobileOpen) return undefined;
-    const originalOverflow = document.body.style.overflow;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileOpen(false);
+    if (!servicesOpen) return undefined;
+    const close = (event: Event) => {
+      if (event instanceof KeyboardEvent ? event.key === 'Escape' : !servicesRef.current?.contains(event.target as Node)) setServicesOpen(false);
     };
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('keydown', close);
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('focusin', close);
     return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('keydown', close);
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('focusin', close);
     };
-  }, [mobileOpen]);
+  }, [servicesOpen]);
+
+  useEffect(() => {
+    if (!drawerOpen) return undefined;
+    const original = document.body.style.overflow;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setDrawerOpen(false); };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = original;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [drawerOpen]);
+
+  const tone = overFilm && !scrolled && !drawerOpen ? 'clear' : 'paper';
+  const servicesActive = services.some((service) => service.path === location.pathname);
 
   return (
     <>
-    {/* First stop for keyboard users: straight past the navigation. */}
-    <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-sm focus:bg-c-231a12 focus:px-5 focus:py-3 focus:text-sm focus:font-medium focus:text-c-f6f0e8">{t('site.skipToContent')}</a>
-    <header
-      className={`fixed inset-x-0 top-0 z-40 h-[74px] border-b backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-200 ${isScrolled ? 'border-c-5c5147/22 bg-c-eae2d6/90 shadow-[0_10px_26px_rgba(29,23,18,0.1)]' : 'border-c-5c5147/10 bg-c-eae2d6/60'}`}
-    >
-      <div className="mx-auto h-full max-w-[1728px] px-[clamp(1rem,2vw,3rem)]">
-        <div className="grid h-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 min-[1280px]:grid-cols-[auto_minmax(0,1fr)_auto] min-[1280px]:gap-[clamp(1.5rem,2.5vw,4rem)]">
-          <Link 
-            to="/" 
-            className="group flex min-w-0 items-center"
-          >
-            <img src={logo} alt="DENRA Badkamers" width={320} height={215} className="h-14 w-auto max-w-[8rem] object-contain sm:h-16 sm:max-w-none" />
+      {/* First stop for keyboard users: straight past the navigation. */}
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-c-382d26 focus:px-5 focus:py-3 focus:text-sm focus:font-medium focus:text-c-f7f5f0">{t('site.skipToContent')}</a>
+      <header className="st st-head" data-tone={tone}>
+        <div className="st-wrap">
+          <Link to="/" className="flex shrink-0 items-center" aria-label="DENRA Badkamers, home">
+            <img src={logo} alt="DENRA Badkamers" width={444} height={119} className="st-logo" />
           </Link>
 
-          {/* Desktop Nav */}
-          <nav className="hidden min-w-0 items-center justify-center gap-[clamp(0.7rem,1.1vw,1.45rem)] min-[1280px]:flex" aria-label={t('nav.primaryNav')}>
-            {navLinks.map((link) => {
-              const isActive = location.pathname === link.path;
-              return (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  className={`group relative whitespace-nowrap text-[clamp(0.7rem,0.72vw,0.78rem)] font-medium uppercase tracking-[0.1em] transition-colors duration-200 ${
-                    isActive ? 'text-c-12100d' : 'text-c-4a4037 hover:text-c-12100d'
-                  }`}
-                >
-                  {link.label}
-                  <span
-                    className={`absolute -bottom-2 left-0 h-px bg-c-12100d transition-all duration-300 ${
-                      isActive ? 'w-full' : 'w-0 group-hover:w-full'
-                    }`}
-                  />
-                </Link>
-              );
-            })}
+          <nav className="st-nav" aria-label={t('nav.primaryNav')}>
+            <div className="relative" ref={servicesRef}>
+              <button
+                type="button"
+                className="st-nav-link"
+                aria-expanded={servicesOpen}
+                aria-controls="st-services-menu"
+                aria-current={servicesActive ? 'page' : undefined}
+                onClick={() => setServicesOpen((open) => !open)}
+              >
+                {t('studio.navServices')}
+                <svg width="9" height="6" viewBox="0 0 9 6" aria-hidden="true" className={`transition-transform duration-300 ${servicesOpen ? 'rotate-180' : ''}`}><path d="M.5.75 4.5 4.75 8.5.75" fill="none" stroke="currentColor" /></svg>
+              </button>
+              {servicesOpen && (
+                <div id="st-services-menu" className="st-menu">
+                  {services.map((service) => <Link key={service.path} to={service.path}>{service.label}</Link>)}
+                </div>
+              )}
+            </div>
+            {links.map((link) => (
+              <Link key={link.path} to={link.path} className="st-nav-link" aria-current={location.pathname === link.path ? 'page' : undefined}>{link.label}</Link>
+            ))}
+            <LanguageSwitcher />
+            <Link to="/configurator" className="st-nav-cta">{t('common.calculatePrice')}</Link>
           </nav>
 
-          {/* Desktop controls */}
-          <div className="hidden shrink-0 items-center gap-[clamp(0.65rem,1vw,1rem)] min-[1280px]:flex">
-            <LanguageSwitcher />
-            <a
-              href={`https://wa.me/${business.whatsappNumber}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-sm text-c-4a4037 hover:text-c-12100d transition-colors duration-200"
-              aria-label={t('common.whatsappDenra')}
-            >
-              <MessageCircle size={16} />
-            </a>
-            <Link
-              to="/configurator"
-              className="denra-button-primary min-h-11 min-w-[10.5rem] whitespace-nowrap px-5 py-2.5 text-[13px]"
-            >
-              {t('common.calculatePrice')}
-            </Link>
-          </div>
-
-          {/* Compact controls */}
-          <div className="flex shrink-0 items-center gap-2 min-[1280px]:hidden">
-            <Link
-              to="/configurator"
-              className="denra-button-primary flex h-11 min-h-11 items-center justify-center whitespace-nowrap px-3 text-xs sm:min-w-[9.5rem] sm:px-4"
-              aria-label={t('common.calculatePrice')}
-            >
-              <Calculator size={18} className="sm:hidden" aria-hidden="true" />
-              <span className="hidden sm:inline">{t('common.calculatePrice')}</span>
-            </Link>
+          <div className="flex items-center gap-3 min-[1100px]:hidden">
+            <Link to="/configurator" className="st-head-cta-short">{t('common.calculatePrice')}</Link>
             <button
-              className="flex h-11 w-11 shrink-0 items-center justify-center border border-c-5c5147/20 text-c-12100d transition-colors duration-200 hover:bg-c-231a12 hover:text-c-f6f0e8"
-              onClick={() => setMobileOpen((isOpen) => !isOpen)}
-              aria-label={mobileOpen ? t('nav.closeMenu') : t('nav.openMenu')}
-              aria-expanded={mobileOpen}
-              aria-controls="mobile-navigation"
+              type="button"
+              className="st-burger"
+              onClick={() => setDrawerOpen((open) => !open)}
+              aria-label={drawerOpen ? t('nav.closeMenu') : t('nav.openMenu')}
+              aria-expanded={drawerOpen}
+              aria-controls="st-drawer"
             >
-              {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+              <span /><span />
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Mobile Drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <>
-            <m.div
-              id="mobile-navigation"
-              initial={{ opacity: 0, y: -16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -16 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-x-0 top-[74px] z-50 h-[calc(100dvh-74px)] overflow-y-auto overscroll-contain border-t border-c-cbb9a5/50 bg-c-f6f0e8 shadow-[0_18px_36px_rgba(35,26,18,0.16)] min-[1280px]:hidden"
-              role="dialog"
-              aria-modal="true"
-              aria-label={t('nav.menu')}
-            >
-            <nav className="mx-auto flex min-h-full w-full max-w-2xl flex-col gap-1 px-[clamp(1.5rem,6vw,4rem)] py-8 sm:py-10" aria-label={t('nav.navigation')}>
-              {navLinks.map((link) => {
-                const isActive = location.pathname === link.path;
-                return (
-                  <Link
-                    key={link.path}
-                    to={link.path}
-                    className={`flex min-h-12 items-center whitespace-nowrap border-b border-c-cbb9a5/30 py-2 text-xl font-serif font-medium transition-colors duration-200 ${
-                        isActive ? 'text-c-12100d' : 'text-c-4f4338 hover:text-c-12100d'
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                );
-              })}
-              <div className="mt-auto pt-8 flex flex-col gap-3">
-                <div className="flex min-h-11 items-center justify-between border-y border-c-cbb9a5/50 py-3">
-                  <span className="denra-label">{t('common.language')}</span>
-                  <LanguageSwitcher />
-                </div>
-                <Link
-                  to="/configurator"
-                  className="denra-button-primary w-full"
-                >
-                  {t('common.calculatePrice')}
-                </Link>
-                <a
-                  href={`https://wa.me/${business.whatsappNumber}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="denra-button-secondary w-full"
-                >
-                  <MessageCircle size={18} />
-                  {t('common.whatsappUs')}
-                </a>
+      {drawerOpen && (
+        <div id="st-drawer" className="st st-drawer" role="dialog" aria-modal="true" aria-label={t('nav.menu')}>
+          <nav className="st-wrap flex min-h-full flex-col pb-[calc(28px+env(safe-area-inset-bottom))] pt-6" aria-label={t('nav.navigation')}>
+            <Link to="/" className="st-drawer-link">{t('nav.home')}</Link>
+            <Link to="/projecten" className="st-drawer-link">{t('nav.projects')}</Link>
+            <div className="border-b border-c-272521/15 py-4">
+              <span className="st-label">{t('studio.navServicesMenu')}</span>
+              <ul className="mt-2">
+                {services.map((service) => (
+                  <li key={service.path}><Link to={service.path} className="flex min-h-11 items-center text-[17px]">{service.label}</Link></li>
+                ))}
+              </ul>
+            </div>
+            <Link to="/ervaringen" className="st-drawer-link">{t('nav.reviews')}</Link>
+            <Link to="/over-ons" className="st-drawer-link">{t('nav.about')}</Link>
+            <Link to="/contact" className="st-drawer-link">{t('nav.contact')}</Link>
+            <div className="mt-auto flex flex-col gap-3 pt-10">
+              <Link to="/configurator" className="st-btn w-full justify-between">{t('studio.heroCta')} <span className="st-arrow" aria-hidden="true">↗</span></Link>
+              <div className="flex items-center justify-between gap-4 pt-2 text-[14px]">
+                <a href={`tel:${business.phoneLink}`} className="st-link">{business.phoneDisplay}</a>
+                <a href={`https://wa.me/${business.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="st-link">WhatsApp</a>
+                <LanguageSwitcher />
               </div>
-            </nav>
-            </m.div>
-          </>
-        )}
-      </AnimatePresence>
-    </header>
+            </div>
+          </nav>
+        </div>
+      )}
     </>
   );
 }

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { m } from 'framer-motion';
 import { ArrowLeft, ArrowRight, MapPin, X } from 'lucide-react';
 import Header from '../components/Header';
@@ -13,6 +14,7 @@ import { useStartedOnClient } from '../lib/hydration';
 
 interface Project {
   id: string;
+  slug: string;
   title: string;
   category: 'Badkamer' | 'WC' | 'Binnen';
   image: string;
@@ -44,6 +46,7 @@ export default function Projecten() {
   // Projects as Dennis manages them in the admin, in his order.
   const allProjects = useMemo<Project[]>(() => projects.filter((project) => project.cover).map((project) => ({
     id: project.id,
+    slug: project.slug,
     title: pick(project.titleNl, project.titleEn),
     category: project.category === 'badkamer' ? 'Badkamer' : project.category === 'toilet' ? 'WC' : 'Binnen',
     image: project.cover?.image.src ?? '',
@@ -56,6 +59,15 @@ export default function Projecten() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const triggerButtonRef = useRef<HTMLButtonElement>(null);
+  const [searchParams] = useSearchParams();
+  const linkedSlug = searchParams.get('project');
+
+  // A link like /projecten?project=badkamer-almere-26 (from the home page) opens that project.
+  useEffect(() => {
+    if (!linkedSlug) return;
+    const linked = allProjects.find((project) => project.slug === linkedSlug);
+    if (linked) setSelectedProject(linked);
+  }, [linkedSlug, allProjects]);
 
   const filtered = useMemo(() => allProjects.filter((project) => activeCategory === 'Alle' || project.category === activeCategory), [allProjects, activeCategory]);
   const categoryLabel = (category: string) => category === 'Badkamer' ? t('portfolioPage.bathroom') : category === 'WC' ? t('portfolioPage.toilet') : t('portfolioPage.interior');

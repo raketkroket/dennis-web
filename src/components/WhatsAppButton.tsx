@@ -1,27 +1,42 @@
-import React from 'react';
-import { MessageCircle } from 'lucide-react';
-import { m } from 'framer-motion';
+import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../i18n/useLanguage';
-import { useStartedOnClient } from '../lib/hydration';
 import { useSiteContent } from '../content/SiteContentProvider';
 
 export default function WhatsAppButton() {
   const { t } = useLanguage();
-  // First page load: show the prerendered content at once; animate on later visits.
-  const animateIn = useStartedOnClient();
   const { business } = useSiteContent();
+  const { pathname } = useLocation();
+  // On the home page it waits until the film is scrolled past, so the hero stays clear.
+  const [overFilm, setOverFilm] = useState(pathname === '/');
+
+  useEffect(() => {
+    if (pathname !== '/') {
+      setOverFilm(false);
+      return undefined;
+    }
+    const onScroll = () => setOverFilm(window.scrollY < window.innerHeight * 0.6);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [pathname]);
+
   return (
-    <m.a
+    <a
       href={`https://wa.me/${business.whatsappNumber}`}
       target="_blank"
       rel="noopener noreferrer"
       aria-label={t('home.whatsappChat')}
-          className="fixed bottom-4 right-4 z-30 h-14 w-14 bg-c-e7dfd2 border border-c-5c5147/16 rounded-sm flex items-center justify-center hover:border-c-5c5147/32 hover:scale-105 transition-all duration-300 sm:bottom-6 sm:right-6"
-      initial={animateIn && { scale: 0, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{ delay: 1.5, type: 'spring', stiffness: 200 }}
+      className="st-wa"
+      data-hidden={overFilm}
+      // The calculator has its own bar along the bottom: the button sits above it, and on phones it gives way.
+      data-lifted={pathname === '/configurator'}
+      tabIndex={overFilm ? -1 : undefined}
     >
-          <MessageCircle size={26} className="text-c-3c342c" />
-    </m.a>
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.3">
+        <path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z" strokeLinejoin="round" />
+        <path d="M9 8.6c.3 2.9 2.5 5.4 5.6 6.2l1.3-1.3-1.9-1-.9.8c-1-.5-2-1.5-2.5-2.5l.8-.9-1-1.9z" fill="currentColor" stroke="none" />
+      </svg>
+    </a>
   );
 }

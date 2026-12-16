@@ -1,11 +1,9 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, RotateCcw } from 'lucide-react';
 import { track, trackOnce } from '../lib/analytics';
 import {
   calculateEstimate,
   formatEuro,
-  formatNumber,
   optionGroups,
   optionsForRoom,
   parseDecimal,
@@ -19,29 +17,46 @@ import { useSiteContent } from '../content/SiteContentProvider';
 import { useLanguage } from '../i18n/useLanguage';
 import { fill, useLocalized } from '../i18n/format';
 import { loadCalculatorDraft, saveCalculatorDraft, saveQuoteConfiguration, type CalculatorDraft } from '../types/quote';
-import { useStartedOnClient } from '../lib/hydration';
-import EstimateBreakdown from './EstimateBreakdown';
-import Img from './ui/Img';
+import { useHasMounted, useStartedOnClient } from '../lib/hydration';
+import './configurator/configurator.css';
 
-// three.js is only downloaded when the calculator is opened.
-const RoomPreview3D = lazy(() => import('./RoomPreview3D'));
+// three.js is only downloaded in the browser, once the calculator is on the page.
+const RoomStage = lazy(() => import('./configurator/RoomStage'));
 
-
-const emptyDraft: CalculatorDraft = { step: 1, roomType: null, length: '', width: '', optionIds: [] };
 const totalSteps = 4;
+// The size a room starts at, before the visitor changes it.
+const startSize: Record<RoomType, [number, number]> = { badkamer: [3, 2.2], wc: [1.6, 0.9] };
 
-export default function Configurator() {
+interface ConfiguratorProps {
+  /** Heading level of the title on the room; false hides it (when the page already has one). */
+  title?: 'h1' | 'h2' | false;
+  id?: string;
+}
+
+export default function Configurator({ title = 'h2', id = 'prijs' }: ConfiguratorProps) {
   const { language, t } = useLanguage();
   const pick = useLocalized();
   const navigate = useNavigate();
-  const { calculator, projects } = useSiteContent();
-  // On a prerendered page the first render must match the HTML (an empty
+  const { calculator } = useSiteContent();
+  const rooms = calculator.rooms.filter((room) => room.isActive);
+  const firstRoom = rooms[0]?.roomType ?? null;
+  const decimal = useCallback((value: number, digits = 1) => new Intl.NumberFormat(language === 'en' ? 'en-GB' : 'nl-NL', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value), [language]);
+  const freshDraft = useCallback((roomType: RoomType | null): CalculatorDraft => {
+    const [l, w] = startSize[roomType ?? 'badkamer'];
+    return { step: 1, roomType, length: decimal(l), width: decimal(w), optionIds: [] };
+  }, [decimal]);
+
+  // On a prerendered page the first render must match the HTML (a fresh
   // calculator); a saved draft is restored right after.
   const clientRender = useStartedOnClient();
-  const [draft, setDraft] = useState<CalculatorDraft>(() => (clientRender ? loadCalculatorDraft() ?? emptyDraft : emptyDraft));
+  const mounted = useHasMounted();
+  const [draft, setDraft] = useState<CalculatorDraft>(() => withDefaults((clientRender ? loadCalculatorDraft() : null), freshDraft(firstRoom)));
   const [restoreDraft] = useState(!clientRender);
   const [showErrors, setShowErrors] = useState(false);
   const [notice, setNotice] = useState('');
+  const [view, setView] = useState<'3d' | 'plan'>('3d');
+  const rootRef = useRef<HTMLElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
   const restoredStep = useRef(false);
@@ -50,28 +65,12 @@ export default function Configurator() {
     const saved = restoreDraft ? loadCalculatorDraft() : null;
     if (!saved) return;
     // Returning to a saved step is not a step change by the visitor: no scrolling.
-    if (saved.step !== emptyDraft.step) restoredStep.current = true;
-    setDraft(saved);
-  }, [restoreDraft]);
+    if (saved.step !== 1) restoredStep.current = true;
+    setDraft(withDefaults(saved, freshDraft(firstRoom)));
+  }, [restoreDraft, freshDraft, firstRoom]);
 
   useEffect(() => saveCalculatorDraft(draft), [draft]);
 
-  // Move focus to the new step's heading so keyboard and screen-reader users
-  // land at the right place; the very first render keeps the page's focus.
-  useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
-    if (restoredStep.current) {
-      restoredStep.current = false;
-      return;
-    }
-    headingRef.current?.focus({ preventScroll: true });
-    headingRef.current?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  }, [draft.step]);
-
-  const rooms = calculator.rooms.filter((room) => room.isActive);
   const room = rooms.find((candidate) => candidate.roomType === draft.roomType);
   const options = room ? optionsForRoom(calculator, room.roomType) : [];
   const lengthError = validateDimension(draft.length);
@@ -80,9 +79,19 @@ export default function Configurator() {
   const width = parseDecimal(draft.width);
   const dimensionsValid = !lengthError && !widthError && length !== null && width !== null;
   // Drop choices that no longer exist (for example after a price-list change).
-  const optionIds = draft.optionIds.filter((id) => options.some((option) => option.id === id));
-  const result = useMemo(() => (room && dimensionsValid ? calculateEstimate(calculator, { roomType: room.roomType, length: length as number, width: width as number, optionIds }) : null), [calculator, room, dimensionsValid, length, width, optionIds]);
+  const optionIds = draft.optionIds.filter((optionId) => options.some((option) => option.id === optionId));
+  const optionKey = optionIds.join();
+  const result = useMemo(
+    () => (room && dimensionsValid ? calculateEstimate(calculator, { roomType: room.roomType, length: length as number, width: width as number, optionIds: optionKey ? optionKey.split(',') : [] }) : null),
+    [calculator, room, dimensionsValid, length, width, optionKey],
+  );
   const estimate = result?.ok ? result.estimate : null;
+
+  // The room keeps its last valid size while a measurement is being typed.
+  const lastSize = useRef<[number, number]>(startSize.badkamer);
+  useEffect(() => {
+    if (dimensionsValid) lastSize.current = [length as number, width as number];
+  }, [dimensionsValid, length, width]);
 
   const update = (patch: Partial<CalculatorDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const canEnter = (step: number) => step === 1 || (step === 2 && Boolean(room)) || (step >= 3 && Boolean(room) && dimensionsValid);
@@ -93,6 +102,22 @@ export default function Configurator() {
   useEffect(() => {
     if (!stepAllowed) setDraft((current) => ({ ...current, step: current.roomType && rooms.some((candidate) => candidate.roomType === current.roomType) ? 2 : 1 }));
   }, [stepAllowed, rooms]);
+
+  // A new step: back to the top of the panel, focus on its heading. On phones
+  // the page scrolls back to the room, which stays pinned above the steps.
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    if (restoredStep.current) { restoredStep.current = false; return; }
+    bodyRef.current?.scrollTo({ top: 0 });
+    headingRef.current?.focus({ preventScroll: true });
+    const root = rootRef.current;
+    if (root && window.matchMedia('(max-width: 999px)').matches) {
+      const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 74;
+      const top = root.getBoundingClientRect().top + window.scrollY - header;
+      if (window.scrollY > top + 4) window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+  }, [draft.step]);
+
   const goTo = (step: number) => {
     if (step > draft.step && !canEnter(step)) {
       setShowErrors(true);
@@ -107,17 +132,29 @@ export default function Configurator() {
 
   const stepNames = [t('site.stepRoom'), t('site.stepSize'), t('site.stepOptions'), t('site.stepSummary')];
   const errorText = (error: DimensionError | null) => (error ? t({ required: 'site.errRequired', invalid: 'site.errInvalid', tooSmall: 'site.errTooSmall', tooLarge: 'site.errTooLarge' }[error]) : '');
+  const labelFor = (optionId: string) => {
+    const option = calculator.options.find((candidate) => candidate.id === optionId);
+    return option ? pick(option.labelNl, option.labelEn) : optionId;
+  };
 
+  const chooseRoom = (roomType: RoomType) => {
+    if (roomType === draft.roomType) return;
+    const [l, w] = startSize[roomType];
+    setNotice('');
+    update({ roomType, length: decimal(l), width: decimal(w), optionIds: [] });
+  };
   const onToggle = (option: CalculatorOption) => {
     const next = toggleOption(calculator, optionIds, option.id);
-    const removed = optionIds.filter((id) => !next.includes(id) && id !== option.id);
-    setNotice(removed.length ? fill(t('site.replaces'), { options: removed.map((id) => labelFor(id)).join(', ') }) : '');
+    const removed = optionIds.filter((optionId) => !next.includes(optionId) && optionId !== option.id);
+    setNotice(removed.length ? fill(t('site.replaces'), { options: removed.map(labelFor).join(', ') }) : '');
     update({ optionIds: next });
   };
-  const labelFor = (id: string) => {
-    const option = calculator.options.find((candidate) => candidate.id === id);
-    return option ? pick(option.labelNl, option.labelEn) : id;
+  const nudge = (field: 'length' | 'width', delta: number) => {
+    const current = parseDecimal(draft[field]) ?? (field === 'length' ? lastSize.current[0] : lastSize.current[1]);
+    update({ [field]: decimal(Math.min(20, Math.max(0.5, Math.round((current + delta) * 10) / 10))) });
   };
+  const onDrag = useCallback((l: number, w: number) => setDraft((current) => ({ ...current, length: decimal(l), width: decimal(w) })), [decimal]);
+  const dimLabel = useCallback((metres: number) => `${decimal(metres, 2)} m`, [decimal]);
 
   const requestQuote = () => {
     if (!estimate || !room) return;
@@ -125,56 +162,70 @@ export default function Configurator() {
     saveQuoteConfiguration({ roomType: room.roomType, length: estimate.length, width: estimate.width, optionIds });
     navigate(`/contact?dienst=${room.roomType}`);
   };
+  const next = () => (draft.step < totalSteps ? goTo(draft.step + 1) : requestQuote());
 
-  const preview = room && (
-    <div>
-      <p className="eyebrow-plain mb-3">{t('site.preview3dTitle')}</p>
-      <Suspense fallback={<div className="aspect-[4/3] w-full bg-denra-stone sm:aspect-[16/10]" />}>
-        <RoomPreview3D
-          roomType={room.roomType}
-          length={dimensionsValid ? length : null}
-          width={dimensionsValid ? width : null}
-          optionIds={optionIds}
-          dimensionLabel={(value) => `${formatNumber(value, language)} m`}
-          labels={{ evening: t('site.preview3dEvening'), day: t('site.preview3dDay'), reset: t('site.preview3dReset') }}
-          description={fill(t('site.preview3dDescription'), {
-            room: pick(room.labelNl, room.labelEn).toLowerCase(),
-            length: formatNumber(dimensionsValid && length !== null ? length : room.roomType === 'wc' ? 1.4 : 3, language),
-            width: formatNumber(dimensionsValid && width !== null ? width : room.roomType === 'wc' ? 0.95 : 2.2, language),
-            options: optionIds.length ? `${t('site.preview3dWith')}${optionIds.map((id) => labelFor(id).toLowerCase()).join(', ')}` : '',
-          })}
-        />
-      </Suspense>
-      <p className="mt-2 text-[13px] text-denra-muted">{t('site.preview3dHint')}</p>
-    </div>
-  );
-
-  const roomImage = (roomType: RoomType) => projects.find((project) => project.category === (roomType === 'wc' ? 'toilet' : 'badkamer') && project.isFeatured && project.cover)?.cover;
+  const shownTotal = useCountUp(estimate?.total ?? room?.basePrice ?? 0);
+  const [sizeL, sizeW] = dimensionsValid ? [length as number, width as number] : lastSize.current;
+  const TitleTag = title || 'h2';
+  const description = room ? fill(t('site.preview3dDescription'), {
+    room: pick(room.labelNl, room.labelEn).toLowerCase(),
+    length: decimal(sizeL),
+    width: decimal(sizeW),
+    options: optionIds.length ? `${t('site.preview3dWith')}${optionIds.map((optionId) => labelFor(optionId).toLowerCase()).join(', ')}` : '',
+  }) : t('site.preview3dTitle');
+  const [titleTop, titleBottom] = t('configuratorPage.title').split('|');
 
   return (
-    <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-      <div className="min-w-0 lg:col-span-8">
-        {/* Progress */}
-        <nav aria-label={t('common.calculatePrice')}>
-          <ol className="grid grid-cols-4 border-t border-denra-ink/70">
+    <section ref={rootRef} id={id} className="cfg" data-step={draft.step} aria-label={t('common.calculatePrice')}>
+      <div className="cfg-stage">
+        {mounted && room && (
+          <Suspense fallback={null}>
+            <RoomStage
+              roomType={room.roomType}
+              length={sizeL}
+              width={sizeW}
+              optionIds={optionIds}
+              view={view}
+              showDims={draft.step === 2 || draft.step === 4}
+              showHandle={draft.step === 2}
+              onResize={onDrag}
+              label={dimLabel}
+              handleLabel={t('site.dragCornerLabel')}
+              handleHint={t('site.dragCorner')}
+              description={description}
+            />
+          </Suspense>
+        )}
+        {title && (
+          <div className="cfg-title">
+            <TitleTag>{titleTop} <br />{titleBottom}</TitleTag>
+            <p>{t('marketing.estimateLabel')}</p>
+          </div>
+        )}
+        <div className="cfg-views" role="group" aria-label={t('site.viewLabel')}>
+          <button type="button" aria-pressed={view === '3d'} onClick={() => setView('3d')}>{t('site.view3d')}</button>
+          <button type="button" aria-pressed={view === 'plan'} onClick={() => setView('plan')}>{t('site.viewPlan')}</button>
+        </div>
+        <p className="cfg-note3d">{t('site.calcStageNote')}</p>
+      </div>
+
+      <div className="cfg-panel">
+        <nav className="cfg-head" aria-label={t('common.calculatePrice')}>
+          <ol className="cfg-steps">
             {stepNames.map((name, index) => {
               const step = index + 1;
-              const done = step < draft.step;
               const current = step === draft.step;
               return (
-                <li key={name} className="min-w-0">
+                <li key={name}>
                   <button
                     type="button"
                     onClick={() => goTo(step)}
                     disabled={!current && !canEnter(step)}
                     aria-current={current ? 'step' : undefined}
                     aria-label={`${fill(t('site.stepOf'), { step, total: totalSteps })}: ${name}`}
-                    className={`flex w-full flex-col items-start gap-1 border-t-2 pt-3 text-left transition-colors disabled:cursor-not-allowed ${current ? '-mt-px border-denra-ink' : done ? '-mt-px border-denra-bronze' : 'border-transparent'}`}
+                    data-done={step < draft.step}
                   >
-                    <span className={`flex h-7 w-7 items-center justify-center text-[13px] font-medium ${current ? 'bg-denra-ink text-denra-ivory' : done ? 'bg-denra-bronze text-denra-ivory' : 'border border-denra-ink/20 text-denra-muted'}`}>
-                      {done ? <Check size={14} aria-hidden="true" /> : step}
-                    </span>
-                    <span className={`truncate text-[13px] sm:text-sm ${current ? 'font-medium text-denra-ink' : 'text-denra-muted'}`}>{name}</span>
+                    <span className="n">{step}</span><span className="t">{name}</span>
                   </button>
                 </li>
               );
@@ -182,223 +233,191 @@ export default function Configurator() {
           </ol>
         </nav>
 
-        {draft.step > 1 && preview && <div className="mt-8">{preview}</div>}
-
-        <div className="mt-10">
-          <p className="text-sm text-denra-muted">{fill(t('site.stepOf'), { step: draft.step, total: totalSteps })}</p>
-
+        <div className="cfg-body" ref={bodyRef}>
           {draft.step === 1 && (
-            <StepFrame headingRef={headingRef} title={t('configurator.chooseRoom')} intro={t('configurator.chooseRoomDescription')}>
-              <fieldset>
-                <legend className="sr-only">{t('configurator.chooseRoom')}</legend>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {rooms.map((candidate) => {
-                    const selected = draft.roomType === candidate.roomType;
-                    const image = roomImage(candidate.roomType);
-                    return (
-                      <label key={candidate.roomType} className={`group relative cursor-pointer border bg-denra-paper transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-denra-bronze ${selected ? 'border-denra-ink ring-1 ring-denra-ink' : 'border-denra-ink/15 hover:border-denra-ink/50'}`}>
-                        <input type="radio" name="room" value={candidate.roomType} checked={selected} onChange={() => update({ roomType: candidate.roomType, optionIds: [] })} className="sr-only" aria-label={`${pick(candidate.labelNl, candidate.labelEn)}: ${pick(candidate.descriptionNl, candidate.descriptionEn)}, ${t('site.calcFrom')} ${formatEuro(candidate.basePrice, language)}`} />
-                        {image && <div className="frame aspect-[16/10]"><Img image={image.image} alt="" sizes="(min-width: 640px) 30vw, 100vw" /></div>}
-                        <div className="flex items-start justify-between gap-4 p-5">
-                          <div>
-                            <p className="font-serif text-2xl">{pick(candidate.labelNl, candidate.labelEn)}</p>
-                            <p className="mt-1 text-sm text-denra-muted">{pick(candidate.descriptionNl, candidate.descriptionEn)}</p>
-                            <p className="mt-3 text-sm">{t('site.calcFrom')} <strong className="font-medium">{formatEuro(candidate.basePrice, language)}</strong> {t('configurator.includingVat')} · {fill(t('site.calcUpTo'), { area: formatNumber(candidate.includedArea, language) })}</p>
-                          </div>
-                          <span className={`mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${selected ? 'border-denra-ink bg-denra-ink text-denra-ivory' : 'border-denra-ink/30'}`} aria-hidden="true">
-                            {selected && <Check size={14} />}
-                          </span>
-                        </div>
-                      </label>
-                    );
-                  })}
-                </div>
+            <div className="cfg-pane" key="1">
+              <h3 ref={headingRef} tabIndex={-1} className="sr-only-cfg">{t('configurator.chooseRoom')}</h3>
+              <p className="cfg-lede">{t('configurator.chooseRoomDescription')}</p>
+              <fieldset className="cfg-rooms">
+                <legend className="sr-only-cfg">{t('configurator.chooseRoom')}</legend>
+                {rooms.map((candidate) => {
+                  const selected = draft.roomType === candidate.roomType;
+                  return (
+                    <label key={candidate.roomType} className="cfg-room" data-on={selected}>
+                      <input type="radio" name={`${id}-room`} value={candidate.roomType} checked={selected} onChange={() => chooseRoom(candidate.roomType)} />
+                      <span className="nm">{pick(candidate.labelNl, candidate.labelEn)}</span>
+                      <span className="ds">{pick(candidate.descriptionNl, candidate.descriptionEn)}</span>
+                      <span className="pr">
+                        {capitalise(t('site.calcFrom'))} {formatEuro(candidate.basePrice, language)}
+                        <em>{fill(t('site.calcUpTo'), { area: decimal(candidate.includedArea, 0) })}, {t('configurator.includingVat')}</em>
+                      </span>
+                    </label>
+                  );
+                })}
               </fieldset>
-              {showErrors && !room && <p className="field-error" role="alert">{t('configurator.chooseRoom')}</p>}
-            </StepFrame>
+            </div>
           )}
 
           {draft.step === 2 && room && (
-            <StepFrame headingRef={headingRef} title={t('configurator.dimensionsTitle')} intro={t('site.sizeHelp')}>
-              <div className="grid gap-5 sm:grid-cols-2">
+            <div className="cfg-pane" key="2">
+              <h3 ref={headingRef} tabIndex={-1} className="sr-only-cfg">{t('configurator.dimensionsTitle')}</h3>
+              <p className="cfg-lede">{t('configurator.dimensionsDescription')}</p>
+              <div className="cfg-sizes">
                 {([['length', t('site.sizeLength'), lengthError], ['width', t('site.sizeWidth'), widthError]] as const).map(([field, label, error]) => {
                   const invalid = Boolean(error) && (showErrors || draft[field] !== '');
                   return (
-                    <div key={field}>
-                      <label htmlFor={`calc-${field}`} className="field-label">{label} <span className="font-normal text-denra-muted">({t('site.metres')})</span></label>
-                      <div className="relative">
+                    <div key={field} className="cfg-field" data-invalid={invalid}>
+                      <label htmlFor={`${id}-${field}`} className="cfg-kk">{label}</label>
+                      <div className="rw">
+                        <button type="button" className="st" onClick={() => nudge(field, -0.1)} aria-label={fill(t('site.sizeSmaller'), { field: label })}>−</button>
                         <input
-                          id={`calc-${field}`}
+                          id={`${id}-${field}`}
                           type="text"
                           inputMode="decimal"
                           autoComplete="off"
                           enterKeyHint="next"
-                          placeholder={field === 'length' ? '2,5' : '1,8'}
                           value={draft[field]}
                           onChange={(event) => update({ [field]: event.target.value })}
                           aria-invalid={invalid}
-                          aria-describedby={invalid ? `calc-${field}-error` : undefined}
-                          className="field pr-12 text-lg"
+                          aria-describedby={invalid ? `${id}-${field}-error` : undefined}
                         />
-                        <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-denra-muted" aria-hidden="true">m</span>
+                        <span className="u" aria-hidden="true">m</span>
+                        <button type="button" className="st" onClick={() => nudge(field, 0.1)} aria-label={fill(t('site.sizeLarger'), { field: label })}>+</button>
                       </div>
-                      {invalid && <p id={`calc-${field}-error`} className="field-error">{errorText(error)}</p>}
+                      {invalid && <p id={`${id}-${field}-error`} className="err">{errorText(error)}</p>}
                     </div>
                   );
                 })}
               </div>
-              <div className="mt-6 border-l-2 border-denra-bronze bg-denra-paper p-5" aria-live="polite">
-                {dimensionsValid && length !== null && width !== null ? (
-                  <>
-                    <p><span className="text-denra-muted">{t('site.areaResult')}:</span> <strong className="font-serif text-2xl font-medium">{formatNumber(Math.round(length * width * 100) / 100, language)} m²</strong></p>
-                    <p className="mt-1 text-sm text-denra-muted">{fill(t('site.areaIncluded'), { area: formatNumber(room.includedArea, language) })} {length * width > room.includedArea ? t('site.areaExtra') : ''}</p>
-                  </>
-                ) : (
-                  <p className="text-sm text-denra-muted">{fill(t('site.areaIncluded'), { area: formatNumber(room.includedArea, language) })}</p>
-                )}
-              </div>
-            </StepFrame>
+              <p className="cfg-area" aria-live="polite">
+                <span className="cfg-kk">{t('site.areaResult')}</span>
+                <span className="big">{dimensionsValid ? decimal(Math.round((length as number) * (width as number) * 100) / 100, 2) : '–'} m²</span>
+              </p>
+              <p className="cfg-tip">{fill(t('site.areaIncluded'), { area: decimal(room.includedArea, 0) })} {dimensionsValid && (length as number) * (width as number) > room.includedArea ? t('site.areaExtra') : ''}</p>
+              <p className="cfg-tip">{t('site.dragTip')}</p>
+            </div>
           )}
 
           {draft.step === 3 && room && (
-            <StepFrame headingRef={headingRef} title={t('configurator.optionsTitle')} intro={t('site.optionsHelp')}>
-              <p className="sr-only" aria-live="polite">{notice}</p>
-              {notice && <p className="mb-6 border-l-2 border-denra-bronze bg-denra-paper px-4 py-3 text-sm" aria-hidden="true">{notice}</p>}
-              <div className="space-y-10">
-                {optionGroups.map((group) => {
-                  const groupOptions = options.filter((option) => option.group === group.id);
-                  if (!groupOptions.length) return null;
-                  return (
-                    <fieldset key={group.id}>
-                      <legend className="eyebrow-plain mb-3">{pick(group.labelNl, group.labelEn)}</legend>
-                      <div className="grid gap-3">
-                        {groupOptions.map((option) => {
-                          const checked = optionIds.includes(option.id);
-                          const conflicts = option.conflictsWith.filter((id) => options.some((candidate) => candidate.id === id));
-                          const included = pick(option.includedNl, option.includedEn);
-                          const note = pick(option.noteNl, option.noteEn);
-                          return (
-                            <label key={option.id} className={`flex cursor-pointer gap-4 border p-4 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-denra-bronze sm:p-5 ${checked ? 'border-denra-ink bg-denra-paper ring-1 ring-denra-ink' : 'border-denra-ink/15 bg-denra-paper/60 hover:border-denra-ink/50'}`}>
-                              <input type="checkbox" checked={checked} onChange={() => onToggle(option)} className="sr-only" aria-label={`${pick(option.labelNl, option.labelEn)}, + ${formatEuro(option.price, language)}`} aria-describedby={`opt-${option.id}-details`} />
-                              <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center border ${checked ? 'border-denra-ink bg-denra-ink text-denra-ivory' : 'border-denra-ink/30 bg-white'}`} aria-hidden="true">
-                                {checked && <Check size={15} />}
-                              </span>
-                              <span className="min-w-0 flex-1">
-                                <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                                  <span className="font-medium text-denra-ink">{pick(option.labelNl, option.labelEn)}</span>
-                                  <span className="tabular-nums text-denra-ink">+ {formatEuro(option.price, language)}</span>
-                                </span>
-                                <span id={`opt-${option.id}-details`} className="mt-1.5 block space-y-1 text-sm leading-snug text-denra-muted">
-                                  {included && <span className="block"><span className="text-denra-ink">{t('site.included')}:</span> {included}</span>}
-                                  {note && <span className="block"><span className="text-denra-ink">{t('site.note')}:</span> {note}</span>}
-                                  {conflicts.length > 0 && (
-                                    <span className="block">{fill(t('site.cannotCombine'), { options: conflicts.map(labelFor).join(', ') })}</span>
-                                  )}
-                                </span>
-                              </span>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </fieldset>
-                  );
-                })}
-              </div>
-            </StepFrame>
+            <div className="cfg-pane" key="3">
+              <h3 ref={headingRef} tabIndex={-1} className="sr-only-cfg">{t('configurator.optionsTitle')}</h3>
+              <p className="sr-only-cfg" aria-live="polite">{notice}</p>
+              {notice && <p className="cfg-notice" aria-hidden="true">{notice}</p>}
+              {optionGroups.map((group) => {
+                const groupOptions = options.filter((option) => option.group === group.id);
+                if (!groupOptions.length) return null;
+                return (
+                  <fieldset key={group.id} className="cfg-group">
+                    <legend>{pick(group.labelNl, group.labelEn)}</legend>
+                    {groupOptions.map((option) => {
+                      const checked = optionIds.includes(option.id);
+                      const conflicts = option.conflictsWith.filter((conflictId) => options.some((candidate) => candidate.id === conflictId));
+                      const included = pick(option.includedNl, option.includedEn);
+                      const note = pick(option.noteNl, option.noteEn);
+                      return (
+                        <label key={option.id} className="cfg-opt" data-on={checked}>
+                          <input type="checkbox" checked={checked} onChange={() => onToggle(option)} aria-describedby={`${id}-opt-${option.id}`} />
+                          <span className="row">
+                            <span className="ck" aria-hidden="true" />
+                            <span>{pick(option.labelNl, option.labelEn)}</span>
+                            <span className="pr">+ {formatEuro(option.price, language)}</span>
+                          </span>
+                          <span className="info" id={`${id}-opt-${option.id}`}>
+                            {included && <span>{t('site.included')}: {included}</span>}
+                            {note && <span>{t('site.note')}: {note}</span>}
+                            {conflicts.length > 0 && <span>{fill(t('site.cannotCombine'), { options: conflicts.map(labelFor).join(', ') })}</span>}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </fieldset>
+                );
+              })}
+            </div>
           )}
 
-          {draft.step === 4 && estimate && (
-            <StepFrame headingRef={headingRef} title={t('site.summaryTitle')} intro={t('site.estimateNote')}>
-              <div className="border-t border-denra-ink/70 pt-2">
-                <EstimateBreakdown estimate={estimate} config={calculator} />
-              </div>
-              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-                <button type="button" onClick={() => goTo(1)} className="underline underline-offset-4 hover:text-denra-bronze">{t('site.change')} {t('site.stepRoom').toLowerCase()}</button>
-                <button type="button" onClick={() => goTo(2)} className="underline underline-offset-4 hover:text-denra-bronze">{t('site.change')} {t('site.stepSize').toLowerCase()}</button>
-                <button type="button" onClick={() => goTo(3)} className="underline underline-offset-4 hover:text-denra-bronze">{t('site.change')} {t('site.stepOptions').toLowerCase()}</button>
-              </div>
-              <div className="mt-8 space-y-3 bg-denra-stone p-5 text-sm leading-relaxed text-denra-muted">
-                <p>{t('configurator.disclaimer')}</p>
+          {draft.step === 4 && estimate && room && (
+            <div className="cfg-pane cfg-sum" key="4">
+              <h3 ref={headingRef} tabIndex={-1} className="sr-only-cfg">{t('site.summaryTitle')}</h3>
+              <dl>
+                <div><dt>{t('form.room')}</dt><dd>{pick(room.labelNl, room.labelEn)}</dd></div>
+                <div><dt>{t('form.dimensions')}</dt><dd>{decimal(estimate.length)} × {decimal(estimate.width)} m</dd></div>
+                <div><dt>{t('form.area')}</dt><dd>{decimal(estimate.area, 2)} m²</dd></div>
+              </dl>
+              <ul>
+                <li><span>{fill(t('site.basePrice'), { room: pick(room.labelNl, room.labelEn).toLowerCase(), area: decimal(estimate.includedArea, 0) })}</span><b>{formatEuro(estimate.basePrice, language)}</b></li>
+                {estimate.areaLines.map((line) => (
+                  <li key={line.fromArea}><span>{fill(t('site.extraArea'), { area: decimal(line.squareMetres, 2), rate: formatEuro(line.ratePerM2, language) })}</span><b>{formatEuro(Math.round(line.amount), language)}</b></li>
+                ))}
+                {estimate.options.length
+                  ? [...estimate.options].sort((first, second) => first.sortOrder - second.sortOrder).map((option) => <li key={option.id}><span>{pick(option.labelNl, option.labelEn)}</span><b>{formatEuro(option.price, language)}</b></li>)
+                  : <li className="none"><span>{t('site.noOptionsChosen')}</span></li>}
+              </ul>
+              <p className="tot"><span>{t('site.total')}, {t('configurator.includingVat')}</span><b>{formatEuro(estimate.total, language)}</b></p>
+              <div className="cfg-legal">
+                <p>{t('site.estimateNote')} {t('configurator.disclaimer')}</p>
                 <p>{t('configurator.materialsIncluded')}</p>
               </div>
-              <div className="mt-8">
-                <button type="button" onClick={requestQuote} className="btn-primary w-full sm:w-auto">
-                  {t('site.quoteWithCalc')}
-                  <ArrowRight size={16} aria-hidden="true" />
-                </button>
-                <p className="mt-3 text-sm text-denra-muted">{t('site.quoteWithCalcHelp')}</p>
-              </div>
-            </StepFrame>
+              <button type="button" className="cfg-restart" onClick={() => { setDraft(freshDraft(firstRoom)); saveQuoteConfiguration(null); }}>{t('site.startOver')}</button>
+            </div>
           )}
+        </div>
 
-          {/* The running total sits in the sidebar on large screens; on phones it is repeated here. */}
-          {estimate && draft.step < totalSteps && (
-            <p className="mt-10 flex items-baseline justify-between gap-4 border-t border-denra-ink/70 pt-4 lg:hidden" aria-live="polite">
-              <span className="text-sm text-denra-muted">{t('site.liveTotal')} ({t('configurator.includingVat')})</span>
-              <span className="font-serif text-2xl tabular-nums">{formatEuro(estimate.total, language)}</span>
-            </p>
-          )}
-
-          {/* Step navigation */}
-          <div className="mt-6 flex items-center justify-between gap-4 border-t border-denra-line pt-6 lg:mt-10">
-            {draft.step > 1 ? (
-              <button type="button" onClick={() => goTo(draft.step - 1)} className="btn-secondary">
-                <ArrowLeft size={16} aria-hidden="true" />
-                {t('site.back')}
-              </button>
-            ) : <span />}
-            {draft.step < totalSteps ? (
-              <button type="button" onClick={() => goTo(draft.step + 1)} className="btn-primary">
-                {draft.step === 3 ? t('site.toSummary') : t('site.next')}
-                <ArrowRight size={16} aria-hidden="true" />
-              </button>
-            ) : (
-              <button type="button" onClick={() => { setDraft(emptyDraft); saveQuoteConfiguration(null); }} className="inline-flex min-h-12 items-center gap-2 text-sm text-denra-muted hover:text-denra-ink">
-                <RotateCcw size={15} aria-hidden="true" />
-                {t('site.startOver')}
-              </button>
-            )}
+        <div className="cfg-foot">
+          <p className="cfg-price">
+            <span className="cfg-kk">{t('site.total')}, {t('configurator.includingVat')}</span>
+            <strong aria-hidden="true">{formatEuro(shownTotal, language)}</strong>
+            <span className="sr-only-cfg" aria-live="polite">{formatEuro(estimate?.total ?? room?.basePrice ?? 0, language)}</span>
+          </p>
+          <div className="cfg-nav">
+            {draft.step > 1 && <button type="button" className="cfg-back" onClick={() => goTo(draft.step - 1)} aria-label={t('site.back')}>←</button>}
+            <button type="button" className="cfg-next" onClick={next}>
+              {draft.step < totalSteps
+                ? fill(t('site.toStep'), { step: stepNames[draft.step].toLowerCase() })
+                : <><span className="long">{t('configurator.requestQuote')}</span><span className="short">{t('site.requestQuoteShort')}</span></>}
+            </button>
           </div>
         </div>
       </div>
-
-      {/* Running estimate */}
-      <aside className="lg:col-span-4" aria-label={t('site.liveTotal')}>
-        <div className="space-y-6 lg:sticky lg:top-[calc(var(--header-height)+1.5rem)]">
-        <div className="bg-denra-night p-6 text-denra-ivory">
-          <p className="eyebrow-plain text-denra-greige">{t('site.liveTotal')}</p>
-          {estimate ? (
-            <>
-              <p className="mt-3 font-serif text-5xl tabular-nums">{formatEuro(estimate.total, language)}</p>
-              <p className="mt-1 text-sm text-denra-ivory/60">{t('configurator.includingVat')} · {formatNumber(estimate.area, language)} m² · {pick(room?.labelNl ?? '', room?.labelEn)}</p>
-              {estimate.options.length > 0 && (
-                <ul className="mt-5 space-y-1.5 border-t border-denra-ivory/15 pt-4 text-sm text-denra-ivory/75">
-                  {estimate.options.map((option) => <li key={option.id} className="flex justify-between gap-3"><span>{pick(option.labelNl, option.labelEn)}</span><span className="tabular-nums">+ {formatEuro(option.price, language)}</span></li>)}
-                </ul>
-              )}
-            </>
-          ) : room ? (
-            <>
-              <p className="mt-3 font-serif text-4xl tabular-nums">{t('site.calcFrom')} {formatEuro(room.basePrice, language)}</p>
-              <p className="mt-2 text-sm text-denra-ivory/60">{fill(t('site.calcUpTo'), { area: formatNumber(room.includedArea, language) })} · {t('configurator.includingVat')}</p>
-            </>
-          ) : (
-            <p className="mt-3 text-denra-ivory/70">{t('configurator.chooseRoomDescription')}</p>
-          )}
-          <p className="mt-6 border-t border-denra-ivory/15 pt-4 text-xs leading-relaxed text-denra-ivory/55">{t('site.estimateNote')}</p>
-        </div>
-        </div>
-      </aside>
-    </div>
+    </section>
   );
 }
 
-function StepFrame({ headingRef, title, intro, children }: { headingRef: RefObject<HTMLHeadingElement | null>; title: string; intro: string; children: ReactNode }) {
-  return (
-    <section className="mt-2">
-      <h2 ref={headingRef} tabIndex={-1} className="display-md scroll-mt-[calc(var(--header-height)+1.5rem)] outline-none">{title}</h2>
-      <p className="mt-3 max-w-2xl text-denra-muted">{intro}</p>
-      <div className="mt-8">{children}</div>
-    </section>
-  );
+function withDefaults(saved: CalculatorDraft | null, fresh: CalculatorDraft): CalculatorDraft {
+  if (!saved) return fresh;
+  // Drafts from the earlier calculator could be empty; fill in a starting room and size.
+  return {
+    step: saved.step,
+    roomType: saved.roomType ?? fresh.roomType,
+    length: saved.length || fresh.length,
+    width: saved.width || fresh.width,
+    optionIds: saved.optionIds ?? [],
+  };
+}
+
+function capitalise(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Counts a number up or down to its new value, so a price change is easy to follow. */
+function useCountUp(target: number) {
+  const [shown, setShown] = useState(target);
+  const from = useRef(target);
+  useEffect(() => {
+    const start = from.current;
+    if (start === target) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { from.current = target; setShown(target); return; }
+    const began = performance.now();
+    let frame = 0;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - began) / 700);
+      const value = Math.round(start + (target - start) * (1 - Math.pow(1 - k, 3)));
+      from.current = value;
+      setShown(value);
+      if (k < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+  return shown;
 }
