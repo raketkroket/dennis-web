@@ -14,7 +14,6 @@ export default function HomeContact() {
     { label: t('studio.contactForm'), value: t('studio.contactFormValue'), href: '/contact', route: true },
     { label: t('studio.contactCalc'), value: t('studio.contactCalcValue'), href: '/configurator', route: true },
   ];
-  const areas = business.serviceAreas;
 
   return (
     <section className="st-dark st-sec" aria-labelledby="st-contact-title">
@@ -44,11 +43,7 @@ export default function HomeContact() {
         </ul>
 
         <div className="col-span-12 grid gap-8 border-t border-c-f7f5f0/20 pt-8 md:grid-cols-12 md:gap-x-[var(--st-gap)]">
-          <p className="st-label md:col-span-3">{t('studio.contactRegions')}</p>
-          <p className="st-serif text-[1.35rem] leading-[1.45] text-c-f7f5f0/90 md:col-span-6">
-            {areas.join(', ')} {t('studio.contactRegionsEnd')}.
-          </p>
-          <p className="md:col-span-3 md:text-right">
+          <p className="md:col-span-12">
             <span className="st-label">{t('studio.contactHours')}</span>
             <span className="mt-2 block text-[14px] text-c-f7f5f0/80">{language === 'en' ? business.hoursEn || business.hoursNl : business.hoursNl}</span>
           </p>

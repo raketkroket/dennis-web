@@ -8,6 +8,7 @@ import HomeServices from '../components/home/HomeServices';
 import HomeCalculator from '../components/home/HomeCalculator';
 import HomeReviews from '../components/home/HomeReviews';
 import HomeContact from '../components/home/HomeContact';
+import HomeAreas from '../components/home/HomeAreas';
 import WhatsAppButton from '../components/WhatsAppButton';
 import { useStudy } from '../components/home/useStudy';
 import HomeBand from '../components/home/HomeBand';
@@ -30,8 +31,9 @@ export default function Home() {
         <HomeProjects />
         <HomeProcess />
         <HomeServices />
-        <HomeCalculator />
+        {study === 'e' && <HomeCalculator />}
         <HomeReviews />
+        <HomeAreas />
         <HomeContact />
       </main>
       <Footer />

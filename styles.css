@@ -560,7 +560,7 @@ a:hover .dh-arrow, .dh-btn:hover .dh-arrow { transform: translateX(4px); }
 }
 .st-wrap { width: 100%; max-width: 1760px; margin-inline: auto; padding-inline: clamp(20px, 4.4vw, 72px); }
 .st-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--st-gap); }
-.st-sec { padding-block: clamp(88px, 10.5vw, 168px); }
+.st-sec { padding-block: clamp(72px, 8vw, 128px); }
 .st-serif { font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-weight: 400; }
 .st-nums { font-variant-numeric: lining-nums; }
 .st-label { display: block; font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif; font-size: 11px; line-height: 1.4; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--st-muted); }
@@ -637,7 +637,7 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .st-facts dt { margin-top: 10px; font-size: 13px; line-height: 1.45; color: var(--st-muted); }
 
 /* Selected work: an asymmetric gallery of real photos. */
-.st-works { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--st-gap); row-gap: clamp(56px, 8vw, 140px); align-items: start; }
+.st-works { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--st-gap); row-gap: clamp(36px, 4vw, 64px); align-items: start; }
 .st-work { grid-column: 1 / -1; }
 .st-work a { display: block; }
 .st-work-media { position: relative; overflow: hidden; background: var(--st-stone); }
@@ -648,27 +648,17 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .st-work-meta { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 12.5px; color: var(--st-muted); }
 .st-work-meta span + span { padding-left: 12px; border-left: 1px solid var(--st-line); }
 .st-work .st-arrow { margin-top: 4px; font-size: 18px; }
+/* An even grid: two columns on a phone, three from tablet width, every photo 4:5. */
+.st-work { grid-column: span 6; }
+.st-work-media { aspect-ratio: 4 / 5; }
+@media (min-width: 768px) { .st-work { grid-column: span 4; } }
 @media (max-width: 767px) {
-  .st-work:nth-child(2), .st-work:nth-child(5) { width: 74%; margin-left: auto; }
-  .st-work:nth-child(3) { width: 64%; }
-}
-@media (min-width: 768px) {
-  .st-work:nth-child(1) { grid-column: 1 / span 6; }
-  .st-work:nth-child(2) { grid-column: 8 / span 5; margin-top: clamp(80px, 14vw, 240px); }
-  .st-work:nth-child(3) { grid-column: 2 / span 4; margin-top: clamp(40px, 6vw, 110px); }
-  .st-work:nth-child(4) { grid-column: 7 / span 6; }
-  .st-work:nth-child(5) { grid-column: 1 / span 5; }
-  .st-work:nth-child(6) { grid-column: 7 / span 5; margin-top: clamp(60px, 9vw, 160px); }
-}
-@media (min-width: 1024px) {
-  .st-work:nth-child(1) { grid-column: 1 / span 5; }
-  .st-work:nth-child(1)[data-shape='landscape'] { grid-column: 1 / span 7; }
-  .st-work:nth-child(2) { grid-column: 9 / span 4; }
-  .st-work:nth-child(3) { grid-column: 2 / span 3; }
-  .st-work:nth-child(4) { grid-column: 7 / span 5; }
-  .st-work:nth-child(4)[data-shape='landscape'] { grid-column: 6 / span 7; }
-  .st-work:nth-child(5) { grid-column: 3 / span 4; }
-  .st-work:nth-child(6) { grid-column: 8 / span 4; }
+  .st-works { column-gap: 14px; }
+  .st-work-cap { margin-top: 10px; }
+  .st-work-title { font-size: 1.1rem; }
+  .st-work-meta { font-size: 11.5px; flex-direction: column; }
+  .st-work-meta span + span { padding-left: 0; border-left: 0; }
+  .st-work .st-arrow { display: none; }
 }
 
 /* Services: an index next to one photo. */
@@ -926,3 +916,17 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 @keyframes st-nudge-l { 50% { transform: translateX(-3px); } }
 @keyframes st-nudge-r { 50% { transform: translateX(3px); } }
 .st-rule { margin-top: 46px; }
+.st-process-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px 48px; margin-top: clamp(16px, 3vw, 40px); padding-top: clamp(28px, 3vw, 40px); border-top: 1px solid var(--st-line); }
+
+/* Service area: the places as a typographic index; Almere and Amsterdam take a wider cell with links. */
+.st-cities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--st-gap); border-top: 1px solid var(--st-line); }
+.st-cities li { padding: 16px 0 18px; border-bottom: 1px solid var(--st-line); }
+.st-city { font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-size: clamp(1.35rem, 2vw, 1.9rem); line-height: 1.15; }
+.st-cities li[data-linked='true'] { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 32px; }
+.st-cities li[data-linked='true'] .st-city { font-size: clamp(1.8rem, 3.2vw, 3rem); }
+.st-city-links { display: flex; flex-wrap: wrap; gap: 6px 28px; font-size: 13.5px; }
+.st-cities-end .st-city { color: var(--st-muted); font-style: italic; }
+@media (min-width: 768px) { .st-cities { grid-template-columns: repeat(4, minmax(0, 1fr)); } .st-cities li[data-linked='true'] { grid-column: span 2; display: block; } .st-city-links { margin-top: 10px; } }
+@media (min-width: 1200px) { .st-cities { grid-template-columns: repeat(6, minmax(0, 1fr)); } .st-cities li[data-linked='true'] { grid-column: span 3; } }
+
+.st-hero-kicker { margin-bottom: 18px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--c-f7f5f0) / .82); }

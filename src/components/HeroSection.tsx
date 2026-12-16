@@ -92,6 +92,7 @@ export default function HeroSection() {
       <div className="st-hero-body">
         <div className="st-wrap st-grid items-end gap-y-8">
           <div className="col-span-12 lg:col-span-8">
+            <p className={`st-hero-kicker ${animateIn ? 'st-rise' : ''}`}>{t('studio.heroKicker')}</p>
             <h1 id="st-hero-title" className={animateIn ? 'st-rise' : ''}>{t('studio.heroTitle')}</h1>
             <div className={animateIn ? 'st-rise-2' : ''}>
               <p className="st-hero-text">{t('studio.heroText')}</p>

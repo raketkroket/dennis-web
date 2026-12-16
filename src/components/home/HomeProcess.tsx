@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '../../i18n/useLanguage';
 // One bathroom, rendered in Blender from the same camera at each stage of the work.
 import drawing from '../../assets/build/stage-0.png?w=800;1200;1600&format=webp&as=picture';
@@ -147,6 +148,15 @@ export default function HomeProcess() {
           </div>
           <figcaption className="st-small mt-6">{t('studio.processCaption')}</figcaption>
         </figure>
+
+        {/* The way into the price calculator, for the room you just saw being built. */}
+        <div className="st-process-cta col-span-12">
+          <div>
+            <h3 className="st-serif text-[clamp(1.6rem,2.4vw,2.2rem)] leading-tight">{t('studio.calcTitle')}</h3>
+            <p className="st-text mt-2 max-w-[30rem]">{t('studio.calcText')}</p>
+          </div>
+          <Link to="/configurator" className="st-btn">{t('studio.calcCta')} <span className="st-arrow" aria-hidden="true">↗</span></Link>
+        </div>
       </div>
     </section>
   );
