@@ -10,12 +10,12 @@ import { formatNumber } from '../../lib/calculator';
 // drops out of this list on its own.
 const quoteIds = ['google-karim-m-2026', 'google-c-f-2026', 'google-arr-sastro-2026', 'partoredjo-2019'];
 
-/** The opening sentences of a review, up to about 160 characters. */
-function opening(text: string): { text: string; cut: boolean } {
+/** The opening sentences of a review, up to about `limit` characters. */
+function opening(text: string, limit = 170): { text: string; cut: boolean } {
   const sentences = text.match(/[^.!?]+[.!?]+/g) ?? [text];
   let result = '';
   for (const sentence of sentences) {
-    if (result && result.length + sentence.length > 170) break;
+    if (result && result.length + sentence.length > limit) break;
     result += sentence;
   }
   result = result.trim();
@@ -34,10 +34,10 @@ export default function HomeReviews() {
   const rating = averageRating(reviews);
 
   return (
-    <section className="st-sec st-lit" data-light="right" aria-labelledby="st-reviews-title">
+    <section className="st-sec" aria-labelledby="st-reviews-title">
       <div className="st-wrap">
         <div className="st-grid gap-y-8 border-t border-c-272521/15 pt-8">
-          <div className="col-span-12 md:col-span-3">
+          <div className="col-span-12 flex flex-col items-start md:col-span-3">
             <h2 id="st-reviews-title" className="st-label">{t('studio.reviewsLabel')}</h2>
             {rating !== null && (
               <p className="mt-6 md:mt-10">
@@ -45,12 +45,13 @@ export default function HomeReviews() {
                 <span className="st-small mt-2 block">{fill(t('studio.reviewsCount'), { count: reviews.length })}</span>
               </p>
             )}
+            <Link to="/ervaringen" className="st-link mt-6 text-[14px]">{t('studio.reviewsAll')} <span aria-hidden="true">↗</span></Link>
           </div>
           <figure className="col-span-12 md:col-span-9 lg:col-span-8">
             <blockquote className="st-quote">“{leadQuote.text}{leadQuote.cut ? ' …' : ''}”</blockquote>
-            <figcaption className="mt-8 flex flex-wrap items-baseline gap-x-6 gap-y-2 text-[14px]">
-              <span className="font-medium">{lead.name}</span>
-              <span className="st-small">{source(lead)}</span>
+            <figcaption className="st-quote-by mt-8">
+              <span>{lead.name}</span>
+              <span>{source(lead)}</span>
             </figcaption>
           </figure>
         </div>
@@ -65,9 +66,9 @@ export default function HomeReviews() {
                     <blockquote>
                       <p>“{quote.text}{quote.cut ? ' …' : ''}”</p>
                     </blockquote>
-                    <figcaption className="mt-4 text-[13px]">
-                      <span className="font-medium">{review.name}</span>
-                      <span className="st-small block">{source(review)}</span>
+                    <figcaption className="st-quote-by">
+                      <span>{review.name}</span>
+                      <span>{source(review)}</span>
                     </figcaption>
                   </figure>
                 );
@@ -75,10 +76,6 @@ export default function HomeReviews() {
             </div>
           </div>
         )}
-
-        <div className="st-grid mt-14">
-          <Link to="/ervaringen" className="st-link col-span-12 justify-self-start text-[14px] md:col-start-4">{t('studio.reviewsAll')} <span aria-hidden="true">↗</span></Link>
-        </div>
       </div>
     </section>
   );

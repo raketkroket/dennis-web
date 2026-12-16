@@ -6,8 +6,8 @@ import { useEffect } from 'react';
 // - headings, text and photos below the screen rise in as they arrive;
 // - photos drift slowly inside their frames;
 // - the window light on the paper sections slides along, as if the sun moves.
-const rising = ['.st-h2', '.st-sec .st-text', '.st-facts > div', '.st-work', '.st-index li', '.st-quote', '.st-quote-more figure', '.st-process-stage', '.st-rule', '.st-compare', '.st-contact-list li', '.st-services-photo'].join(',');
-const drifting = '.st-work-media img, .st-services-photo img, .st-band-media img';
+const rising = ['.st-h2', '.st-sec .st-text', '.st-facts > div', '.st-work', '.st-index li', '.st-quote', '.st-quote-more figure', '.st-process-stage', '.st-rule', '.st-compare', '.st-contact-list li', '.st-services-photo', '.st-values li', '.st-promises li', '.st-faq details'].join(',');
+const drifting = '.st-work-media img, .st-services-photo img, .st-band-media img, .st-about-photo img';
 
 export function useScrollMotion(key: unknown) {
   useEffect(() => {

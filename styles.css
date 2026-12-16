@@ -698,10 +698,15 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 
 /* Reviews. */
 .st-quote { font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-weight: 400; font-size: clamp(1.75rem, 2.7vw, 2.7rem); line-height: 1.18; letter-spacing: -.008em; text-wrap: pretty; }
-.st-quote-more { display: grid; gap: 36px; margin-top: clamp(56px, 6vw, 88px); }
-.st-quote-more blockquote { padding-top: 20px; border-top: 1px solid var(--st-line); }
+.st-quote-by { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.45; }
+.st-quote-by span:first-child { font-weight: 500; color: var(--st-ink); }
+.st-quote-by span + span { color: var(--st-muted); }
+/* Three shorter quotes: equal columns with the names on one line; on a phone a row to swipe. */
+.st-quote-more { display: grid; grid-auto-flow: column; grid-auto-columns: 82%; gap: 16px; margin-top: clamp(48px, 6vw, 88px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * clamp(20px, 4.4vw, 72px)); padding-inline: clamp(20px, 4.4vw, 72px); scroll-padding-inline: clamp(20px, 4.4vw, 72px); }
+.st-quote-more::-webkit-scrollbar { display: none; }
+.st-quote-more figure { display: flex; flex-direction: column; justify-content: space-between; gap: 22px; padding-top: 20px; border-top: 1px solid var(--st-line); scroll-snap-align: start; }
 .st-quote-more p { font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-size: 1.25rem; line-height: 1.38; }
-@media (min-width: 768px) { .st-quote-more { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--st-gap); } }
+@media (min-width: 768px) { .st-quote-more { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--st-gap); overflow: visible; margin-inline: 0; padding-inline: 0; } }
 
 /* Contact: the one dark band. */
 .st-dark { background: var(--st-espresso); color: var(--st-paper); --st-line: rgb(var(--c-f7f5f0) / .18); --st-muted: rgb(var(--c-f7f5f0) / .62); }
@@ -895,10 +900,10 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 
 /* Things below the screen rise in as they arrive; photos drift inside their frames. */
 .st-wait { opacity: 0; transform: translateY(32px); }
-.st-sec .st-h2, .st-sec .st-text, .st-facts > div, .st-work, .st-index li, .st-quote, .st-quote-more figure, .st-process-stage, .st-rule, .st-compare, .st-contact-list li, .st-services-photo {
+.st-sec .st-h2, .st-sec .st-text, .st-facts > div, .st-work, .st-index li, .st-quote, .st-quote-more figure, .st-process-stage, .st-rule, .st-compare, .st-contact-list li, .st-services-photo, .st-values li, .st-promises li, .st-faq details {
   transition: opacity .9s var(--st-ease) var(--st-delay, 0ms), transform .9s var(--st-ease) var(--st-delay, 0ms);
 }
-.st-work-media img, .st-services-photo img, .st-band-media img { scale: 1.1; translate: 0 var(--st-drift, 0); }
+.st-work-media img, .st-services-photo img, .st-band-media img, .st-about-photo img { scale: 1.1; translate: 0 var(--st-drift, 0); }
 
 /* The folding rule's grip: says it can be dragged, and nudges until it has been. */
 .st-rule-grip {
@@ -930,3 +935,43 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 @media (min-width: 1200px) { .st-cities { grid-template-columns: repeat(6, minmax(0, 1fr)); } .st-cities li[data-linked='true'] { grid-column: span 3; } }
 
 .st-hero-kicker { margin-bottom: 18px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--c-f7f5f0) / .82); }
+
+/* Inner pages (Over ons, Contact) in the studio style. */
+.st-page-head { padding-top: clamp(48px, 7vw, 112px); }
+.st-page-title { font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-weight: 400; font-size: clamp(2.7rem, 5.6vw, 5.6rem); line-height: 1; letter-spacing: -.016em; max-width: 12em; text-wrap: balance; }
+.st-about-photo { overflow: hidden; background: var(--st-beige); }
+.st-about-photo img { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 5; }
+@media (min-width: 768px) { .st-about-photo:not(.st-about-detail) img { aspect-ratio: 4 / 3; } .st-about-detail { margin-top: clamp(40px, 8vw, 140px); } .st-about-detail img { aspect-ratio: 4 / 5; } }
+.st-about-photos .st-quote { font-size: clamp(1.5rem, 2vw, 2rem); }
+.st-values { display: grid; border-top: 1px solid var(--st-line); }
+.st-values li { padding: 26px 0 28px; border-bottom: 1px solid var(--st-line); }
+.st-values h3 { font-size: clamp(1.6rem, 2.2vw, 2.1rem); line-height: 1.1; }
+@media (min-width: 768px) { .st-values { grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--st-line); } .st-values li { padding-right: 24px; border-bottom: 0; } .st-values li + li { padding-left: clamp(16px, 2vw, 28px); border-left: 1px solid var(--st-line); } }
+.st-promises { border-top: 1px solid var(--st-line); }
+.st-promises li { padding: 22px 0; border-bottom: 1px solid var(--st-line); font-size: clamp(1.4rem, 2vw, 1.9rem); line-height: 1.2; }
+.st-contact-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 16px; padding: 16px 0; border-bottom: 1px solid var(--st-line); }
+.st-contact-row .st-label { grid-column: 1 / -1; }
+@media (min-width: 640px) { .st-contact-row { grid-template-columns: 7.5em minmax(0, 1fr) auto; padding: 18px 0; } .st-contact-row .st-label { grid-column: auto; } }
+.st-page-head .st-contact-list .st-serif { font-size: clamp(1.2rem, 1.5vw, 1.4rem); }
+
+/* The contact form, drawn with hairlines instead of boxes. */
+.st-form .field { border: 0; border-bottom: 1px solid rgb(var(--c-272521) / .28); border-radius: 0; background: transparent; padding: 10px 0 12px; box-shadow: none; }
+.st-form .field:hover { border-bottom-color: rgb(var(--c-272521) / .5); }
+.st-form .field:focus { border-bottom-color: var(--st-ink); box-shadow: 0 1px 0 0 var(--st-ink); --tw-ring-shadow: 0 0 #0000; }
+.st-form textarea.field { min-height: 132px; }
+.st-form .field-label { margin-bottom: 2px; font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--st-muted); }
+.st-form .btn-primary { min-height: 52px; padding: 0 26px; border-radius: 0; background: var(--st-espresso); font-size: 13px; letter-spacing: .03em; }
+.st-form .btn-primary:hover { background: var(--st-ink); }
+.st-form select.field + svg { right: 0; }
+
+/* Questions, folded open and shut, between hairlines. */
+.st-faq { border-top: 1px solid var(--st-line); }
+.st-faq details { border-bottom: 1px solid var(--st-line); }
+.st-faq summary { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 22px 0; cursor: pointer; list-style: none; }
+.st-faq summary::-webkit-details-marker { display: none; }
+.st-faq h3 { font-size: clamp(1.35rem, 1.9vw, 1.75rem); line-height: 1.2; }
+.st-faq-mark { position: relative; flex: none; width: 14px; height: 14px; }
+.st-faq-mark::before, .st-faq-mark::after { content: ""; position: absolute; left: 0; top: 50%; width: 14px; height: 1px; background: currentColor; transition: transform .45s var(--st-ease); }
+.st-faq-mark::after { transform: rotate(90deg); }
+.st-faq details[open] .st-faq-mark::after { transform: rotate(0deg); }
+.st-faq details p { max-width: 40rem; padding: 0 40px 24px 0; }

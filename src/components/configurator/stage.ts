@@ -262,7 +262,8 @@ export class RoomStage {
     this.catcher.material.opacity = this.catcherBase * (1 - Math.min(1, this.viewK * 1.6));
     const dir = this.viewK > 0 ? ISO.clone().lerp(TOP, eio(this.viewK)).normalize() : ISO;
     const phone = w < 700;
-    this.fit(this.currentBox(), phone ? [w * 0.07, h * 0.2, w * 0.9, h * 0.94] : [w * 0.12, h * 0.27, w * 0.9, h * 0.95], dir);
+    // The room fills most of the stage, so it reads as a space to look into rather than a model on a table.
+    this.fit(this.currentBox(), phone ? [w * 0.04, h * 0.2, w * 0.93, h * 0.96] : [w * 0.05, h * 0.17, w * 0.96, h * 0.92], dir);
     const [hx, hy] = this.toScreen(new V3(st.length, 0.02, st.width));
     this.els.handle.style.transform = `translate(${hx}px,${hy}px)`;
     this.drawDims(st);

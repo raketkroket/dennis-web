@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { m } from 'framer-motion';
-import { Phone, Mail, MapPin, Clock } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 import FaqList from '../components/FaqList';
-import ServiceArea from '../components/ServiceArea';
+import HomeAreas from '../components/home/HomeAreas';
+import { useScrollMotion } from '../components/home/useScrollMotion';
 import ContactForm from '../components/ContactForm';
 import WhatsAppButton from '../components/WhatsAppButton';
-import denraLogoBg from '../../fotos/denralogobg.png?w=854&format=webp';
 import { loadQuoteConfiguration, saveQuoteConfiguration, type QuoteConfiguration } from '../types/quote';
 import { useStartedOnClient } from '../lib/hydration';
 import { useSiteContent } from '../content/SiteContentProvider';
@@ -21,6 +19,7 @@ export default function Contact() {
   const animateIn = useStartedOnClient();
   const { business } = useSiteContent();
   const [searchParams] = useSearchParams();
+  useScrollMotion('contact');
   // The calculator keeps the chosen configuration in session storage until it is sent or removed.
   // On a prerendered page the quote is picked up right after the first render.
   const [quote, setQuote] = useState<QuoteConfiguration | null>(() => (animateIn ? loadQuoteConfiguration() : null));
@@ -32,84 +31,58 @@ export default function Contact() {
     saveQuoteConfiguration(null);
     setQuote(null);
   };
-  const contactInfo = [
-    { icon: Phone, label: t('form.phone'), value: business.phoneDisplay, href: `tel:${business.phoneLink}` }, { icon: Mail, label: t('form.email'), value: business.email, href: `mailto:${business.email}` }, { icon: MapPin, label: t('home.businessAddress'), value: language === 'en' ? business.addressEn || business.addressNl : business.addressNl, href: undefined }, { icon: Clock, label: t('home.available'), value: t('home.availability'), href: undefined },
+  const rows: { label: string; value: string; href?: string; external?: boolean }[] = [
+    { label: t('studio.contactPhone'), value: business.phoneDisplay, href: `tel:${business.phoneLink}` },
+    { label: t('studio.contactWhatsapp'), value: t('studio.contactWhatsappValue'), href: `https://wa.me/${business.whatsappNumber}`, external: true },
+    { label: t('studio.contactEmail'), value: business.email, href: `mailto:${business.email}` },
+    { label: t('home.businessAddress'), value: language === 'en' ? business.addressEn || business.addressNl : business.addressNl },
+    { label: t('home.available'), value: language === 'en' ? business.hoursEn || business.hoursNl : business.hoursNl },
   ];
 
   return (
-    <>
+    <div className="st">
       <Header />
-      <main id="main" tabIndex={-1}>
-        <section className="pt-40 pb-24 bg-c-f6f0e8" aria-label={t('nav.contact')}>
-          <div className="max-w-7xl mx-auto px-6 lg:px-8">
-            <div className="grid lg:grid-cols-2 gap-16">
-              {/* Left */}
-              <m.div
-                initial={animateIn && { opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7 }}
-              >
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="denra-line" />
-                  <span className="denra-label">{t('home.contactUs')}</span>
-                </div>
-                <h1 className="font-serif text-5xl md:text-6xl font-semibold text-c-231a12 leading-tight mb-6">
-                  {t('home.getAcquainted')}
-                </h1>
-                <p className="text-c-6b5d50 leading-relaxed mb-10 max-w-md">
-                  {t('home.contactDescription')}
-                </p>
+      <main id="main" tabIndex={-1} className="pt-[var(--header-height)]">
+        <section className="st-sec st-page-head" aria-labelledby="contact-title">
+          <div className="st-wrap st-grid gap-y-14">
+            <div className="col-span-12 lg:col-span-5">
+              <p className="st-label">{t('home.contactUs')}</p>
+              <h1 id="contact-title" className="st-page-title mt-6">{t('home.getAcquainted')}</h1>
+              <p className="st-text mt-8 max-w-[26rem]">{t('home.contactDescription')}</p>
+              <ul className="st-contact-list mt-12">
+                {rows.map((row) => {
+                  const inner = (
+                    <>
+                      <span className="st-label">{row.label}</span>
+                      <span className="st-serif st-nums">{row.value}</span>
+                      {row.href ? <span className="st-arrow" aria-hidden="true">↗</span> : <span />}
+                    </>
+                  );
+                  return (
+                    <li key={row.label}>
+                      {row.href
+                        ? <a href={row.href} {...(row.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{inner}</a>
+                        : <div className="st-contact-row">{inner}</div>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
 
-                <div className="space-y-5 mb-10">
-                  {contactInfo.map((item) => (
-                    <div key={item.label} className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-sm bg-c-f4ede4 border border-c-cfbca7/55 flex items-center justify-center shrink-0">
-                        <item.icon size={18} className="text-c-7a6552" />
-                      </div>
-                      <div>
-                        <p className="text-xs text-c-8a7a6a mb-0.5">{item.label}</p>
-                        {item.href ? (
-                          <a href={item.href} className="text-sm font-medium text-c-231a12 hover:text-c-7a6552 transition-colors duration-200">
-                            {item.value}
-                          </a>
-                        ) : (
-                          <p className="text-sm font-medium text-c-231a12">{item.value}</p>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="rounded-2xl overflow-hidden aspect-[16/9] bg-c-f1e7dc border border-c-cfbca7/55 flex items-center justify-center p-6">
-                  <img loading="lazy" decoding="async"
-                    src={denraLogoBg}
-                    alt=""
-                    width={800}
-                    height={450}
-                    className="w-full h-full object-contain opacity-80"
-                  />
-                </div>
-              </m.div>
-
-              {/* Right — Form */}
-              <m.div
-                initial={animateIn && { opacity: 0, x: 24 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.7, delay: 0.2 }}
-                className="bg-c-faf6f0 rounded-sm p-8 md:p-10 border border-c-cfbca7/55"
-              >
-                  <h2 className="font-serif text-2xl font-semibold text-c-231a12 mb-2">{t('home.sendMessage')}</h2>
-                <p className="text-sm text-c-8a7a6a mb-8">{t('home.contactWithin24')}</p>
+            <div className="st-form col-span-12 lg:col-span-6 lg:col-start-7">
+              <h2 className="st-h2 !text-[clamp(1.9rem,2.6vw,2.6rem)]">{t('home.sendMessage')}</h2>
+              <p className="st-small mt-3">{t('home.contactWithin24')}</p>
+              <div className="mt-10">
                 <ContactForm quote={quote} onRemoveQuote={removeQuote} defaultService={searchParams.get('dienst') ?? ''} />
-              </m.div>
+              </div>
             </div>
           </div>
         </section>
-        <FaqList pages={['algemeen']} id="contact-faq" />
-        <ServiceArea service="badkamer" id="contact-werkgebied" />
+        <FaqList pages={['algemeen']} id="contact-faq" studio />
+        <HomeAreas />
       </main>
       <Footer />
       <WhatsAppButton />
-    </>
+    </div>
   );
 }
