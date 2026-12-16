@@ -24,7 +24,7 @@ export default function Home() {
         <HomeIntro />
         {study === 'a' && <HomeBand />}
         <HomeProjects />
-        {study === 'd' && <HomeProcess />}
+        <HomeProcess />
         <HomeServices />
         <HomeCalculator />
         <HomeReviews />
