@@ -34,7 +34,7 @@ export default function HomeReviews() {
   const rating = averageRating(reviews);
 
   return (
-    <section className="st-sec" aria-labelledby="st-reviews-title">
+    <section className="st-sec st-lit" data-light="right" aria-labelledby="st-reviews-title">
       <div className="st-wrap">
         <div className="st-grid gap-y-8 border-t border-c-272521/15 pt-8">
           <div className="col-span-12 md:col-span-3">

@@ -1,6 +1,7 @@
 import React, { Suspense, lazy } from 'react';
+import { flushSync } from 'react-dom';
 import { LazyMotion, MotionConfig } from 'framer-motion';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation, type Location } from 'react-router-dom';
 import './styles.css';
 import { LanguageProvider } from './src/i18n/LanguageProvider';
 import { SiteContentProvider } from './src/content/SiteContentProvider';
@@ -14,6 +15,7 @@ import { trackLinkClick } from './src/lib/analytics';
 import { useSiteContent } from './src/content/SiteContentProvider';
 import { useHasMounted } from './src/lib/hydration';
 import { defaultThemeId, isThemeId, themeContentKey, themeStylesheet } from './src/lib/theme';
+import { jumpToTop, startSmoothScroll } from './src/lib/smoothScroll';
 
 // Pages load as separate files. Before React takes over a prerendered page,
 // index.tsx loads that page's file first (preloadPage), so the whole page is
@@ -111,13 +113,36 @@ function TrackClicks() {
   return null;
 }
 
-// Start each new page at the top (the router keeps the old scroll position).
-function ScrollToTop() {
-  const { pathname, hash } = useLocation();
+// The page on screen trails the address by a moment: the next page's file loads first, then
+// the switch happens inside a view transition (the new page rises over the old one like a fresh
+// sheet). Each new page starts at the top. Without view transitions, or for visitors who ask for
+// less motion, the page simply switches.
+function useShownLocation(): Location {
+  const location = useLocation();
+  const [shown, setShown] = React.useState(location);
+  const shownRef = React.useRef(location);
+
+  React.useEffect(() => { startSmoothScroll(); }, []);
+
   React.useEffect(() => {
-    if (!hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
-  }, [pathname, hash]);
-  return null;
+    if (location === shownRef.current) return;
+    let cancelled = false;
+    const newPage = location.pathname !== shownRef.current.pathname;
+    const swap = () => {
+      flushSync(() => setShown(location));
+      shownRef.current = location;
+      if (newPage && !location.hash) jumpToTop();
+    };
+    const animate = newPage && typeof document.startViewTransition === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    preloadPage(location.pathname).catch(() => undefined).then(() => {
+      if (cancelled) return;
+      if (animate) document.startViewTransition(swap);
+      else swap();
+    });
+    return () => { cancelled = true; };
+  }, [location]);
+
+  return shown;
 }
 
 const PageLoader = () => (
@@ -128,15 +153,15 @@ const PageLoader = () => (
 
 const AppRoutes = () => {
   const pages = localPages;
+  const shown = useShownLocation();
 
   return (
     <>
         <ThemeStyle />
-        <ScrollToTop />
         <RouteMeta />
         <TrackClicks />
         <Suspense fallback={<PageLoader />}>
-          <Routes>
+          <Routes location={shown}>
             <Route path="/admin/*" element={<AdminApp />} />
             <Route path="/" element={<Home />} />
             <Route path="/badkamer-renovatie" element={<Badkamerrenovatie />} />

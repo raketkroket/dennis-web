@@ -872,3 +872,57 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 [data-study='e'] .st-titleblock div + div { border-left: 1px solid var(--st-line); }
 [data-study='e'] .st-titleblock dt { font-size: 10px; letter-spacing: .08em; color: var(--st-muted); }
 [data-study='e'] .st-compare-tags .st-compare-cap { display: none; }
+
+/* ---------------------------------------------------------------------------
+   Page transitions: the new page rises over the old one like a fresh sheet of paper,
+   the old one settles back a little. The header and WhatsApp button stay where they are.
+   --------------------------------------------------------------------------- */
+.st-head { view-transition-name: st-head; }
+.st-wa { view-transition-name: st-wa; }
+::view-transition-old(st-head), ::view-transition-old(st-wa) { display: none; }
+::view-transition-new(st-head), ::view-transition-new(st-wa) { animation: none; }
+::view-transition-group(st-head), ::view-transition-group(st-wa) { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) { animation: st-sheet-out .6s cubic-bezier(.65, 0, .35, 1) both; }
+  ::view-transition-new(root) { animation: st-sheet-in .7s cubic-bezier(.7, 0, .2, 1) both; }
+}
+@keyframes st-sheet-out { to { transform: translateY(-3%) scale(.98); opacity: .35; filter: brightness(.9); } }
+@keyframes st-sheet-in { from { clip-path: inset(100% 0 0 0); transform: translateY(8%); } to { clip-path: inset(0 0 0 0); transform: none; } }
+
+/* Window light: a soft shadow of a window and leaves falls across some paper sections and
+   slides a little as you scroll (see useScrollMotion). Multiplied onto the paper, so the
+   room reads as in shade with a patch of sun. */
+.st-lit { position: relative; isolation: isolate; overflow: clip; }
+.st-lit::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  inset: -12% -8%; background: var(--st-light) no-repeat; background-size: max(1500px, 110%) auto;
+  mix-blend-mode: multiply; opacity: .55;
+  -webkit-mask-image: linear-gradient(180deg, transparent 11%, #000 30%, #000 70%, transparent 88%); mask-image: linear-gradient(180deg, transparent 11%, #000 30%, #000 70%, transparent 88%);
+  transform: translate3d(var(--st-light-x, 0), var(--st-light-y, 0), 0);
+}
+.st-lit[data-light='right']::before { background-position: 78% 30%; }
+@media (max-width: 767px) { .st-lit::before { background-size: 1100px auto; opacity: .45; } }
+
+/* Things below the screen rise in as they arrive; photos drift inside their frames. */
+.st-wait { opacity: 0; transform: translateY(32px); }
+.st-sec .st-h2, .st-sec .st-text, .st-facts > div, .st-work, .st-index li, .st-quote, .st-quote-more figure, .st-process-stage, .st-rule, .st-compare, .st-contact-list li, .st-services-photo {
+  transition: opacity .9s var(--st-ease) var(--st-delay, 0ms), transform .9s var(--st-ease) var(--st-delay, 0ms);
+}
+.st-work-media img, .st-services-photo img, .st-band-media img { scale: 1.1; translate: 0 var(--st-drift, 0); }
+
+/* The folding rule's grip: says it can be dragged, and nudges until it has been. */
+.st-rule-grip {
+  position: absolute; top: -34px; transform: translateX(-50%); pointer-events: none;
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; white-space: nowrap;
+  background: var(--st-espresso); color: var(--st-paper); font-size: 11px; letter-spacing: .08em;
+  transition: opacity .4s var(--st-ease);
+}
+.st-rule-grip::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 9px; height: 9px; background: inherit; transform: translateX(-50%) rotate(45deg); z-index: -1; }
+.st-rule-grip span { opacity: .6; }
+.st-rule-grip[data-touched='false'] span:first-child { animation: st-nudge-l 1.6s var(--st-ease) infinite; }
+.st-rule-grip[data-touched='false'] span:last-child { animation: st-nudge-r 1.6s var(--st-ease) infinite; }
+.st-rule-grip[data-touched='true'] { opacity: 0; }
+.st-rule:hover .st-rule-grip[data-touched='true'], .st-rule:has(input:focus-visible) .st-rule-grip { opacity: 1; }
+@keyframes st-nudge-l { 50% { transform: translateX(-3px); } }
+@keyframes st-nudge-r { 50% { transform: translateX(3px); } }
+.st-rule { margin-top: 46px; }

@@ -19,18 +19,21 @@ export default function HomeProcess() {
   const stages = t('studio.processStages').split('|');
   const texts = t('studio.processTexts').split('|');
   const [value, setValue] = useState(0);
+  const [touched, setTouched] = useState(false);
   const frame = useRef(0);
+  const valueRef = useRef(0);
+  const section = useRef<HTMLElement>(null);
   const current = Math.round(value);
+  valueRef.current = value;
 
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   // A click on a stage name glides there; reduced motion jumps.
-  const glide = (target: number) => {
+  const glide = (target: number, duration = 420 + Math.abs(target - valueRef.current) * 90) => {
     cancelAnimationFrame(frame.current);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setValue(target); return; }
-    const from = value;
+    const from = valueRef.current;
     const start = performance.now();
-    const duration = 420 + Math.abs(target - from) * 90;
     const step = (now: number) => {
       const p = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - p, 3);
@@ -40,6 +43,21 @@ export default function HomeProcess() {
     frame.current = requestAnimationFrame(step);
   };
 
+  // The first time the rule comes into view, it moves on by itself from the drawing to the bare
+  // shell, so it is clear the room changes along the rule.
+  useEffect(() => {
+    const node = section.current;
+    if (!node || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let timer = 0;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      timer = window.setTimeout(() => { if (valueRef.current === 0) glide(1, 1500); }, 500);
+    }, { threshold: 0.55 });
+    observer.observe(node);
+    return () => { observer.disconnect(); window.clearTimeout(timer); };
+  }, []);
+
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     const keys: Record<string, number> = {
       ArrowRight: Math.min(last, Math.floor(value + 0.001) + 1), ArrowUp: Math.min(last, Math.floor(value + 0.001) + 1),
@@ -48,6 +66,7 @@ export default function HomeProcess() {
     };
     if (!(event.key in keys)) return;
     event.preventDefault();
+    setTouched(true);
     glide(keys[event.key]);
   };
 
@@ -58,7 +77,7 @@ export default function HomeProcess() {
   };
 
   return (
-    <section className="st-sec st-process" aria-labelledby="st-process-title">
+    <section ref={section} className="st-sec st-process" aria-labelledby="st-process-title">
       <div className="st-wrap st-grid items-end gap-y-10">
         <div className="col-span-12 lg:col-span-4 lg:pb-[clamp(24px,4vw,64px)]">
           <p className="st-label">{t('studio.processLabel')}</p>
@@ -95,13 +114,16 @@ export default function HomeProcess() {
               <span className="st-rule-fill" style={{ width: `${(value / last) * 100}%` }} />
               <span className="st-rule-hand" style={{ left: `${(value / last) * 100}%` }} />
             </div>
+            <span className="st-rule-grip" data-touched={touched} style={{ left: `${(value / last) * 100}%` }} aria-hidden="true">
+              <span>‹</span>{t('studio.processDrag')}<span>›</span>
+            </span>
             <input
               type="range"
               min={0}
               max={last}
               step={0.01}
               value={value}
-              onChange={(event) => { cancelAnimationFrame(frame.current); setValue(Number(event.target.value)); }}
+              onChange={(event) => { cancelAnimationFrame(frame.current); setTouched(true); setValue(Number(event.target.value)); }}
               onPointerUp={() => glide(current)}
               onKeyDown={onKeyDown}
               aria-label={t('studio.processRule')}
@@ -110,7 +132,7 @@ export default function HomeProcess() {
             <ol className="st-rule-stops">
               {stages.map((stage, index) => (
                 <li key={stage} style={{ left: `${(index / last) * 100}%` }}>
-                  <button type="button" onClick={() => glide(index)} data-on={index === current} tabIndex={-1}>
+                  <button type="button" onClick={() => { setTouched(true); glide(index); }} data-on={index === current} tabIndex={-1}>
                     <span className="st-nums">{index + 1}</span>
                     <span className="st-rule-name">{stage}</span>
                   </button>

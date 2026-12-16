@@ -1,0 +1,64 @@
+import { useEffect } from 'react';
+
+// Movement on the home page as you scroll, started only after the page is on screen, so
+// nothing is hidden for visitors without scripts and nothing moves for those who ask for
+// less motion:
+// - headings, text and photos below the screen rise in as they arrive;
+// - photos drift slowly inside their frames;
+// - the window light on the paper sections slides along, as if the sun moves.
+const rising = ['.st-h2', '.st-sec .st-text', '.st-facts > div', '.st-work', '.st-index li', '.st-quote', '.st-quote-more figure', '.st-process-stage', '.st-rule', '.st-compare', '.st-contact-list li', '.st-services-photo'].join(',');
+const drifting = '.st-work-media img, .st-services-photo img, .st-band-media img';
+
+export function useScrollMotion(key: unknown) {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const root = document.querySelector<HTMLElement>('.st');
+    if (!root) return undefined;
+
+    const waiting = [...root.querySelectorAll<HTMLElement>(rising)].filter((element) => element.getBoundingClientRect().top > window.innerHeight * 0.92);
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.remove('st-wait');
+        observer.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    waiting.forEach((element, index) => {
+      element.style.setProperty('--st-delay', `${(index % 3) * 90}ms`);
+      element.classList.add('st-wait');
+      observer.observe(element);
+    });
+
+    const photos = [...root.querySelectorAll<HTMLElement>(drifting)];
+    const lit = [...root.querySelectorAll<HTMLElement>('.st-lit')];
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const height = window.innerHeight;
+      photos.forEach((photo) => {
+        const box = photo.parentElement!.getBoundingClientRect();
+        if (box.bottom < -100 || box.top > height + 100) return;
+        const progress = (box.top + box.height / 2 - height / 2) / height;
+        photo.style.setProperty('--st-drift', `${(progress * -5).toFixed(2)}%`);
+      });
+      lit.forEach((section) => {
+        const box = section.getBoundingClientRect();
+        if (box.bottom < 0 || box.top > height) return;
+        const progress = (box.top + box.height / 2 - height / 2) / height;
+        section.style.setProperty('--st-light-x', `${(progress * 90).toFixed(1)}px`);
+        section.style.setProperty('--st-light-y', `${(progress * -60).toFixed(1)}px`);
+      });
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      observer.disconnect();
+      waiting.forEach((element) => element.classList.remove('st-wait'));
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [key]);
+}

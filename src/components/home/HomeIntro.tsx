@@ -25,7 +25,7 @@ export default function HomeIntro() {
   ];
 
   return (
-    <section className="st-sec !pb-[clamp(72px,8vw,128px)]" aria-labelledby="st-intro-title">
+    <section className="st-sec st-lit !pb-[clamp(72px,8vw,128px)]" data-light="right" aria-labelledby="st-intro-title">
       <div className="st-wrap st-grid gap-y-8">
         <div className="col-span-12 md:col-span-3">
           <p className="st-label md:pt-3">{t('studio.introLabel')}</p>
