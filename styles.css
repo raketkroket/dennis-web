@@ -744,7 +744,7 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .st-wa[data-hidden='true'] { opacity: 0; pointer-events: none; transform: translateY(8px); }
 
 @media (prefers-reduced-motion: reduce) {
-  .st *, .st *::before, .st *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .st *, .st *::before, .st *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
 }
 
 /* ---------------------------------------------------------------------------
@@ -1151,8 +1151,10 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .ct-plate .btn-primary:hover { background: var(--st-ink); }
 .ct-plate .btn-secondary { border-radius: 0; }
 
-/* phones and tablets: the wall with the ways in, the room, the letter */
-@media (max-width: 1023px) {
+/* phones and tablets: the wall with the ways in, the room, the letter. The upper bounds end in .98 because
+   with display scaling the width can fall between two whole pixels (1023.2px at 125%), and the wide rules
+   start at 1024px: with a plain 1023px neither set would apply. useLift in Contact.tsx uses the same query. */
+@media (max-width: 1023.98px) {
   .ct-hero-grid { padding-bottom: clamp(56px, 10vw, 80px); }
   .ct-intro { margin-inline: calc(-1 * var(--pad)); padding: calc(var(--header-height) + clamp(28px, 6vw, 56px)) var(--pad) clamp(28px, 5vw, 44px); background: var(--st-espresso); }
   .ct-actions { flex-direction: column; align-items: stretch; max-width: 30rem; gap: 10px; margin-top: 24px; }
@@ -1165,7 +1167,7 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
   .ct-photo figcaption { padding: 12px var(--pad) 0; }
   .ct-plate { margin-top: 28px; padding: 28px 20px 30px; transform: translate3d(0, calc((1 - var(--lift)) * 24px), 0); }
 }
-@media (min-width: 600px) and (max-width: 1023px) {
+@media (min-width: 600px) and (max-width: 1023.98px) {
   .ct-actions { flex-direction: row; max-width: none; }
   .ct-wa .st-arrow { margin-left: 0; }
   .ct-info { flex-direction: row; gap: 8px 28px; }
@@ -1190,7 +1192,7 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
   .ct-photo figcaption { padding: 16px calc(var(--pad) + var(--edge)) 0 calc(var(--col) + var(--st-gap)); }
   .ct-plate { grid-column: 1 / span 7; grid-row: 2; align-self: start; margin-top: clamp(48px, 6vh, 72px); padding: clamp(36px, 3.2vw, 52px) clamp(36px, 3.8vw, 64px); }
 }
-@media (min-width: 1024px) and (max-width: 1279px) {
+@media (min-width: 1024px) and (max-width: 1279.98px) {
   .ct-actions { flex-direction: column; align-items: stretch; max-width: 24rem; }
   .ct-wa .st-arrow { margin-left: auto; }
 }
@@ -1216,7 +1218,7 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .ct-cities-end { color: var(--st-muted); }
 .ct-city-links { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: 12px 28px; margin-top: 26px; font-size: 13.5px; }
 @media (max-width: 599px) { .ct-city-links { grid-template-columns: 1fr; gap: 10px; } }
-@media (min-width: 1024px) and (max-width: 1279px) { .ct-city-links { grid-template-columns: minmax(0, max-content); } }
+@media (min-width: 1024px) and (max-width: 1279.98px) { .ct-city-links { grid-template-columns: minmax(0, max-content); } }
 @media (min-width: 1024px) {
   .ct-know-faq { grid-column: 1 / span 6; }
   .ct-know-area { grid-column: 8 / span 5; }

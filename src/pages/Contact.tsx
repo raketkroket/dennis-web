@@ -30,7 +30,8 @@ function useLift(ref: React.RefObject<HTMLElement | null>) {
     const plate = hero.querySelector<HTMLElement>('.ct-plate');
     const photo = hero.querySelector<HTMLElement>('.ct-frame img');
     const shadow = hero.querySelector<HTMLElement>('.ct-plate-shadow');
-    const wide = window.matchMedia('(min-width: 1024px)');
+    // the same query as the phone and tablet rules for .ct-plate in styles.css, so the two never disagree
+    const narrow = window.matchMedia('(max-width: 1023.98px)');
     let y = window.scrollY;
     let height = window.innerHeight;
     let frame = 0;
@@ -38,7 +39,7 @@ function useLift(ref: React.RefObject<HTMLElement | null>) {
     const update = () => {
       frame = 0;
       const lift = Math.min(1, Math.max(0, y / (height * 0.6)));
-      if (plate) plate.style.transform = `translate3d(0, ${((1 - lift) * (wide.matches ? 40 : 24)).toFixed(2)}px, 0)`;
+      if (plate) plate.style.transform = `translate3d(0, ${((1 - lift) * (narrow.matches ? 24 : 40)).toFixed(2)}px, 0)`;
       if (photo) photo.style.transform = `translate3d(0, ${((lift - 0.5) * 4).toFixed(3)}%, 0) scale(1.05)`;
       if (shadow) shadow.style.opacity = (0.3 + lift * 0.7).toFixed(3);
     };
