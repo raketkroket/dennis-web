@@ -56,17 +56,22 @@ export default function Projecten() {
     location: project.location ?? undefined,
   })), [projects, pick]);
   const [activeCategory, setActiveCategory] = useState('Alle');
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  // The open project, by its slug, so it stays the same project when the texts change language.
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const triggerButtonRef = useRef<HTMLButtonElement>(null);
   const [searchParams] = useSearchParams();
   const linkedSlug = searchParams.get('project');
+  const openedLink = useRef<string | null>(null);
 
-  // A link like /projecten?project=badkamer-almere-26 (from the home page) opens that project.
+  // A link like /projecten?project=badkamer-almere-26 (from the home page) opens that project, once:
+  // projects arriving again later (a new language, fresh content) do not reopen it after it was closed.
   useEffect(() => {
-    if (!linkedSlug) return;
-    const linked = allProjects.find((project) => project.slug === linkedSlug);
-    if (linked) setSelectedProject(linked);
+    if (!linkedSlug || openedLink.current === linkedSlug) return;
+    if (!allProjects.some((project) => project.slug === linkedSlug)) return;
+    openedLink.current = linkedSlug;
+    setSelectedSlug(linkedSlug);
   }, [linkedSlug, allProjects]);
 
   const filtered = useMemo(() => allProjects.filter((project) => activeCategory === 'Alle' || project.category === activeCategory), [allProjects, activeCategory]);
@@ -74,29 +79,65 @@ export default function Projecten() {
   const projectTitle = (project: Project) => project.title;
   const projectDescription = (project: Project) => project.desc;
 
+  const selectedProject = selectedSlug === null ? null : allProjects.find((project) => project.slug === selectedSlug) ?? null;
+  const selectedIndex = selectedProject ? filtered.findIndex((project) => project.slug === selectedProject.slug) : -1;
+  const navigateLightbox = (direction: number) => {
+    if (selectedIndex < 0) return;
+    setSelectedSlug(filtered[(selectedIndex + direction + filtered.length) % filtered.length].slug);
+  };
+  // The arrow keys use the latest list and position without reopening the dialog.
+  const navigateRef = useRef(navigateLightbox);
+  navigateRef.current = navigateLightbox;
+  const shownSlug = useRef<string | null>(null);
+  shownSlug.current = selectedProject?.slug ?? shownSlug.current;
+
+  // While a project is open the rest of the page is out of reach: Tab and Shift+Tab go round the
+  // dialog's own buttons. On closing, focus goes back to the button that opened it, or, when the
+  // visitor looked further or came in through a link, to the card of the project last shown.
+  const open = selectedProject !== null;
   useEffect(() => {
-    if (!selectedProject) return undefined;
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return undefined;
     const originalOverflow = document.body.style.overflow;
+    const others = [...(dialog.parentElement?.children ?? [])].filter((element) => element !== dialog);
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSelectedProject(null);
-      if (event.key === 'ArrowLeft') setSelectedProject((current) => current && filtered[(filtered.indexOf(current) - 1 + filtered.length) % filtered.length]);
-      if (event.key === 'ArrowRight') setSelectedProject((current) => current && filtered[(filtered.indexOf(current) + 1) % filtered.length]);
+      if (event.key === 'Escape') setSelectedSlug(null);
+      else if (event.key === 'ArrowLeft') navigateRef.current(-1);
+      else if (event.key === 'ArrowRight') navigateRef.current(1);
+      else if (event.key === 'Tab') {
+        const stops = [...dialog.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]')];
+        const first = stops[0];
+        const last = stops[stops.length - 1];
+        const inside = dialog.contains(document.activeElement);
+        if (event.shiftKey && (!inside || document.activeElement === first)) {
+          event.preventDefault();
+          last?.focus();
+        } else if (!event.shiftKey && (!inside || document.activeElement === last)) {
+          event.preventDefault();
+          first?.focus();
+        }
+      }
     };
     document.body.style.overflow = 'hidden';
+    others.forEach((element) => element.setAttribute('inert', ''));
     window.addEventListener('keydown', onKeyDown);
     closeButtonRef.current?.focus();
     return () => {
       document.body.style.overflow = originalOverflow;
+      others.forEach((element) => element.removeAttribute('inert'));
       window.removeEventListener('keydown', onKeyDown);
-      triggerButtonRef.current?.focus();
+      const slug = shownSlug.current;
+      const trigger = triggerButtonRef.current;
+      const card = slug ? document.querySelector<HTMLElement>(`[data-project="${CSS.escape(slug)}"]`) : null;
+      const target = trigger?.isConnected && trigger.dataset.project === slug ? trigger : card ?? document.getElementById('main');
+      triggerButtonRef.current = null;
+      if (!target) return;
+      // Smooth scrolling still holds the page for a moment after the dialog lets go of it, so the
+      // card is scrolled into view a frame later, at once: after a linked project it can be far down.
+      target.focus({ preventScroll: true });
+      requestAnimationFrame(() => target.scrollIntoView({ block: 'nearest', behavior: 'instant' as ScrollBehavior }));
     };
-  }, [selectedProject, filtered]);
-
-  const selectedIndex = selectedProject ? filtered.indexOf(selectedProject) : -1;
-  const navigateLightbox = (direction: number) => {
-    if (selectedIndex < 0) return;
-    setSelectedProject(filtered[(selectedIndex + direction + filtered.length) % filtered.length]);
-  };
+  }, [open]);
 
   const browseCategory = (category: string) => {
     setActiveCategory(category);
@@ -153,7 +194,8 @@ export default function Projecten() {
                   <button
                     type="button"
                     className={`denra-project-image relative mb-4 block w-full overflow-hidden rounded-sm border border-c-cdb99f/75 bg-c-f3ebdf ${gridVariant(index)} focus:outline-none focus:ring-2 focus:ring-c-7a6552 focus:ring-offset-2`}
-                    onClick={(event) => { triggerButtonRef.current = event.currentTarget; setSelectedProject(project); track('project_view', { project: project.id, category: project.category }); }}
+                    data-project={project.slug}
+                    onClick={(event) => { triggerButtonRef.current = event.currentTarget; setSelectedSlug(project.slug); track('project_view', { project: project.id, category: project.category }); }}
                     aria-label={`${t('portfolioPage.viewPhoto')} ${projectTitle(project)}`}
                   >
                     <img
@@ -174,7 +216,7 @@ export default function Projecten() {
                     <h3 className="break-words font-serif text-2xl font-semibold leading-tight text-c-231a12 transition-colors duration-200 group-hover:text-c-7a6552 md:text-[1.75rem]">{projectTitle(project)}</h3>
                     <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-c-6b5d50">{project.location && <span className="flex min-w-0 items-center gap-1"><MapPin size={14} aria-hidden="true" /><span className="break-words">{project.location}</span></span>}</div>
                     <p className="mt-3 max-w-md break-words text-sm leading-relaxed text-c-71665b">{projectDescription(project)}</p>
-                    <button type="button" onClick={(event) => { triggerButtonRef.current = event.currentTarget; setSelectedProject(project); track('project_view', { project: project.id, category: project.category }); }} className="denra-project-link">{t('portfolioPage.viewProject')} <ArrowRight size={15} /></button>
+                    <button type="button" data-project={project.slug} onClick={(event) => { triggerButtonRef.current = event.currentTarget; setSelectedSlug(project.slug); track('project_view', { project: project.id, category: project.category }); }} className="denra-project-link">{t('portfolioPage.viewProject')} <ArrowRight size={15} /></button>
                   </div>
                 </m.article>
               ))}
@@ -188,17 +230,18 @@ export default function Projecten() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
+          ref={dialogRef}
           className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-c-17110d/95 p-5 sm:p-8"
           role="dialog"
           aria-modal="true"
           aria-label={t('portfolioPage.dialog')}
-          onClick={() => setSelectedProject(null)}
+          onClick={() => setSelectedSlug(null)}
         >
           <button
             type="button"
             ref={closeButtonRef}
             className="absolute right-4 top-4 sm:right-6 sm:top-6 flex h-11 w-11 items-center justify-center rounded-sm bg-white/10 text-white transition-colors hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white"
-            onClick={() => setSelectedProject(null)}
+            onClick={() => setSelectedSlug(null)}
             aria-label={t('portfolioPage.closeDialog')}
           >
             <X size={20} />
