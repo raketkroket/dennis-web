@@ -88,7 +88,7 @@ export default function BadkamerRenovatieKosten() {
               </nav>
             </div>
 
-            <div id="rekenvoorbeeld" className="min-w-0 scroll-mt-28 rounded-sm border border-c-cfbca7/70 bg-c-faf6f0 p-6 shadow-[0_24px_60px_rgba(35,26,18,0.08)] sm:p-8">
+            <div id="rekenvoorbeeld" className="min-w-0 scroll-mt-[22px] rounded-sm border border-c-cfbca7/70 bg-c-faf6f0 p-6 shadow-[0_24px_60px_rgba(35,26,18,0.08)] sm:p-8">
               <h2 className="mb-2 font-serif text-3xl font-semibold text-c-231a12">{t('costPage.estimatorTitle')}</h2>
               <p className="mb-8 text-sm leading-relaxed text-c-6b5d50">{t('costPage.estimatorIntro')}</p>
 
@@ -169,7 +169,7 @@ export default function BadkamerRenovatieKosten() {
           </div>
         </section>
 
-        <section id="wat-bepaalt-de-prijs" className="scroll-mt-20 bg-c-faf6f0 py-24" aria-labelledby="kosten-factoren-heading">
+        <section id="wat-bepaalt-de-prijs" className="bg-c-faf6f0 py-24" aria-labelledby="kosten-factoren-heading">
           <div className="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:px-8">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <h2 id="kosten-factoren-heading" className="mb-5 font-serif text-4xl font-semibold leading-tight text-c-231a12 md:text-5xl">{t('costPage.factorsTitle')}</h2>
@@ -189,7 +189,7 @@ export default function BadkamerRenovatieKosten() {
           </div>
         </section>
 
-        <section id="wel-en-niet" className="scroll-mt-20 bg-c-f4efe8 py-24" aria-labelledby="kosten-inbegrepen-heading">
+        <section id="wel-en-niet" className="bg-c-f4efe8 py-24" aria-labelledby="kosten-inbegrepen-heading">
           <div className="mx-auto max-w-5xl px-6 lg:px-8">
             <h2 id="kosten-inbegrepen-heading" className="mb-4 font-serif text-4xl font-semibold text-c-231a12">{t('costPage.includedTitle')}</h2>
             <p className="mb-10 max-w-3xl leading-relaxed text-c-6b5d50">{t('costPage.excludedIntro')}</p>
@@ -217,7 +217,7 @@ export default function BadkamerRenovatieKosten() {
 
         <PriceOverview roomTypes={['badkamer']} id="kosten-prijzen" title={t('costPage.tableTitle')} />
 
-        <section id="besparen" className="scroll-mt-20 bg-c-faf6f0 py-24" aria-labelledby="kosten-besparen-heading">
+        <section id="besparen" className="bg-c-faf6f0 py-24" aria-labelledby="kosten-besparen-heading">
           <div className="mx-auto max-w-7xl px-6 lg:px-8">
             <h2 id="kosten-besparen-heading" className="mb-12 font-serif text-4xl font-semibold text-c-231a12">{t('costPage.savingTitle')}</h2>
             <div className="grid gap-10 md:grid-cols-3">
@@ -231,7 +231,7 @@ export default function BadkamerRenovatieKosten() {
           </div>
         </section>
 
-        <section id="vaste-prijs" className="scroll-mt-20 bg-c-231a12 py-24 text-c-f6f0e8" aria-labelledby="kosten-stappen-heading">
+        <section id="vaste-prijs" className="bg-c-231a12 py-24 text-c-f6f0e8" aria-labelledby="kosten-stappen-heading">
           <div className="mx-auto max-w-5xl px-6 lg:px-8">
             <h2 id="kosten-stappen-heading" className="mb-12 font-serif text-4xl font-semibold">{t('costPage.stepsTitle')}</h2>
             <ol className="mb-12 grid gap-8 md:grid-cols-4">

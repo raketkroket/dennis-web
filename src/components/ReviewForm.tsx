@@ -36,7 +36,7 @@ export default function ReviewForm() {
       setRating(0);
     } catch { setStatus('error'); }
   }
-  return <section id="review-schrijven" className="denra-review-background scroll-mt-28 px-6 py-12 md:py-16 lg:px-8" aria-labelledby="review-form-title">
+  return <section id="review-schrijven" className="denra-review-background scroll-mt-[22px] px-6 py-12 md:py-16 lg:px-8" aria-labelledby="review-form-title">
     <div className="mx-auto max-w-7xl border-y border-c-bdaa95/50 py-8 md:py-10">
       <details className="group/review">
         <summary className="flex cursor-pointer list-none flex-col gap-6 marker:content-none sm:flex-row sm:items-center sm:justify-between [&::-webkit-details-marker]:hidden">

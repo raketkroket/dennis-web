@@ -230,12 +230,12 @@ export default function AlgemeneVoorwaarden() {
             <article className="denra-legal-document">
               <p className="mb-12 max-w-[70ch] text-[15px] leading-[1.8] text-c-4a3f35 md:text-base">Deze voorwaarden maken integraal deel uit van iedere overeenkomst waarop zij van toepassing zijn.</p>
               {sections.map(([title, paragraphs], index) => (
-                <section id={getArticleId(index)} data-article-index={index} key={title} className={`denra-legal-article scroll-mt-[98px] ${activeArticle === index ? 'is-active' : ''}`}>
+                <section id={getArticleId(index)} data-article-index={index} key={title} className={`denra-legal-article scroll-mt-2 ${activeArticle === index ? 'is-active' : ''}`}>
                   <div className="flex gap-5 sm:gap-7"><span aria-hidden="true" className="w-9 shrink-0 pt-1 font-serif text-3xl text-c-a9937c/80 sm:text-4xl">{String(index + 1).padStart(2, '0')}</span><div className="min-w-0 max-w-[72ch]"><p className="denra-label mb-2">Artikel {index + 1}</p><h2 className="font-serif text-2xl font-semibold leading-tight text-c-231a12 md:text-3xl">{title.replace(/^Artikel \d+ - /, '')}</h2><div className="mt-5 space-y-4 text-[15px] leading-[1.8] text-c-4a3f35 md:text-base">{paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}{title === 'Artikel 4 - Herroeping bij consumenten' && <p><a href="#modelformulier-herroeping" onClick={(event) => { event.preventDefault(); openWithdrawalForm(); }} className="font-medium text-c-4a3f35 underline decoration-c-7a6552/45 underline-offset-4 hover:text-c-231a12">Bekijk modelformulier voor herroeping →</a></p>}</div></div></div>
                 </section>
               ))}
 
-              <section id="modelformulier-herroeping" className="denra-withdrawal-form scroll-mt-[98px]">
+              <section id="modelformulier-herroeping" className="denra-withdrawal-form scroll-mt-2">
                 <p className="denra-label mb-2">Bijlage</p>
                 <h2 ref={withdrawalHeading} tabIndex={-1} className="font-serif text-xl font-semibold text-c-231a12">Modelformulier voor herroeping</h2>
                 <p className="mt-2 text-sm leading-relaxed text-c-5f544a">Voor consumenten die gebruik willen maken van het wettelijke herroepingsrecht.</p>

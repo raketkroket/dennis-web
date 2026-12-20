@@ -217,6 +217,10 @@
   --header-height: 74px;
   --action-bar-height: 0px;
 }
+/* Whatever the browser scrolls to (a field or link reached with Tab or Shift+Tab, a field with an
+   error, an in-page link, smooth scrolling's anchors) stops below the fixed header. Elements with
+   their own scroll-margin-top add it on top of this. */
+html { scroll-padding-top: calc(var(--header-height) + 16px); }
 
 @layer components {
   .shell {
@@ -398,7 +402,8 @@
 @keyframes hero-rise { from { opacity: 0; transform: translateY(0.5em); } to { opacity: 1; transform: none; } }
 @keyframes hero-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .hero-rise > span, .hero-fade { animation: none; } }
-.cfg { scroll-margin-top: var(--header-height); }
+/* the calculator lands flush under the header: the page's scroll padding less its 16px gap */
+.cfg { scroll-margin-top: -16px; }
 
 /* ---------------------------------------------------------------------------
    Shared look for the home page and the sections other pages reuse: warm paper,
@@ -1116,7 +1121,7 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .ct-cap-meta { display: block; margin-top: 4px; font-size: 12.5px; color: var(--st-muted); }
 
 /* the letter: one paper plate; its long soft shadow sits on a layer that only fades, so the blur is not redrawn while it lifts */
-.ct-plate { position: relative; z-index: 2; background: var(--st-paper); color: var(--st-ink); scroll-margin-top: calc(var(--header-height) + 20px); transform: translate3d(0, calc((1 - var(--lift)) * 40px), 0); box-shadow: 0 2px 6px rgb(var(--c-272521) / .06); }
+.ct-plate { position: relative; z-index: 2; background: var(--st-paper); color: var(--st-ink); scroll-margin-top: 4px; transform: translate3d(0, calc((1 - var(--lift)) * 40px), 0); box-shadow: 0 2px 6px rgb(var(--c-272521) / .06); }
 .ct-plate-shadow { position: absolute; inset: 0; z-index: -1; pointer-events: none; box-shadow: 0 50px 100px -40px rgb(var(--c-272521) / .5); opacity: calc(.3 + var(--lift) * .7); }
 .ct-plate-title { font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-weight: 400; font-size: clamp(1.75rem, 2.3vw, 2.3rem); line-height: 1.05; letter-spacing: -.01em; }
 .ct-plate-form { margin-top: 10px; }
@@ -1143,7 +1148,8 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .ct-plate select.field { padding-right: 44px; cursor: pointer; }
 .ct-plate textarea.field { min-height: 120px; }
 .ct-plate .field-error { margin: 0; padding: 0 14px 10px; }
-.ct-plate .field, .ct-plate [role='alert'], .ct-plate [role='status'] { scroll-margin-top: calc(var(--header-height) + 24px); }
+/* on top of the page's scroll padding: the letter 20px and its fields 24px below the header, as before */
+.ct-plate .field, .ct-plate [role='alert'], .ct-plate [role='status'] { scroll-margin-top: 8px; }
 .ct-plate .form-quote { border: 0; border-block: 1px solid var(--st-line); background: transparent; padding: 16px 0; }
 .ct-plate .form-send { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; padding-top: 6px; }
 .ct-plate .form-send p { font-size: 13px; line-height: 1.5; color: var(--st-muted); }

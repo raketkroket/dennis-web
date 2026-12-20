@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { ArrowRight, Check, ChevronDown } from 'lucide-react';
@@ -31,6 +31,7 @@ export default function ContactForm({ quote, onRemoveQuote, defaultService = '',
   const [sent, setSent] = useState<null | { confirmationSent: boolean }>(null);
   const sentRef = useRef<HTMLDivElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const estimateResult = quote ? calculateEstimate(calculator, quote) : null;
   const estimate = estimateResult?.ok ? estimateResult.estimate : null;
@@ -47,6 +48,8 @@ export default function ContactForm({ quote, onRemoveQuote, defaultService = '',
 
   const { register, handleSubmit, reset, setValue, getValues, formState: { errors, isSubmitting } } = useForm<FormData>({
     resolver: zodResolver(schema),
+    // focusFirstError (below) does this itself
+    shouldFocusError: false,
     defaultValues: { name: '', email: '', phone: '', city: '', service: quote?.roomType ?? defaultService, message: defaultMessage, website: '' },
   });
 
@@ -65,6 +68,16 @@ export default function ContactForm({ quote, onRemoveQuote, defaultService = '',
   useEffect(() => {
     if (serverError) errorRef.current?.focus();
   }, [serverError]);
+
+  // The first field to put right gets the focus, and the browser brings it into view below the header.
+  // A scroll still under way is stopped first (Enter pressed right after tabbing onto the send button,
+  // while that is still gliding into view): it would carry the field on, under the header.
+  const focusFirstError = (fieldErrors: FieldErrors<FormData>) => {
+    const field = Array.from(formRef.current?.elements ?? []).find((element) => element.id in fieldErrors);
+    if (!(field instanceof HTMLElement)) return;
+    window.scrollTo({ top: window.scrollY, behavior: 'instant' as ScrollBehavior });
+    requestAnimationFrame(() => field.focus());
+  };
 
   const onSubmit = async (data: FormData) => {
     setServerError('');
@@ -108,7 +121,7 @@ export default function ContactForm({ quote, onRemoveQuote, defaultService = '',
   const describedBy = (name: keyof FormData) => (errors[name] ? `${name}-error` : undefined);
 
   return (
-    <form method="post" onSubmit={handleSubmit(onSubmit)} onFocus={() => trackOnce('quote_form_start', { with_calculation: Boolean(estimate) })} noValidate className="space-y-6">
+    <form ref={formRef} method="post" onSubmit={handleSubmit(onSubmit, focusFirstError)} onFocus={() => trackOnce('quote_form_start', { with_calculation: Boolean(estimate) })} noValidate className="space-y-6">
       <p className="text-sm text-denra-muted">{t('site.formIntro')}</p>
 
       {quote && (
