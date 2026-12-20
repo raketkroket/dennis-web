@@ -3,13 +3,10 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../../i18n/useLanguage';
 import { fill } from '../../i18n/format';
 import { useSiteContent } from '../../content/SiteContentProvider';
+import { cityPages } from '../../content/cityPages';
 
 // Where Denra works, as plain text and links in the page itself: the places come from the
 // admin (Bedrijfsgegevens, werkgebied); Almere and Amsterdam link to their own pages.
-const cityPages: Record<string, { bathroom: string; toilet: string }> = {
-  Almere: { bathroom: '/badkamer-renovatie-almere', toilet: '/wc-renovatie-almere' },
-  Amsterdam: { bathroom: '/badkamer-renovatie-amsterdam', toilet: '/wc-renovatie-amsterdam' },
-};
 
 export default function HomeAreas() {
   const { t } = useLanguage();

@@ -3,19 +3,20 @@ import { useEffect } from 'react';
 // Movement on the home page as you scroll, started only after the page is on screen, so
 // nothing is hidden for visitors without scripts and nothing moves for those who ask for
 // less motion:
-// - headings, text and photos below the screen rise in as they arrive;
+// - headings, text and photos below the screen rise in as they arrive (a page can opt out:
+//   on Contact only the opening moves, and nothing further down waits to appear);
 // - photos drift slowly inside their frames;
 // - the window light on the paper sections slides along, as if the sun moves.
 const rising = ['.st-h2', '.st-sec .st-text', '.st-facts > div', '.st-work', '.st-index li', '.st-quote', '.st-quote-more figure', '.st-process-stage', '.st-rule', '.st-compare', '.st-contact-list li', '.st-services-photo', '.st-values li', '.st-promises li', '.st-faq details'].join(',');
 const drifting = '.st-work-media img, .st-services-photo img, .st-band-media img, .st-about-photo img';
 
-export function useScrollMotion(key: unknown) {
+export function useScrollMotion(key: unknown, { rise = true }: { rise?: boolean } = {}) {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const root = document.querySelector<HTMLElement>('.st');
     if (!root) return undefined;
 
-    const waiting = [...root.querySelectorAll<HTMLElement>(rising)].filter((element) => element.getBoundingClientRect().top > window.innerHeight * 0.92);
+    const waiting = rise ? [...root.querySelectorAll<HTMLElement>(rising)].filter((element) => element.getBoundingClientRect().top > window.innerHeight * 0.92) : [];
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
@@ -69,5 +70,5 @@ export function useScrollMotion(key: unknown) {
       window.removeEventListener('resize', onScroll);
       cancelAnimationFrame(frame);
     };
-  }, [key]);
+  }, [key, rise]);
 }

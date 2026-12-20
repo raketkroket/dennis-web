@@ -18,11 +18,13 @@ interface ContactFormProps {
   onRemoveQuote: () => void;
   defaultService?: string;
   defaultMessage?: string;
+  /** A short line beside the send button, such as when Denra replies. */
+  submitNote?: string;
 }
 
 const services = ['badkamer', 'wc', 'binnen', 'stucwerk', 'schilderwerk', 'vloeren', 'plafond'] as const;
 
-export default function ContactForm({ quote, onRemoveQuote, defaultService = '', defaultMessage = '' }: ContactFormProps) {
+export default function ContactForm({ quote, onRemoveQuote, defaultService = '', defaultMessage = '', submitNote }: ContactFormProps) {
   const { t, language } = useLanguage();
   const { calculator } = useSiteContent();
   const [serverError, setServerError] = useState('');
@@ -110,7 +112,7 @@ export default function ContactForm({ quote, onRemoveQuote, defaultService = '',
       <p className="text-sm text-denra-muted">{t('site.formIntro')}</p>
 
       {quote && (
-        <section className="border border-denra-ink/15 bg-denra-ivory p-5" aria-labelledby="quote-summary-heading">
+        <section className="form-quote border border-denra-ink/15 bg-denra-ivory p-5" aria-labelledby="quote-summary-heading">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h3 id="quote-summary-heading" className="font-serif text-2xl">{t('site.yourCalculation')}</h3>
             <div className="flex gap-4 text-sm">
@@ -179,10 +181,13 @@ export default function ContactForm({ quote, onRemoveQuote, defaultService = '',
         </div>
       )}
 
-      <button type="submit" disabled={isSubmitting} className="btn-primary w-full sm:w-auto">
-        {isSubmitting ? t('form.sending') : t('form.sendRequest')}
-        <ArrowRight size={16} aria-hidden="true" />
-      </button>
+      <div className="form-send">
+        <button type="submit" disabled={isSubmitting} className="btn-primary w-full sm:w-auto">
+          {isSubmitting ? t('form.sending') : t('form.sendRequest')}
+          <ArrowRight size={16} aria-hidden="true" />
+        </button>
+        {submitNote && <p>{submitNote}</p>}
+      </div>
     </form>
   );
 }

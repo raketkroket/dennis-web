@@ -1,8 +1,26 @@
 import React from 'react';
-import { useSiteContent } from '../content/SiteContentProvider';
 import type { FaqPage } from '../content/defaults';
+import { useFaqItems, type FaqItem } from '../content/useFaqItems';
 import { useLanguage } from '../i18n/useLanguage';
 import { useLocalized } from '../i18n/format';
+
+/** The studio list of questions: each folds open and shut, and its answer is in the HTML while shut. */
+export function FaqDetails({ items, className = '' }: { items: FaqItem[]; className?: string }) {
+  const pick = useLocalized();
+  return (
+    <div className={`st-faq ${className}`.trim()}>
+      {items.map((faq) => (
+        <details key={faq.id}>
+          <summary>
+            <h3 className="st-serif">{pick(faq.questionNl, faq.questionEn)}</h3>
+            <span aria-hidden="true" className="st-faq-mark" />
+          </summary>
+          <p className="st-text">{pick(faq.answerNl, faq.answerEn)}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
 
 /**
  * Frequently asked questions as managed in the admin (Website aanpassen →
@@ -11,10 +29,7 @@ import { useLocalized } from '../i18n/format';
 export default function FaqList({ pages, id, studio = false }: { pages: FaqPage[]; id: string; studio?: boolean }) {
   const { t } = useLanguage();
   const pick = useLocalized();
-  const { faqs } = useSiteContent();
-  const items = faqs
-    .filter((faq) => faq.isVisible && pages.includes(faq.page))
-    .sort((first, second) => pages.indexOf(first.page) - pages.indexOf(second.page) || first.sortOrder - second.sortOrder);
+  const items = useFaqItems(pages);
   if (!items.length) return null;
 
   if (studio) {
@@ -25,17 +40,7 @@ export default function FaqList({ pages, id, studio = false }: { pages: FaqPage[
             <p className="st-label">{t('site.faqLabel')}</p>
             <h2 id={`${id}-heading`} className="st-h2 mt-6">{t('site.faqTitle')}</h2>
           </div>
-          <div className="st-faq col-span-12 md:col-start-6 md:col-span-7">
-            {items.map((faq) => (
-              <details key={faq.id}>
-                <summary>
-                  <h3 className="st-serif">{pick(faq.questionNl, faq.questionEn)}</h3>
-                  <span aria-hidden="true" className="st-faq-mark" />
-                </summary>
-                <p className="st-text">{pick(faq.answerNl, faq.answerEn)}</p>
-              </details>
-            ))}
-          </div>
+          <FaqDetails items={items} className="col-span-12 md:col-start-6 md:col-span-7" />
         </div>
       </section>
     );

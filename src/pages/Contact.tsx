@@ -1,25 +1,60 @@
-import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import FaqList from '../components/FaqList';
-import HomeAreas from '../components/home/HomeAreas';
-import { useScrollMotion } from '../components/home/useScrollMotion';
 import ContactForm from '../components/ContactForm';
+import ContactKnow from '../components/contact/ContactKnow';
 import WhatsAppButton from '../components/WhatsAppButton';
+import { useScrollMotion } from '../components/home/useScrollMotion';
+import { useProjectText } from '../components/projects/useProjectText';
 import { loadQuoteConfiguration, saveQuoteConfiguration, type QuoteConfiguration } from '../types/quote';
 import { useStartedOnClient } from '../lib/hydration';
 import { useSiteContent } from '../content/SiteContentProvider';
 import { useLanguage } from '../i18n/useLanguage';
+// A finished Denra bathroom, colour-corrected to neutral (no warm cast); the project it shows.
+import room from '../assets/contact/badkamer-amsterdam-west.jpg?w=640;860;1086&format=webp&as=picture';
+import windowLight from '../assets/light/window-light.png?w=1600&format=webp';
+
+const ROOM_PROJECT = 'badkamer-amsterdam-west-48';
+
+// As the page starts to scroll, the letter lifts off the floor: it rises a little, its long shadow
+// grows and the photograph drifts inside its frame. One value, --lift, runs from 0 at the top to 1
+// after 60% of a screen. The resting state (0) is the CSS default, so the prerendered page and the
+// running page look the same; with reduced motion CSS holds everything still at 1.
+function useLift(ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const hero = ref.current;
+    if (!hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const lift = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.6)));
+      hero.style.setProperty('--lift', lift.toFixed(3));
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(frame);
+      hero.style.removeProperty('--lift');
+    };
+  }, [ref]);
+}
 
 export default function Contact() {
   const { t, language } = useLanguage();
   // First page load: show the prerendered content at once and pick up a
   // saved quote right after; on later visits animate and read it directly.
   const animateIn = useStartedOnClient();
-  const { business } = useSiteContent();
+  const { business, projects } = useSiteContent();
+  const { categoryLabel, title } = useProjectText();
   const [searchParams] = useSearchParams();
-  useScrollMotion('contact');
+  const hero = useRef<HTMLElement>(null);
+  useScrollMotion('contact', { rise: false });
+  useLift(hero);
   // The calculator keeps the chosen configuration in session storage until it is sent or removed.
   // On a prerendered page the quote is picked up right after the first render.
   const [quote, setQuote] = useState<QuoteConfiguration | null>(() => (animateIn ? loadQuoteConfiguration() : null));
@@ -31,55 +66,59 @@ export default function Contact() {
     saveQuoteConfiguration(null);
     setQuote(null);
   };
-  const rows: { label: string; value: string; href?: string; external?: boolean }[] = [
-    { label: t('studio.contactPhone'), value: business.phoneDisplay, href: `tel:${business.phoneLink}` },
-    { label: t('studio.contactWhatsapp'), value: t('studio.contactWhatsappValue'), href: `https://wa.me/${business.whatsappNumber}`, external: true },
-    { label: t('studio.contactEmail'), value: business.email, href: `mailto:${business.email}` },
-    { label: t('home.businessAddress'), value: language === 'en' ? business.addressEn || business.addressNl : business.addressNl },
-    { label: t('home.available'), value: language === 'en' ? business.hoursEn || business.hoursNl : business.hoursNl },
-  ];
+  const project = projects.find((item) => item.slug === ROOM_PROJECT);
+  const caption = project && (
+    <>
+      <span>
+        <span className="ct-cap-title">{title(project)}</span>
+        <span className="ct-cap-meta"><span>{categoryLabel(project.category)}</span>{project.location && <span>{project.location}</span>}</span>
+      </span>
+      <span className="st-arrow" aria-hidden="true">↗</span>
+    </>
+  );
 
   return (
-    <div className="st">
+    <div className="st" style={{ '--st-light': `url(${windowLight})` } as React.CSSProperties}>
       <Header />
-      <main id="main" tabIndex={-1} className="pt-[var(--header-height)]">
-        <section className="st-sec st-page-head" aria-labelledby="contact-title">
-          <div className="st-wrap st-grid gap-y-14">
-            <div className="col-span-12 lg:col-span-5">
-              <p className="st-label">{t('home.contactUs')}</p>
-              <h1 id="contact-title" className="st-page-title mt-6">{t('home.getAcquainted')}</h1>
-              <p className="st-text mt-8 max-w-[26rem]">{t('home.contactDescription')}</p>
-              <ul className="st-contact-list mt-12">
-                {rows.map((row) => {
-                  const inner = (
-                    <>
-                      <span className="st-label">{row.label}</span>
-                      <span className="st-serif st-nums">{row.value}</span>
-                      {row.href ? <span className="st-arrow" aria-hidden="true">↗</span> : <span />}
-                    </>
-                  );
-                  return (
-                    <li key={row.label}>
-                      {row.href
-                        ? <a href={row.href} {...(row.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{inner}</a>
-                        : <div className="st-contact-row">{inner}</div>}
-                    </li>
-                  );
-                })}
-              </ul>
+      <main id="main" tabIndex={-1}>
+        <section ref={hero} className="ct-hero" aria-labelledby="contact-title">
+          <div className="st-wrap ct-hero-grid">
+            <div className="ct-intro">
+              <h1 id="contact-title" className="ct-title st-rise">{t('home.getAcquainted')}</h1>
+              <p className="ct-lead st-rise-2">{t('home.contactDescription')}</p>
+              <div className="ct-actions st-rise-3">
+                <a className="ct-call" href={`tel:${business.phoneLink}`}>{t('studio.callUs')} <b>{business.phoneDisplay}</b></a>
+                <a className="ct-wa" href={`https://wa.me/${business.whatsappNumber}`} target="_blank" rel="noopener noreferrer">
+                  {t('studio.contactWhatsapp')} <span>{t('studio.contactWhatsappValue')}</span> <span className="st-arrow" aria-hidden="true">↗</span>
+                </a>
+              </div>
+              <dl className="ct-info st-rise-3">
+                <div><dt>{t('home.available')}</dt><dd>{language === 'en' ? business.hoursEn || business.hoursNl : business.hoursNl}</dd></div>
+                <div><dt>{t('studio.contactEmail')}</dt><dd><a className="st-link" href={`mailto:${business.email}`}>{business.email}</a></dd></div>
+                <div><dt>{t('home.businessAddress')}</dt><dd>{language === 'en' ? business.addressEn || business.addressNl : business.addressNl}</dd></div>
+              </dl>
             </div>
 
-            <div className="st-form col-span-12 lg:col-span-6 lg:col-start-7">
-              <h2 className="st-h2 !text-[clamp(1.9rem,2.6vw,2.6rem)]">{t('home.sendMessage')}</h2>
-              <p className="st-small mt-3">{t('home.contactWithin24')}</p>
-              <div className="mt-10">
-                <ContactForm quote={quote} onRemoveQuote={removeQuote} defaultService={searchParams.get('dienst') ?? ''} />
+            <figure className="ct-photo">
+              <div className="ct-frame">
+                <img src={room.img.src} srcSet={Object.values(room.sources)[0]} sizes="(min-width: 1024px) 50vw, 100vw" alt={t('studio.contactPhotoAlt')} width={1086} height={1448} decoding="async" />
               </div>
-            </div>
+              {caption && (
+                <figcaption>
+                  <Link className="ct-cap" to={`/projecten/${project.slug}`}>{caption}</Link>
+                </figcaption>
+              )}
+            </figure>
+
+            <section className="ct-plate" aria-labelledby="contact-form-title">
+              <h2 id="contact-form-title" className="ct-plate-title">{t('home.sendMessage')}</h2>
+              <div className="ct-plate-form">
+                <ContactForm quote={quote} onRemoveQuote={removeQuote} defaultService={searchParams.get('dienst') ?? ''} submitNote={t('home.contactWithin24')} />
+              </div>
+            </section>
           </div>
         </section>
-        <FaqList pages={['algemeen']} id="contact-faq" studio />
-        <HomeAreas />
+        <ContactKnow />
       </main>
       <Footer />
       <WhatsAppButton />

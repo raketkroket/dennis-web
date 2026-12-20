@@ -587,6 +587,13 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 /* over the light shower film the header keeps its ink on a thin veil of paper: the film shows through,
    and the logo and links stay readable over its dark wall trim */
 .st-head[data-tone='open'] { background: rgb(var(--c-f7f5f0) / .6); border-color: transparent; }
+/* Over the dark openings the focus ring turns light (the services menu keeps its ink ring on paper).
+   On Contact the price button is an outline in both tones, so the page's own ways in lead. */
+.st-head[data-tone='clear'] :focus-visible { outline-color: var(--st-paper); }
+.st-head[data-tone='clear'] .st-menu :focus-visible { outline-color: var(--st-ink); }
+.st-head[data-cta='outline'] .st-nav-cta, .st-head[data-cta='outline'] .st-head-cta-short { background: transparent; color: inherit; box-shadow: inset 0 0 0 1px rgb(var(--c-272521) / .4); transition: box-shadow .35s var(--st-ease); }
+.st-head[data-cta='outline'][data-tone='clear'] .st-nav-cta, .st-head[data-cta='outline'][data-tone='clear'] .st-head-cta-short { box-shadow: inset 0 0 0 1px rgb(var(--c-f7f5f0) / .45); }
+.st-head[data-cta='outline'] .st-nav-cta:hover, .st-head[data-cta='outline'] .st-head-cta-short:hover { background: transparent; box-shadow: inset 0 0 0 1px currentColor; }
 .st-head .st-wrap { display: flex; height: 100%; align-items: center; justify-content: space-between; gap: 24px; }
 .st-logo { height: 32px; width: auto; transition: filter .4s var(--st-ease); }
 .st-nav { display: none; align-items: center; gap: clamp(20px, 2.4vw, 40px); }
@@ -631,6 +638,7 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 @keyframes st-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 .st-rise { animation: st-rise .7s var(--st-ease) both; }
 .st-rise-2 { animation: st-rise .7s .12s var(--st-ease) both; }
+.st-rise-3 { animation: st-rise .7s .22s var(--st-ease) both; }
 
 /* Introduction. */
 .st-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--st-line); }
@@ -939,8 +947,7 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 
 .st-hero-kicker { margin-bottom: 18px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--c-f7f5f0) / .82); }
 
-/* Inner pages (Over ons, Contact) in the studio style. */
-.st-page-head { padding-top: clamp(48px, 7vw, 112px); }
+/* Inner pages in the studio style. */
 .st-page-title { font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-weight: 400; font-size: clamp(2.7rem, 5.6vw, 5.6rem); line-height: 1; letter-spacing: -.016em; max-width: 12em; text-wrap: balance; }
 .st-about-photo { overflow: hidden; background: var(--st-beige); }
 .st-about-photo img { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 5; }
@@ -952,20 +959,6 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 @media (min-width: 768px) { .st-values { grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--st-line); } .st-values li { padding-right: 24px; border-bottom: 0; } .st-values li + li { padding-left: clamp(16px, 2vw, 28px); border-left: 1px solid var(--st-line); } }
 .st-promises { border-top: 1px solid var(--st-line); }
 .st-promises li { padding: 22px 0; border-bottom: 1px solid var(--st-line); font-size: clamp(1.4rem, 2vw, 1.9rem); line-height: 1.2; }
-.st-contact-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 16px; padding: 16px 0; border-bottom: 1px solid var(--st-line); }
-.st-contact-row .st-label { grid-column: 1 / -1; }
-@media (min-width: 640px) { .st-contact-row { grid-template-columns: 7.5em minmax(0, 1fr) auto; padding: 18px 0; } .st-contact-row .st-label { grid-column: auto; } }
-.st-page-head .st-contact-list .st-serif { font-size: clamp(1.2rem, 1.5vw, 1.4rem); }
-
-/* The contact form, drawn with hairlines instead of boxes. */
-.st-form .field { border: 0; border-bottom: 1px solid rgb(var(--c-272521) / .28); border-radius: 0; background: transparent; padding: 10px 0 12px; box-shadow: none; }
-.st-form .field:hover { border-bottom-color: rgb(var(--c-272521) / .5); }
-.st-form .field:focus { border-bottom-color: var(--st-ink); box-shadow: 0 1px 0 0 var(--st-ink); --tw-ring-shadow: 0 0 #0000; }
-.st-form textarea.field { min-height: 132px; }
-.st-form .field-label { margin-bottom: 2px; font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--st-muted); }
-.st-form .btn-primary { min-height: 52px; padding: 0 26px; border-radius: 0; background: var(--st-espresso); font-size: 13px; letter-spacing: .03em; }
-.st-form .btn-primary:hover { background: var(--st-ink); }
-.st-form select.field + svg { right: 0; }
 
 /* Questions, folded open and shut, between hairlines. */
 .st-faq { border-top: 1px solid var(--st-line); }
@@ -1079,4 +1072,143 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
   .ab-plan-svg { opacity: 1; }
   .ab-plan-steps li { color: var(--st-ink); }
   .ab-plan-steps p { max-height: 8em; opacity: 1; margin-top: 8px; }
+}
+
+/* ---------------------------------------------------------------------------
+   Contact: the room and the letter. An espresso wall under the see-through header holds the
+   two direct ways in, a finished Denra bathroom is a window on the right, and the form is one
+   paper letter that crosses from the wall onto the beige floor and lifts off it as you scroll
+   (--lift, 0 at the top to 1, set in Contact.tsx). Then one beige wall in window light with the
+   questions and the service area.
+   --------------------------------------------------------------------------- */
+.ct-hero { --lift: 0; --pad: clamp(20px, 4.4vw, 72px); position: relative; overflow-x: clip; background: var(--st-beige); }
+.ct-intro { color: var(--st-paper); }
+.ct-intro :focus-visible { outline-color: var(--st-paper); }
+.ct-title { font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-weight: 400; font-size: clamp(2.6rem, 5.4vw, 5.2rem); line-height: .98; letter-spacing: -.018em; text-wrap: balance; }
+.ct-lead { margin-top: clamp(18px, 2vw, 28px); max-width: 27rem; font-size: 15.5px; line-height: 1.65; color: rgb(var(--c-f7f5f0) / .8); text-wrap: pretty; }
+.ct-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(24px, 2.4vw, 34px); }
+.ct-call, .ct-wa { display: inline-flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 24px; font-size: 14px; font-weight: 500; letter-spacing: .02em; white-space: nowrap; transition: background-color .35s var(--st-ease), box-shadow .35s var(--st-ease); }
+.ct-call { background: var(--st-paper); color: var(--st-ink); }
+.ct-call:hover { background: #fff; }
+.ct-call b { font-weight: 500; font-size: 15.5px; letter-spacing: .03em; font-variant-numeric: lining-nums tabular-nums; }
+.ct-wa { color: var(--st-paper); box-shadow: inset 0 0 0 1px rgb(var(--c-f7f5f0) / .5); }
+.ct-wa:hover { box-shadow: inset 0 0 0 1px var(--st-paper); }
+.ct-wa span:not(.st-arrow) { color: rgb(var(--c-f7f5f0) / .7); font-weight: 400; }
+.ct-info { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 22px; font-size: 14px; line-height: 1.5; }
+.ct-info div { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.ct-info dt { color: rgb(var(--c-f7f5f0) / .62); }
+.ct-info dd { color: var(--st-paper); font-variant-numeric: lining-nums; }
+
+.ct-photo { position: relative; z-index: 1; margin: 0; }
+.ct-frame { position: relative; overflow: hidden; background: rgb(var(--c-2f2620)); }
+/* the room behind the wall: while the page starts to scroll, the photo drifts inside its frame */
+.ct-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 46% 50%; transform: translate3d(0, calc((var(--lift) - .5) * 36px), 0) scale(1.05); }
+.ct-cap { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-top: 14px; color: var(--st-ink); }
+.ct-cap-title { display: block; font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-size: 1.3rem; line-height: 1.15; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.ct-cap:hover .ct-cap-title { text-decoration-line: underline; }
+.ct-cap-meta { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 4px; font-size: 12.5px; color: var(--st-muted); }
+.ct-cap-meta span + span { padding-left: 12px; border-left: 1px solid var(--st-line); }
+.ct-cap .st-arrow { margin-top: 3px; }
+
+/* the letter: one paper plate; its long soft shadow sits on a layer that only fades, so the blur is not redrawn while it lifts */
+.ct-plate { position: relative; z-index: 2; background: var(--st-paper); color: var(--st-ink); scroll-margin-top: calc(var(--header-height) + 20px); transform: translate3d(0, calc((1 - var(--lift)) * 40px), 0); box-shadow: 0 2px 6px rgb(var(--c-272521) / .06); }
+.ct-plate::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; box-shadow: 0 50px 100px -40px rgb(var(--c-272521) / .5); opacity: calc(.3 + var(--lift) * .7); }
+.ct-plate-title { font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-weight: 400; font-size: clamp(1.75rem, 2.3vw, 2.3rem); line-height: 1.05; letter-spacing: -.01em; }
+.ct-plate-form { margin-top: 10px; }
+/* the form on the letter: each field a filled well with its label inside, the whole well a target */
+.ct-plate form > :not([hidden]) ~ :not([hidden]) { margin-top: 14px; }
+.ct-plate form > p:first-child { font-size: 13px; line-height: 1.5; color: var(--st-muted); }
+.ct-plate form > p:first-child + :not([hidden]), .ct-plate form > .form-quote + :not([hidden]) { margin-top: 24px; }
+.ct-plate form .grid { gap: 14px; }
+.ct-plate div:has(> .field-label) { position: relative; background: rgb(var(--c-eae6de) / .62); box-shadow: inset 0 -1px 0 rgb(var(--c-272521) / .62); transition: background-color .3s var(--st-ease), box-shadow .3s var(--st-ease); }
+.ct-plate div:has(> .field-label):hover { background: rgb(var(--c-eae6de) / .9); }
+.ct-plate div:has(> .field-label):focus-within { background: var(--st-paper); box-shadow: inset 0 -2px 0 var(--st-ink), 0 0 0 1px rgb(var(--c-272521) / .5); }
+.ct-plate div:has(> .field-label):has([aria-invalid='true']) { box-shadow: inset 0 -2px 0 #A33B32; }
+.ct-plate .field-label { margin: 0; padding: 10px 14px 0; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--st-body); cursor: text; }
+.ct-plate .field-label span { color: var(--st-muted); }
+.ct-plate .field { border: 0; border-radius: 0; background: transparent; padding: 4px 14px 12px; font-size: 16px; line-height: 22px; color: var(--st-ink); box-shadow: none; }
+.ct-plate .field:hover { border: 0; }
+.ct-plate .field:focus { outline: none; box-shadow: none; }
+.ct-plate .field::placeholder { color: var(--st-muted); }
+.ct-plate select.field { padding-right: 44px; cursor: pointer; }
+.ct-plate textarea.field { min-height: 120px; }
+.ct-plate .field-error { margin: 0; padding: 0 14px 10px; }
+.ct-plate .field, .ct-plate [role='alert'], .ct-plate [role='status'] { scroll-margin-top: calc(var(--header-height) + 24px); }
+.ct-plate .form-quote { border: 0; border-block: 1px solid var(--st-line); background: transparent; padding: 16px 0; }
+.ct-plate .form-send { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; padding-top: 6px; }
+.ct-plate .form-send p { font-size: 13px; line-height: 1.5; color: var(--st-muted); }
+.ct-plate .btn-primary { min-height: 56px; gap: 14px; padding: 0 28px; border-radius: 0; background: var(--st-espresso); color: var(--st-paper); font-size: 14px; letter-spacing: .03em; }
+.ct-plate .btn-primary:hover { background: var(--st-ink); }
+.ct-plate .btn-secondary { border-radius: 0; }
+
+/* phones and tablets: the wall with the ways in, the room, the letter */
+@media (max-width: 1023px) {
+  .ct-hero-grid { padding-bottom: clamp(56px, 10vw, 80px); }
+  .ct-intro { margin-inline: calc(-1 * var(--pad)); padding: calc(var(--header-height) + clamp(28px, 6vw, 56px)) var(--pad) clamp(28px, 5vw, 44px); background: var(--st-espresso); }
+  .ct-actions { flex-direction: column; align-items: stretch; max-width: 30rem; gap: 10px; margin-top: 24px; }
+  .ct-call, .ct-wa { padding: 0 20px; }
+  .ct-wa .st-arrow { margin-left: auto; }
+  .ct-info { flex-direction: column; gap: 6px; margin-top: 20px; }
+  .ct-photo { margin-inline: calc(-1 * var(--pad)); }
+  .ct-frame { aspect-ratio: 4 / 3; }
+  .ct-frame img { object-position: 50% 62%; transform: translate3d(0, calc((var(--lift) - .5) * 24px), 0) scale(1.05); }
+  .ct-cap { padding: 12px var(--pad) 0; }
+  .ct-plate { margin-top: 28px; padding: 28px 20px 30px; transform: translate3d(0, calc((1 - var(--lift)) * 24px), 0); }
+}
+@media (min-width: 600px) and (max-width: 1023px) {
+  .ct-actions { flex-direction: row; max-width: none; }
+  .ct-wa .st-arrow { margin-left: 0; }
+  .ct-info { flex-direction: row; gap: 8px 28px; }
+  .ct-frame { aspect-ratio: 16 / 9; }
+  .ct-plate { margin-inline: clamp(0px, 4vw, 40px); padding: 40px 44px; }
+}
+
+/* wide screens: an uneven split, the window on the right, the letter in front of it. The espresso
+   wall ends at a horizon level with the photo's bottom edge, so the letter crosses onto the floor. */
+@media (min-width: 1024px) {
+  .ct-hero {
+    --col: calc((min(100vw, 1760px) - 2 * var(--pad) - 11 * var(--st-gap)) / 12);
+    --edge: max(0px, (100vw - 1760px) / 2);
+    --pw: calc(6 * var(--col) + 5 * var(--st-gap) + var(--pad) + var(--edge));
+    --ph: min(calc(var(--pw) * 4 / 3), 1040px);
+  }
+  .ct-hero::before { content: ''; position: absolute; inset: 0 0 auto; height: calc(var(--header-height) + var(--ph)); background: var(--st-espresso); }
+  .ct-hero-grid { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--st-gap); padding-bottom: clamp(80px, 7vw, 112px); }
+  .ct-intro { grid-column: 1 / span 6; grid-row: 1; padding-top: calc(var(--header-height) + clamp(40px, 7vh, 80px)); }
+  .ct-photo { grid-column: 7 / -1; grid-row: 1 / span 2; align-self: start; margin-top: var(--header-height); margin-right: calc(-1 * (var(--pad) + var(--edge))); }
+  .ct-frame { height: var(--ph); }
+  .ct-cap { padding: 16px calc(var(--pad) + var(--edge)) 0 calc(var(--col) + var(--st-gap)); }
+  .ct-plate { grid-column: 1 / span 7; grid-row: 2; align-self: start; margin-top: clamp(48px, 6vh, 72px); padding: clamp(36px, 3.2vw, 52px) clamp(36px, 3.8vw, 64px); }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .ct-actions { flex-direction: column; align-items: stretch; max-width: 24rem; }
+  .ct-wa .st-arrow { margin-left: auto; }
+}
+
+/* after the letter: questions and the service area on one beige wall in window light */
+.ct-know { padding-block: clamp(72px, 8vw, 128px); background: var(--st-beige); border-top: 1px solid var(--st-line); }
+/* on beige, and where the window light darkens it, the small grey text needs a deeper grey to stay at 4.5:1 */
+.ct-know, .ct-cap { --st-muted: rgb(89 82 74); }
+.ct-know.st-lit::before { opacity: .42; }
+.ct-know-grid { row-gap: 64px; }
+.ct-know-faq, .ct-know-area { grid-column: 1 / -1; }
+.ct-know-title { margin-top: 18px; font-size: clamp(2rem, 3.2vw, 3.2rem); }
+.ct-know .st-faq { margin-top: clamp(24px, 3vw, 40px); }
+.ct-area-title { margin-top: 18px; max-width: 18em; font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-weight: 400; font-size: clamp(1.45rem, 1.9vw, 1.9rem); line-height: 1.15; text-wrap: balance; }
+.ct-area-text { margin-top: 14px; max-width: 32rem; font-size: 14.5px; line-height: 1.7; color: var(--st-body); }
+.ct-cities { display: flex; flex-wrap: wrap; column-gap: .3em; margin-top: 24px; font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-size: clamp(1.2rem, 1.45vw, 1.4rem); line-height: 1.5; }
+.ct-cities li { white-space: nowrap; }
+.ct-cities li:not(:nth-last-child(-n + 2))::after { content: ','; }
+.ct-cities-end { color: var(--st-muted); }
+.ct-city-links { display: grid; grid-template-columns: repeat(2, max-content); gap: 12px 28px; margin-top: 26px; font-size: 13.5px; }
+@media (max-width: 599px) { .ct-city-links { grid-template-columns: 1fr; gap: 10px; } }
+@media (min-width: 1024px) {
+  .ct-know-faq { grid-column: 1 / span 6; }
+  .ct-know-area { grid-column: 8 / span 5; padding-top: 4px; }
+  .ct-know-area:only-child { grid-column: 1 / span 8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-hero { --lift: 1; }
+  .ct-frame img { transform: none; }
 }

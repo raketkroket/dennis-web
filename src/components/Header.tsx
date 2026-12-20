@@ -6,14 +6,16 @@ import LanguageSwitcher from './LanguageSwitcher';
 import { useLanguage } from '../i18n/useLanguage';
 import { useSiteContent } from '../content/SiteContentProvider';
 
-const FILM_TONES: Record<string, 'clear' | 'open' | undefined> = { '/': 'clear', '/over-ons': 'open' };
+const FILM_TONES: Record<string, 'clear' | 'open' | undefined> = { '/': 'clear', '/over-ons': 'open', '/contact': 'clear' };
 
 export default function Header() {
   const location = useLocation();
   const { t } = useLanguage();
   const { business } = useSiteContent();
   // Over the opening films the header is see-through until you scroll, then it turns to paper:
-  // light text over the dark home film, ink on a thin veil of paper over the light shower film on the about page.
+  // light text over the dark home film and the espresso wall on Contact, ink on a thin veil of paper
+  // over the light shower film on the about page. On Contact the price button is an outline, so it
+  // never outshouts the page's own ways in.
   const filmTone = FILM_TONES[location.pathname];
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -95,7 +97,7 @@ export default function Header() {
     <>
       {/* First stop for keyboard users: straight past the navigation. */}
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-c-382d26 focus:px-5 focus:py-3 focus:text-sm focus:font-medium focus:text-c-f7f5f0">{t('site.skipToContent')}</a>
-      <header ref={headerRef} className="st st-head" data-tone={tone}>
+      <header ref={headerRef} className="st st-head" data-tone={tone} data-cta={location.pathname === '/contact' ? 'outline' : undefined}>
         <div className="st-wrap">
           <Link to="/" className="flex shrink-0 items-center" aria-label="DENRA Badkamers, home">
             <img src={logo} alt="DENRA Badkamers" width={444} height={119} className="st-logo" />

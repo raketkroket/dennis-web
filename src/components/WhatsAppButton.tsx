@@ -7,19 +7,25 @@ export default function WhatsAppButton() {
   const { t } = useLanguage();
   const { business } = useSiteContent();
   const { pathname } = useLocation();
-  // On the home page it waits until the film is scrolled past, so the hero stays clear.
-  const [overFilm, setOverFilm] = useState(pathname === '/');
+  // On the home page it waits until the film is scrolled past, so the hero stays clear. On Contact it
+  // waits until the opening (with its own WhatsApp button) and the form are behind you, so it never
+  // sits on top of a field.
+  const waits = pathname === '/' || pathname === '/contact';
+  const [overFilm, setOverFilm] = useState(waits);
 
   useEffect(() => {
-    if (pathname !== '/') {
+    if (!waits) {
       setOverFilm(false);
       return undefined;
     }
-    const onScroll = () => setOverFilm(window.scrollY < window.innerHeight * 0.6);
+    const onScroll = () => {
+      const opening = pathname === '/contact' ? document.querySelector('.ct-hero') : null;
+      setOverFilm(opening ? opening.getBoundingClientRect().bottom > window.innerHeight * 0.6 : window.scrollY < window.innerHeight * 0.6);
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [pathname]);
+  }, [waits, pathname]);
 
   return (
     <a
