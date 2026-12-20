@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { startTransition, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { translations, type Language, type TranslationKey } from './translations';
 import { LanguageContext } from './languageContext';
 import { useSiteContent } from '../content/SiteContentProvider';
@@ -25,18 +25,28 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>(() => (startedFromPrerender ? 'nl' : savedLanguage()));
   const { texts } = useSiteContent();
 
+  // React takes the page itself over a moment after this provider (the page sits in a Suspense
+  // boundary, which is hydrated in a later pass). As a plain update the saved language would reach
+  // the page while it is still the Dutch HTML, and React would take it over with English text: a
+  // hydration error (#418). As a transition, React first takes the page over in Dutch, then switches.
   useEffect(() => {
-    if (startedFromPrerender && savedLanguage() === 'en') setLanguage('en');
+    if (startedFromPrerender && savedLanguage() === 'en') startTransition(() => setLanguage('en'));
   }, []);
 
   useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  // Only a visitor's own choice is remembered, so the Dutch first render never overwrites a saved
+  // English choice while the switch above is still on its way.
+  const chooseLanguage = useCallback((next: Language) => {
+    setLanguage(next);
     try {
-      window.localStorage.setItem(storageKey, language);
+      window.localStorage.setItem(storageKey, next);
     } catch {
       // Language choice simply is not remembered.
     }
-    document.documentElement.lang = language;
-  }, [language]);
+  }, []);
 
   // Texts edited in the admin win. When Dennis rewrote the Dutch text and
   // left the English empty, English visitors see his Dutch text rather than
@@ -49,6 +59,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     return lookup(language, key) ?? lookup('nl', key) ?? key;
   }, [language, texts]);
 
-  const value = useMemo(() => ({ language, setLanguage, t }), [language, t]);
+  const value = useMemo(() => ({ language, setLanguage: chooseLanguage, t }), [language, chooseLanguage, t]);
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
