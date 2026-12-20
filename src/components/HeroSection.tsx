@@ -116,9 +116,10 @@ export default function HeroSection() {
             )}
           </div>
         </div>
-        {/* Always in the layout, shown once the film plays, so nothing moves when it starts. */}
+        {/* Always in the layout, shown once the film plays, so nothing moves when it starts. Its words
+            say what it will do (pause or play), so it is a plain button, not a pressed/unpressed one. */}
         <div className="st-wrap mt-6 flex justify-end lg:mt-8">
-          <button type="button" className={`st-pause ${mounted && playVideo ? '' : 'invisible'}`} onClick={togglePlayback} aria-pressed={paused} disabled={!(mounted && playVideo)}>
+          <button type="button" className={`st-pause ${mounted && playVideo ? '' : 'invisible'}`} onClick={togglePlayback} disabled={!(mounted && playVideo)}>
               <i aria-hidden="true">
                 {paused
                   ? <svg width="9" height="10" viewBox="0 0 9 10"><path d="M0 0l9 5-9 5z" fill="currentColor" /></svg>
