@@ -980,15 +980,16 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .ab-film, .ab-story { position: relative; overflow-x: clip; }
 .ab-film-stage, .ab-story-stage { position: sticky; top: var(--header-height); height: calc(100svh - var(--header-height)); overflow: hidden; }
 
-/* the film closes from full screen into a tall window: on the right on wide screens, at the bottom on phones */
+/* the film closes from full screen into a window: a tall one on the right on wide screens, the top half on phones */
 .ab-film { height: 240svh; --e: clamp(0, calc((var(--p, 0) - .04) / .46), 1); --t: clamp(0, calc((var(--p, 0) - .24) / .36), 1); --g: 20px; }
 .ab-film-frame, .ab-film-shade { position: absolute; inset: 0; }
-.ab-film-frame { overflow: hidden; background: var(--st-espresso); clip-path: inset(calc(var(--e) * 50%) calc(var(--e) * var(--g)) calc(var(--e) * var(--g)) calc(var(--e) * var(--g))); }
+.ab-film-frame { overflow: hidden; background: var(--st-espresso); clip-path: inset(calc(var(--e) * var(--g)) calc(var(--e) * var(--g)) calc(var(--e) * 50%) calc(var(--e) * var(--g))); }
 /* the shadow under the window grows as it closes; clip-path would cut a shadow off, so it sits on its own layer */
-.ab-film-shade { inset: calc(var(--e) * 50%) calc(var(--e) * var(--g)) calc(var(--e) * var(--g)) calc(var(--e) * var(--g)); box-shadow: 0 calc(var(--e) * 60px) calc(var(--e) * 110px) calc(var(--e) * -40px) rgb(var(--c-272521) / calc(var(--e) * .55)); }
-.ab-film-frame video { width: 100%; height: 108%; object-fit: cover; transform: translateY(calc(var(--p, 0) * -6%)) scale(calc(1.06 - var(--e) * .06)); }
+.ab-film-shade { inset: calc(var(--e) * var(--g)) calc(var(--e) * var(--g)) calc(var(--e) * 50%) calc(var(--e) * var(--g)); box-shadow: 0 calc(var(--e) * 60px) calc(var(--e) * 110px) calc(var(--e) * -40px) rgb(var(--c-272521) / calc(var(--e) * .55)); }
+/* --x slides the film along as the window closes, so the shower stays in the middle of it */
+.ab-film-frame video { width: 100%; height: 108%; object-fit: cover; transform: translate(calc(var(--e) * var(--x, 0%)), calc(var(--p, 0) * -6%)) scale(calc(1.06 - var(--e) * .06)); }
 @media (min-width: 768px) {
-  .ab-film { --g: clamp(20px, 4.4vw, 72px); }
+  .ab-film { --g: clamp(20px, 4.4vw, 72px); --x: 17%; }
   .ab-film-frame { clip-path: inset(calc(var(--e) * 7%) calc(var(--e) * var(--g)) calc(var(--e) * 7%) calc(var(--e) * 56%)); }
   .ab-film-shade { inset: calc(var(--e) * 7%) calc(var(--e) * var(--g)) calc(var(--e) * 7%) calc(var(--e) * 56%); }
 }
@@ -1004,7 +1005,8 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .ab-film-in { --k: clamp(0, calc((var(--t) - .5 - var(--d) * .14) / .3), 1); opacity: var(--k); transform: translateY(calc((1 - var(--k)) * 18px)); }
 .ab-film-text .st-label.ab-film-in { --k: clamp(0, calc(var(--t) / .25), 1); }
 @media (min-width: 768px) { .ab-film-text { align-content: center; padding-top: 0; } }
-@media (max-width: 767px) { .ab-film-text .st-text { display: none; } }
+/* on phones the heading waits until the window has cleared the lower half */
+@media (max-width: 767px) { .ab-film { --t: clamp(0, calc((var(--p, 0) - .42) / .3), 1); } .ab-film-text { align-content: end; padding-top: 0; padding-bottom: clamp(28px, 5vh, 48px); } .ab-film-text .st-text { display: none; } }
 .ab-film[data-still] { height: auto; }
 .ab-film[data-still] .ab-film-stage { position: relative; height: auto; min-height: 90svh; }
 .ab-film[data-still] .ab-film-cue { display: none; }

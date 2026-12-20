@@ -46,7 +46,7 @@ function useStickyProgress(ref: React.RefObject<HTMLElement | null>, onProgress?
 
 type Head = { label: string; title: string; description: string; consultation: string; viewProjects: string };
 
-// First screen: the shower film fills the screen, then closes into a tall window while the
+// First screen: the walk-in shower film fills the screen, then closes into a tall window while the
 // statement writes itself in beside it, word by word, as far as you have scrolled.
 export function FilmOpening({ head }: { head: Head }) {
   const { t } = useLanguage();
@@ -65,7 +65,7 @@ export function FilmOpening({ head }: { head: Head }) {
       <div className="ab-film-stage">
         <div className="ab-film-shade" aria-hidden="true" />
         <div className="ab-film-frame">
-          <video ref={video} src="/media/over-ons/douche.mp4" poster="/media/over-ons/douche.jpg" muted loop playsInline preload="metadata" aria-label={t('studio.aboutFilmAria')} />
+          <video ref={video} src="/media/over-ons/inloop.mp4" poster="/media/over-ons/inloop.jpg" muted loop playsInline preload="metadata" aria-label={t('studio.aboutFilmAria')} />
         </div>
         <p className="ab-film-cue" aria-hidden="true">
           <span>{head.label}</span>
