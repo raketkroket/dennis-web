@@ -28,6 +28,14 @@ export function useScrollMotion(key: unknown) {
       element.classList.add('st-wait');
       observer.observe(element);
     });
+    // A keyboard visitor can reach a part before it has risen in: show it at once.
+    const reveal = (event: FocusEvent) => {
+      const element = (event.target as Element | null)?.closest?.('.st-wait');
+      if (!element) return;
+      element.classList.remove('st-wait');
+      observer.unobserve(element);
+    };
+    document.addEventListener('focusin', reveal);
 
     const photos = [...root.querySelectorAll<HTMLElement>(drifting)];
     const lit = [...root.querySelectorAll<HTMLElement>('.st-lit')];
@@ -55,6 +63,7 @@ export function useScrollMotion(key: unknown) {
     window.addEventListener('resize', onScroll);
     return () => {
       observer.disconnect();
+      document.removeEventListener('focusin', reveal);
       waiting.forEach((element) => element.classList.remove('st-wait'));
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);

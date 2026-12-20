@@ -580,10 +580,13 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .st :focus-visible { outline: 2px solid var(--st-ink); outline-offset: 3px; }
 .st-dark :focus-visible, .st-hero :focus-visible { outline-color: var(--st-paper); }
 
-/* Header: transparent over the hero film, warm paper everywhere else. */
+/* Header: see-through over the opening films (home, over ons) until you scroll, warm paper everywhere else. */
 .st-head { position: fixed; inset: 0 0 auto; z-index: 40; height: 74px; color: var(--st-ink); background: rgb(var(--c-f7f5f0) / .97); border-bottom: 1px solid var(--st-line); transition: background-color .4s var(--st-ease), color .4s var(--st-ease), border-color .4s var(--st-ease); }
 .st-head[data-tone='clear'] { color: var(--st-paper); background: transparent; border-color: transparent; }
 .st-head[data-tone='clear'] .st-logo { filter: brightness(0) invert(1); }
+/* over the light shower film the header keeps its ink on a thin veil of paper: the film shows through,
+   and the logo and links stay readable over its dark wall trim */
+.st-head[data-tone='open'] { background: rgb(var(--c-f7f5f0) / .6); border-color: transparent; }
 .st-head .st-wrap { display: flex; height: 100%; align-items: center; justify-content: space-between; gap: 24px; }
 .st-logo { height: 32px; width: auto; transition: filter .4s var(--st-ease); }
 .st-nav { display: none; align-items: center; gap: clamp(20px, 2.4vw, 40px); }
@@ -976,143 +979,63 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .st-faq details[open] .st-faq-mark::after { transform: rotate(0deg); }
 .st-faq details p { max-width: 40rem; padding: 0 40px 24px 0; }
 
-/* ---- Over ons: the opening film and the scroll story ---- */
-.ab-film, .ab-story { position: relative; overflow-x: clip; }
-.ab-film-stage, .ab-story-stage { position: sticky; top: var(--header-height); height: calc(100svh - var(--header-height)); overflow: hidden; }
+/* ---- Over ons: the opening film ---- */
+/* the film starts under the clear header and fills the whole screen; the window it closes into keeps clear of the header */
+.ab-film { position: relative; overflow-x: clip; }
+.ab-film-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 
 /* the film closes from full screen into a window: a tall one on the right on wide screens, the top half on phones */
 .ab-film { height: 240svh; --e: clamp(0, calc((var(--p, 0) - .04) / .46), 1); --t: clamp(0, calc((var(--p, 0) - .24) / .36), 1); --g: 20px; }
 .ab-film-frame, .ab-film-shade { position: absolute; inset: 0; }
-.ab-film-frame { overflow: hidden; background: var(--st-espresso); clip-path: inset(calc(var(--e) * var(--g)) calc(var(--e) * var(--g)) calc(var(--e) * 50%) calc(var(--e) * var(--g))); }
+.ab-film-frame { overflow: hidden; background: var(--st-beige); clip-path: inset(calc(var(--e) * (var(--header-height) + var(--g))) calc(var(--e) * var(--g)) calc(var(--e) * (50% - var(--header-height) / 2)) calc(var(--e) * var(--g))); }
 /* the shadow under the window grows as it closes; clip-path would cut a shadow off, so it sits on its own layer */
-.ab-film-shade { inset: calc(var(--e) * var(--g)) calc(var(--e) * var(--g)) calc(var(--e) * 50%) calc(var(--e) * var(--g)); box-shadow: 0 calc(var(--e) * 60px) calc(var(--e) * 110px) calc(var(--e) * -40px) rgb(var(--c-272521) / calc(var(--e) * .55)); }
+.ab-film-shade { inset: calc(var(--e) * (var(--header-height) + var(--g))) calc(var(--e) * var(--g)) calc(var(--e) * (50% - var(--header-height) / 2)) calc(var(--e) * var(--g)); box-shadow: 0 calc(var(--e) * 60px) calc(var(--e) * 110px) calc(var(--e) * -40px) rgb(var(--c-272521) / calc(var(--e) * .55)); }
 /* --x slides the film along as the window closes, so the shower stays in the middle of it */
 .ab-film-frame video { width: 100%; height: 108%; object-fit: cover; transform: translate(calc(var(--e) * var(--x, 0%)), calc(var(--p, 0) * -6%)) scale(calc(1.06 - var(--e) * .06)); }
 @media (min-width: 768px) {
   .ab-film { --g: clamp(20px, 4.4vw, 72px); --x: 17%; }
-  .ab-film-frame { clip-path: inset(calc(var(--e) * 7%) calc(var(--e) * var(--g)) calc(var(--e) * 7%) calc(var(--e) * 56%)); }
-  .ab-film-shade { inset: calc(var(--e) * 7%) calc(var(--e) * var(--g)) calc(var(--e) * 7%) calc(var(--e) * 56%); }
+  .ab-film-frame { clip-path: inset(calc(var(--e) * (var(--header-height) + 6%)) calc(var(--e) * var(--g)) calc(var(--e) * 6%) calc(var(--e) * 56%)); }
+  .ab-film-shade { inset: calc(var(--e) * (var(--header-height) + 6%)) calc(var(--e) * var(--g)) calc(var(--e) * 6%) calc(var(--e) * 56%); }
 }
 .ab-film-cue { position: absolute; inset: auto 0 0 0; display: flex; align-items: center; justify-content: center; gap: 18px; padding: 0 var(--g) 28px; color: var(--st-paper); font-size: 11px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; opacity: calc(1 - var(--p, 0) * 8); pointer-events: none; }
 .ab-film-cue-line { position: relative; width: 56px; height: 1px; overflow: hidden; background: rgb(var(--c-f7f5f0) / .35); }
 .ab-film-cue-line span { position: absolute; inset: 0; background: var(--st-paper); transform: translateX(-100%); animation: ab-cue 2.4s var(--st-ease) infinite; }
 @keyframes ab-cue { 60%, 100% { transform: translateX(100%); } }
-.ab-film-text { position: absolute; inset: 0; align-content: start; padding-top: clamp(28px, 6vh, 64px); pointer-events: none; }
+.ab-film-text { position: absolute; inset: var(--header-height) 0 0 0; align-content: start; padding-top: clamp(28px, 6vh, 64px); pointer-events: none; }
 .ab-film-text a { pointer-events: auto; }
 .ab-film-text .st-page-title { font-size: clamp(2.4rem, 4.6vw, 4.9rem); }
 /* the statement arrives word by word, as far as you have scrolled */
 .ab-film-word { --k: clamp(0, calc((var(--t) - var(--w) / var(--n) * .62) / .38), 1); display: inline-block; opacity: var(--k); transform: translateY(calc((1 - var(--k)) * .32em)); filter: blur(calc((1 - var(--k)) * 6px)); }
-.ab-film-in { --k: clamp(0, calc((var(--t) - .5 - var(--d) * .14) / .3), 1); opacity: var(--k); transform: translateY(calc((1 - var(--k)) * 18px)); }
+.ab-film-in { --k: clamp(0, calc((var(--t) - .3 - var(--d) * .2) / .25), 1); opacity: var(--k); transform: translateY(calc((1 - var(--k)) * 18px)); }
 .ab-film-text .st-label.ab-film-in { --k: clamp(0, calc(var(--t) / .25), 1); }
 @media (min-width: 768px) { .ab-film-text { align-content: center; padding-top: 0; } }
 /* on phones the heading waits until the window has cleared the lower half */
 @media (max-width: 767px) { .ab-film { --t: clamp(0, calc((var(--p, 0) - .42) / .3), 1); } .ab-film-text { align-content: end; padding-top: 0; padding-bottom: clamp(28px, 5vh, 48px); } .ab-film-text .st-text { display: none; } }
 .ab-film[data-still] { height: auto; }
-.ab-film[data-still] .ab-film-stage { position: relative; height: auto; min-height: 90svh; }
-.ab-film[data-still] .ab-film-cue { display: none; }
+.ab-film[data-still] .ab-film-stage { position: relative; height: auto; min-height: calc(90svh + var(--header-height)); }
+.ab-film[data-still] .ab-film-cue, .ab-film[data-still] .ab-film-pause { display: none; }
+/* short screens on their side: a smaller statement without the description, so it fits below the header */
+@media (min-width: 768px) and (max-height: 600px) {
+  .ab-film-text .st-page-title { margin-top: 14px; font-size: clamp(1.9rem, 7.5svh, 3.2rem); }
+  .ab-film-text .st-text { display: none; }
+  .ab-film-text .ab-film-actions { margin-top: 22px; }
+}
+/* pause, in the lower left corner of the film, travelling with the window as it closes */
+.ab-film-pause { position: absolute; z-index: 1; left: calc(var(--e) * var(--g) + 12px); bottom: calc(var(--e) * (50% - var(--header-height) / 2) + 12px); display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; color: var(--st-ink); }
+.ab-film-pause i { display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; border: 1px solid rgb(var(--c-272521) / .18); background: rgb(var(--c-f7f5f0) / .8); font-style: normal; transition: background-color .3s var(--st-ease); }
+.ab-film-pause:hover i { background: var(--st-paper); }
+@media (min-width: 768px) { .ab-film-pause { left: calc(var(--e) * 56% + 16px); bottom: calc(var(--e) * 6% + 16px); } }
 
-/* the story: the film opens out to the full screen, the plate tells one part at a time */
-.ab-story { height: 620svh; --o: clamp(0, calc(var(--p, 0) / .06), 1); }
-.ab-story-film { position: absolute; inset: 0 0 40% 0; overflow: hidden; background: var(--st-beige); clip-path: inset(calc((1 - var(--o)) * 8%) calc((1 - var(--o)) * 20px) 0 calc((1 - var(--o)) * 20px)); }
-.ab-story-film video { width: 100%; height: 100%; object-fit: cover; }
-.ab-story-plate { position: absolute; inset: auto 0 0 0; height: 40%; display: flex; flex-direction: column; gap: 18px; padding: 22px 20px 20px; background: var(--st-paper); }
-.ab-story-count { display: flex; align-items: center; gap: 14px; font-size: 11px; font-weight: 500; letter-spacing: .14em; color: var(--st-muted); }
-.ab-story-bar { position: relative; flex: 1; height: 1px; background: var(--st-line); }
-.ab-story-bar span { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--p, 0)); background: var(--st-ink); }
-.ab-story-parts { position: relative; flex: 1; overflow: hidden; }
-/* the part on screen sets the plate's height; the others wait, faded, on top of it */
-.ab-story-part { position: absolute; inset: 0 0 auto 0; opacity: 0; transform: translateY(22px); filter: blur(4px); transition: opacity .6s var(--st-ease), transform .7s var(--st-ease), filter .6s var(--st-ease); pointer-events: none; }
-.ab-story-part[data-on] { position: relative; opacity: 1; transform: none; filter: none; pointer-events: auto; }
-.ab-story-part .st-label + .ab-story-title { margin-top: 14px; }
-.ab-story-title { font-size: clamp(1.75rem, 3.1vw, 3.1rem); line-height: 1.04; letter-spacing: -.012em; text-wrap: balance; }
-.ab-story-text { margin-top: 14px; max-width: 30rem; }
-.ab-story-promises { margin-top: 14px; border-top: 1px solid var(--st-line); }
-.ab-story-promises li { padding: 9px 0; border-bottom: 1px solid var(--st-line); font-size: 14.5px; line-height: 1.45; color: var(--st-body); }
-.ab-story-cta { margin-top: 18px; }
-@media (max-width: 767px) {
-  .ab-story-text { font-size: 14.5px; line-height: 1.6; }
-  .ab-story-part .st-label { display: none; }
-  h3.ab-story-title { font-size: 2.3rem; }
-  .ab-story-part .st-label + .ab-story-title { margin-top: 0; }
-  .ab-story-cta { display: none; }
-}
-@media (min-width: 768px) {
-  .ab-story-film { inset: 0; clip-path: inset(calc((1 - var(--o)) * 7%) calc((1 - var(--o)) * clamp(20px, 4.4vw, 72px))); }
-  /* a paper plate in the lower left corner, lifted off the film by a long, soft shadow */
-  .ab-story-plate { inset: auto auto clamp(20px, 4.4vw, 72px) clamp(20px, 4.4vw, 72px); width: min(33rem, 42vw); height: auto; gap: 26px; padding: 34px 38px 38px; box-shadow: 0 50px 100px -40px rgb(var(--c-272521) / .5), 0 2px 6px rgb(var(--c-272521) / .06); opacity: var(--o); transform: translateY(calc((1 - var(--o)) * 40px)); }
-  .ab-story-promises li { font-size: 15px; padding: 11px 0; }
-}
-.ab-story[data-still] { height: auto; }
-.ab-story[data-still] .ab-story-stage { position: relative; height: auto; overflow: visible; }
-.ab-story[data-still] .ab-story-film { position: relative; inset: auto; aspect-ratio: 16 / 9; clip-path: none; }
-.ab-story[data-still] .ab-story-plate { position: relative; inset: auto; width: auto; height: auto; box-shadow: none; opacity: 1; transform: none; padding: 40px clamp(20px, 4.4vw, 72px) 0; }
-.ab-story[data-still] .ab-story-count { display: none; }
-.ab-story[data-still] .ab-story-parts { max-width: 40rem; overflow: visible; }
-.ab-story[data-still] .ab-story-part { position: relative; opacity: 1; transform: none; filter: none; margin-bottom: 48px; }
-.ab-story[data-still] .ab-story-part .st-label { display: block; }
+/* ---- Over ons: the floor plan that becomes the room ---- */
+.ab-plan { position: relative; overflow-x: clip; }
+.ab-plan-stage { position: sticky; top: var(--header-height); height: calc(100svh - var(--header-height)); overflow: hidden; }
+.ab-plan-grid { height: 100%; align-content: center; row-gap: 20px; }
+.ab-plan-heading { margin-top: 14px; font-size: clamp(1.35rem, 2.2vw, 2.25rem); line-height: 1.1; letter-spacing: -.01em; max-width: 15em; text-wrap: balance; }
 
-/* ---- Over ons studies (?study=a|b), temporary ---- */
-.ab-mat, .ab-plan { position: relative; overflow-x: clip; }
-.ab-mat-stage, .ab-plan-stage { position: sticky; top: var(--header-height); height: calc(100svh - var(--header-height)); overflow: hidden; }
-.ab-mat-grid, .ab-plan-grid { height: 100%; align-content: center; row-gap: 20px; }
-.ab-mat-heading, .ab-plan-heading { margin-top: 14px; font-size: clamp(1.35rem, 2.2vw, 2.25rem); line-height: 1.1; letter-spacing: -.01em; max-width: 15em; text-wrap: balance; }
-
-/* Study A: samples land on the table, one per value */
-.ab-mat { height: 480svh; background: var(--st-beige); --s: min(27vw, 46svh, 28rem); }
-.ab-mat-steps { position: relative; margin-top: clamp(20px, 4vh, 48px); padding-top: 22px; border-top: 1px solid var(--st-line); min-height: 17rem; }
-.ab-mat-step { position: absolute; inset: 22px 0 auto 0; opacity: 0; transform: translateY(18px); transition: opacity .55s var(--st-ease), transform .65s var(--st-ease); pointer-events: none; }
-.ab-mat-step[data-on] { opacity: 1; transform: none; pointer-events: auto; }
-.ab-mat-caption { display: flex; gap: 14px; font-size: 12px; line-height: 1.5; color: var(--st-muted); }
-.ab-mat-title { margin-top: 14px; font-size: clamp(2.1rem, 4vw, 4rem); line-height: 1; letter-spacing: -.014em; }
-.ab-mat-text { margin-top: 14px; max-width: 26rem; }
-.ab-mat-promises { margin-top: 16px; border-top: 1px solid var(--st-line); }
-.ab-mat-promises li { padding: 10px 0; border-bottom: 1px solid var(--st-line); font-size: 15px; color: var(--st-body); }
-.ab-mat-cta { margin-top: 20px; }
-.ab-mat-table { position: relative; height: min(76svh, 48vw); }
-.ab-mat-sample { --l: clamp(0, calc((var(--p, 0) * var(--n) - var(--i) + .35) / .55), 1); position: absolute; left: 50%; top: 50%; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); transform: translate(var(--x), calc(var(--y) + (1 - var(--l)) * 95svh)) rotate(calc(var(--r) + (1 - var(--l)) * 9deg)); box-shadow: 0 calc(24px + var(--l) * 26px) 70px -28px rgb(var(--c-272521) / .5), 0 1px 3px rgb(var(--c-272521) / .14); }
-.ab-mat-sample img { width: 100%; height: 100%; object-fit: cover; }
-.ab-mat-sample figcaption { display: none; }
-/* phones and portrait tablets: the samples above, the words below */
-@media (max-width: 767px), (max-width: 1023px) and (orientation: portrait) {
-  .ab-mat { --s: min(52vw, 30svh); }
-  .ab-mat-grid { align-content: start; padding-top: 12px; }
-  .ab-mat .ab-mat-copy, .ab-mat .ab-mat-table { grid-column: 1 / -1; }
-  .ab-mat-table { order: -1; height: 40svh; }
-  .ab-mat-copy .st-label { display: none; }
-  .ab-mat-heading { margin-top: 0; font-size: 1.2rem; }
-  .ab-mat-steps { margin-top: 14px; padding-top: 14px; }
-  .ab-mat-step { inset: 14px 0 auto 0; }
-}
-@media (max-width: 767px) {
-  .ab-mat-title { font-size: 2rem; }
-  .ab-mat-text { font-size: 14.5px; line-height: 1.6; }
-  .ab-mat-cta { display: none; }
-}
-/* short phones: smaller samples so the promise list stays clear of the screen edge */
-@media (max-width: 767px) and (max-height: 740px) {
-  .ab-mat { --s: min(46vw, 25svh); }
-  .ab-mat-table { height: 30svh; }
-  .ab-mat-title { font-size: 1.75rem; }
-  .ab-mat-promises li { padding: 7px 0; }
-}
-/* portrait tablets: room for bigger samples */
-@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
-  .ab-mat { --s: min(46vw, 36svh); }
-  .ab-mat-table { height: 48svh; }
-}
-.ab-mat[data-still] { height: auto; padding-block: 72px; }
-.ab-mat[data-still] .ab-mat-stage { position: relative; height: auto; overflow: visible; }
-.ab-mat[data-still] .ab-mat-steps { min-height: 0; }
-.ab-mat[data-still] .ab-mat-step { position: relative; inset: auto; opacity: 1; transform: none; margin-bottom: 40px; }
-.ab-mat[data-still] .ab-mat-table { order: 0; height: auto; align-self: start; display: grid; grid-template-columns: 1fr 1fr; gap: 28px 20px; }
-.ab-mat[data-still] .ab-mat-sample { position: relative; left: auto; top: auto; width: auto; height: auto; margin: 0; transform: none; box-shadow: none; }
-.ab-mat[data-still] .ab-mat-sample img { height: auto; aspect-ratio: 1; }
-.ab-mat[data-still] .ab-mat-sample figcaption { display: block; margin-top: 8px; font-size: 12px; color: var(--st-muted); }
-
-/* Study B: the plan draws itself, then becomes the room */
+/* the plan draws itself through the steps, then becomes the room */
 .ab-plan { height: 440svh; --w: clamp(0, calc(var(--p, 0) / .2 + .15), 1); --f: clamp(0, calc((var(--p, 0) - .25) / .1), 1); --t: clamp(0, calc((var(--p, 0) - .5) / .1), 1); --ph: clamp(0, calc((var(--p, 0) - .75) / .12), 1); }
 .ab-plan-steps { margin-top: clamp(20px, 4vh, 40px); border-top: 1px solid var(--st-line); }
-.ab-plan-steps li { display: grid; grid-template-columns: 2.6em 1fr; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--st-line); color: var(--st-grey); transition: color .45s var(--st-ease); }
+.ab-plan-steps li { display: grid; grid-template-columns: 2.6em 1fr; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--st-line); color: var(--st-muted); transition: color .45s var(--st-ease); }
 .ab-plan-steps li[data-on], .ab-plan-steps li[data-done] { color: var(--st-ink); }
 .ab-plan-steps li > span { font-size: 11px; letter-spacing: .12em; }
 .ab-plan-steps h3 { font-size: clamp(1.3rem, 1.8vw, 1.7rem); line-height: 1.1; }
@@ -1142,9 +1065,18 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
   .ab-plan-steps li { padding: 9px 0; }
 }
 .ab-plan[data-still] { height: auto; padding-block: 72px; }
-.ab-plan[data-still] .ab-plan-stage { position: relative; height: auto; overflow: visible; }
+.ab-plan[data-still] .ab-plan-stage { position: relative; top: auto; height: auto; overflow: visible; }
 .ab-plan[data-still] .ab-plan-figure { order: 0; }
 .ab-plan[data-still] .ab-plan-photo { opacity: 0; }
 .ab-plan[data-still] .ab-plan-svg { opacity: 1; }
 .ab-plan[data-still] .ab-plan-steps li { color: var(--st-ink); }
 .ab-plan[data-still] .ab-plan-steps p { max-height: 8em; opacity: 1; margin-top: 8px; }
+/* screens too short to hold the pinned plan (phones on their side, small phones, zoomed browsers) get the still version */
+@media (max-height: 500px), (max-width: 767px) and (max-height: 600px) {
+  .ab-plan { height: auto; padding-block: 56px; --w: 1; --f: 1; --t: 1; }
+  .ab-plan-stage { position: relative; top: auto; height: auto; overflow: visible; }
+  .ab-plan-photo { opacity: 0; }
+  .ab-plan-svg { opacity: 1; }
+  .ab-plan-steps li { color: var(--st-ink); }
+  .ab-plan-steps p { max-height: 8em; opacity: 1; margin-top: 8px; }
+}

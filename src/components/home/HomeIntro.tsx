@@ -22,7 +22,8 @@ export default function HomeIntro() {
     { value: t('aboutPage.experienceValue').replace(/\s.*$/, ''), label: t('studio.factYears') },
     { value: t('aboutPage.customersValue'), label: t('studio.factCustomers') },
     ...(rating === null ? [] : [{ value: `${formatNumber(rating, language, 1)} / 5`, label: fill(t('studio.factRating'), { count: reviews.length }) }]),
-  ];
+    // the admin saves a figure left empty as a space, which means: hide it
+  ].filter((fact) => fact.value.trim());
 
   return (
     <section className="st-sec st-lit !pb-[clamp(72px,8vw,128px)]" data-light="right" aria-labelledby="st-intro-title">

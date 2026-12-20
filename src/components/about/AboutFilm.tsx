@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../i18n/useLanguage';
+import { jumpTo } from '../../lib/smoothScroll';
 import { reduced, useStickyProgress } from './useStickyProgress';
 
-// The two moving parts of the about page: the shower film that opens it, and the story,
-// a slow camera move into a finished bathroom that follows the scroll.
+// The opening of the about page: the walk-in shower film under a see-through header.
 
 type Head = { label: string; title: string; description: string; consultation: string; viewProjects: string };
 
@@ -14,6 +14,7 @@ export function FilmOpening({ head }: { head: Head }) {
   const { t } = useLanguage();
   const ref = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const [paused, setPaused] = useState(false);
   useStickyProgress(ref);
   useEffect(() => {
     const film = video.current;
@@ -21,20 +22,41 @@ export function FilmOpening({ head }: { head: Head }) {
     if (reduced()) film.pause();
     else void film.play().catch(() => undefined);
   }, []);
+  const togglePlayback = () => {
+    const film = video.current;
+    if (!film) return;
+    if (film.paused) void film.play().catch(() => undefined);
+    else film.pause();
+  };
+  // The statement and its links arrive as you scroll. A keyboard visitor who tabs to a link
+  // before then is taken to the end of the opening, where everything is in full view.
+  const showStatement = (event: React.FocusEvent) => {
+    const section = ref.current;
+    if (!section || section.hasAttribute('data-still') || !(event.target as Element).matches(':focus-visible')) return;
+    const end = section.getBoundingClientRect().top + window.scrollY + section.offsetHeight - window.innerHeight;
+    if (window.scrollY < end - 1) requestAnimationFrame(() => jumpTo(end));
+  };
   const words = head.title.split(' ');
   return (
     <section ref={ref} className="ab-film" aria-labelledby="about-title">
       <div className="ab-film-stage">
         <div className="ab-film-shade" aria-hidden="true" />
         <div className="ab-film-frame">
-          <video ref={video} src="/media/over-ons/inloop.mp4" poster="/media/over-ons/inloop.jpg" muted loop playsInline preload="metadata" aria-label={t('studio.aboutFilmAria')} />
+          <video ref={video} src="/media/over-ons/inloop.mp4" poster="/media/over-ons/inloop.jpg" muted loop playsInline preload="metadata" aria-label={t('studio.aboutFilmAria')} onPlay={() => setPaused(false)} onPause={() => setPaused(true)} />
         </div>
+        <button type="button" className="ab-film-pause" onClick={togglePlayback} aria-label={paused ? t('studio.playFilm') : t('studio.pauseFilm')}>
+          <i aria-hidden="true">
+            {paused
+              ? <svg width="9" height="10" viewBox="0 0 9 10"><path d="M0 0l9 5-9 5z" fill="currentColor" /></svg>
+              : <svg width="8" height="10" viewBox="0 0 8 10"><path d="M0 0h2.5v10H0zM5.5 0H8v10H5.5z" fill="currentColor" /></svg>}
+          </i>
+        </button>
         <p className="ab-film-cue" aria-hidden="true">
           <span>{head.label}</span>
           <span className="ab-film-cue-line"><span /></span>
           <span>{t('studio.aboutScroll')}</span>
         </p>
-        <div className="ab-film-text st-wrap st-grid">
+        <div className="ab-film-text st-wrap st-grid" onFocus={showStatement}>
           <div className="col-span-12 md:col-span-6">
             <p className="st-label ab-film-in" style={{ '--d': 0 } as React.CSSProperties}>{head.label}</p>
             <h1 id="about-title" className="st-page-title mt-6" style={{ '--n': words.length } as React.CSSProperties}>
@@ -46,93 +68,9 @@ export function FilmOpening({ head }: { head: Head }) {
               ))}
             </h1>
             <p className="st-text mt-8 max-w-[30rem] ab-film-in" style={{ '--d': 1 } as React.CSSProperties}>{head.description}</p>
-            <div className="mt-9 flex flex-wrap items-center gap-x-10 gap-y-5 ab-film-in" style={{ '--d': 2 } as React.CSSProperties}>
+            <div className="ab-film-actions mt-9 flex flex-wrap items-center gap-x-10 gap-y-5 ab-film-in" style={{ '--d': 2 } as React.CSSProperties}>
               <Link to="/contact" className="st-btn">{head.consultation} <span className="st-arrow" aria-hidden="true">↗</span></Link>
               <Link to="/projecten" className="st-link text-[14px]">{head.viewProjects} <span aria-hidden="true">↗</span></Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-type Value = { title: string; text: string };
-type StoryProps = {
-  why: { label: string; title: string; text: string };
-  values: Value[];
-  promise: { label: string; title: string; promises: string[]; cta: string };
-};
-
-// The story: one film of a camera walking slowly into a finished bathroom. Scrolling moves
-// the camera; the plate in the corner tells why Denra works the way it does, one part at a
-// time, and ends on what you may expect.
-export function AboutStory({ why, values, promise }: StoryProps) {
-  const { t } = useLanguage();
-  const ref = useRef<HTMLElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
-  const target = useRef(0);
-  const total = 2 + values.length;
-  const [part, setPart] = useState(0);
-
-  useStickyProgress(ref, (progress) => {
-    target.current = progress;
-    // the film opens up over the first stretch; the parts share the rest
-    const story = Math.min(1, Math.max(0, (progress - 0.06) / 0.94));
-    const next = Math.min(total - 1, Math.floor(story * total));
-    setPart((current) => (current === next ? current : next));
-  });
-
-  // ease the film towards the scroll position, so seeking stays smooth
-  useEffect(() => {
-    const film = video.current;
-    if (!film || reduced()) return undefined;
-    let shown = 0;
-    let frame = 0;
-    const tick = () => {
-      frame = requestAnimationFrame(tick);
-      if (!film.duration) return;
-      const goal = target.current * (film.duration - 0.05);
-      if (Math.abs(goal - shown) < 0.01) return;
-      shown += (goal - shown) * 0.16;
-      if (!film.seeking) film.currentTime = shown;
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
-  const on = (index: number) => (part === index || undefined);
-  return (
-    <section ref={ref} className="ab-story" aria-labelledby="waarom-heading" style={{ '--parts': total } as React.CSSProperties}>
-      <div className="ab-story-stage">
-        <div className="ab-story-film">
-          <video ref={video} src="/media/over-ons/verhaal.mp4" poster="/media/over-ons/verhaal.jpg" muted playsInline preload="auto" aria-label={t('studio.storyAria')} />
-        </div>
-        <div className="ab-story-plate">
-          <p className="ab-story-count" aria-hidden="true">
-            <span className="st-nums">{String(part + 1).padStart(2, '0')}</span>
-            <span className="ab-story-bar"><span /></span>
-            <span className="st-nums">{String(total).padStart(2, '0')}</span>
-          </p>
-          <div className="ab-story-parts">
-            <div className="ab-story-part" data-on={on(0)}>
-              <p className="st-label">{why.label}</p>
-              <h2 id="waarom-heading" className="ab-story-title st-serif">{why.title}</h2>
-              <p className="st-text ab-story-text">{why.text}</p>
-            </div>
-            {values.map((value, index) => (
-              <div key={value.title} className="ab-story-part" data-on={on(index + 1)}>
-                <h3 className="ab-story-title st-serif">{value.title}</h3>
-                <p className="st-text ab-story-text">{value.text}</p>
-              </div>
-            ))}
-            <div className="ab-story-part" data-on={on(total - 1)}>
-              <p className="st-label">{promise.label}</p>
-              <h2 className="ab-story-title st-serif">{promise.title}</h2>
-              <ul className="ab-story-promises">
-                {promise.promises.map((item) => <li key={item}>{item}</li>)}
-              </ul>
-              <Link to="/contact" className="st-btn ab-story-cta">{promise.cta} <span className="st-arrow" aria-hidden="true">↗</span></Link>
             </div>
           </div>
         </div>

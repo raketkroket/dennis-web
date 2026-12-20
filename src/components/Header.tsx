@@ -6,16 +6,22 @@ import LanguageSwitcher from './LanguageSwitcher';
 import { useLanguage } from '../i18n/useLanguage';
 import { useSiteContent } from '../content/SiteContentProvider';
 
+const FILM_TONES: Record<string, 'clear' | 'open' | undefined> = { '/': 'clear', '/over-ons': 'open' };
+
 export default function Header() {
   const location = useLocation();
   const { t } = useLanguage();
   const { business } = useSiteContent();
-  // Over the film at the top of the home page the header is clear; it turns to paper once you scroll.
-  const overFilm = location.pathname === '/';
+  // Over the opening films the header is see-through until you scroll, then it turns to paper:
+  // light text over the dark home film, ink on a thin veil of paper over the light shower film on the about page.
+  const filmTone = FILM_TONES[location.pathname];
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const servicesRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  // A link to the page you are on changes nothing, so the menu closes on any tap of a link.
+  const closeDrawer = () => setDrawerOpen(false);
 
   const services = [
     { label: t('studio.sBathroom'), path: '/badkamerrenovatie' },
@@ -41,11 +47,15 @@ export default function Header() {
     setServicesOpen(false);
   }, [location.pathname]);
 
-  // The services menu closes on Escape and on a click or focus outside it.
+  // The services menu closes on Escape, which hands focus back to its button, and on a click or focus outside it.
   useEffect(() => {
     if (!servicesOpen) return undefined;
     const close = (event: Event) => {
-      if (event instanceof KeyboardEvent ? event.key === 'Escape' : !servicesRef.current?.contains(event.target as Node)) setServicesOpen(false);
+      if (event instanceof KeyboardEvent) {
+        if (event.key !== 'Escape') return;
+        if (servicesRef.current?.contains(document.activeElement)) servicesRef.current.querySelector('button')?.focus();
+        setServicesOpen(false);
+      } else if (!servicesRef.current?.contains(event.target as Node)) setServicesOpen(false);
     };
     document.addEventListener('keydown', close);
     document.addEventListener('pointerdown', close);
@@ -57,26 +67,35 @@ export default function Header() {
     };
   }, [servicesOpen]);
 
+  // The open menu covers the page: what lies beside the header and the menu stays out of reach
+  // until it closes, and it closes by itself once the screen is wide enough for the full navigation.
   useEffect(() => {
     if (!drawerOpen) return undefined;
     const original = document.body.style.overflow;
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setDrawerOpen(false); };
+    const others = [...(headerRef.current?.parentElement?.children ?? [])].filter((element) => element !== headerRef.current && element.id !== 'st-drawer');
+    const wide = window.matchMedia('(min-width: 1100px)');
+    const onWide = () => { if (wide.matches) setDrawerOpen(false); };
     document.body.style.overflow = 'hidden';
+    others.forEach((element) => element.setAttribute('inert', ''));
     window.addEventListener('keydown', onKey);
+    wide.addEventListener('change', onWide);
     return () => {
       document.body.style.overflow = original;
+      others.forEach((element) => element.removeAttribute('inert'));
       window.removeEventListener('keydown', onKey);
+      wide.removeEventListener('change', onWide);
     };
   }, [drawerOpen]);
 
-  const tone = overFilm && !scrolled && !drawerOpen ? 'clear' : 'paper';
+  const tone = filmTone && !scrolled && !drawerOpen ? filmTone : 'paper';
   const servicesActive = services.some((service) => service.path === location.pathname);
 
   return (
     <>
       {/* First stop for keyboard users: straight past the navigation. */}
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:bg-c-382d26 focus:px-5 focus:py-3 focus:text-sm focus:font-medium focus:text-c-f7f5f0">{t('site.skipToContent')}</a>
-      <header className="st st-head" data-tone={tone}>
+      <header ref={headerRef} className="st st-head" data-tone={tone}>
         <div className="st-wrap">
           <Link to="/" className="flex shrink-0 items-center" aria-label="DENRA Badkamers, home">
             <img src={logo} alt="DENRA Badkamers" width={444} height={119} className="st-logo" />
@@ -127,21 +146,21 @@ export default function Header() {
       {drawerOpen && (
         <div id="st-drawer" className="st st-drawer" role="dialog" aria-modal="true" aria-label={t('nav.menu')}>
           <nav className="st-wrap flex min-h-full flex-col pb-[calc(28px+env(safe-area-inset-bottom))] pt-6" aria-label={t('nav.navigation')}>
-            <Link to="/" className="st-drawer-link">{t('nav.home')}</Link>
-            <Link to="/projecten" className="st-drawer-link">{t('nav.projects')}</Link>
+            <Link to="/" className="st-drawer-link" onClick={closeDrawer}>{t('nav.home')}</Link>
+            <Link to="/projecten" className="st-drawer-link" onClick={closeDrawer}>{t('nav.projects')}</Link>
             <div className="border-b border-c-272521/15 py-4">
               <span className="st-label">{t('studio.navServicesMenu')}</span>
               <ul className="mt-2">
                 {services.map((service) => (
-                  <li key={service.path}><Link to={service.path} className="flex min-h-11 items-center text-[17px]">{service.label}</Link></li>
+                  <li key={service.path}><Link to={service.path} className="flex min-h-11 items-center text-[17px]" onClick={closeDrawer}>{service.label}</Link></li>
                 ))}
               </ul>
             </div>
-            <Link to="/ervaringen" className="st-drawer-link">{t('nav.reviews')}</Link>
-            <Link to="/over-ons" className="st-drawer-link">{t('nav.about')}</Link>
-            <Link to="/contact" className="st-drawer-link">{t('nav.contact')}</Link>
+            <Link to="/ervaringen" className="st-drawer-link" onClick={closeDrawer}>{t('nav.reviews')}</Link>
+            <Link to="/over-ons" className="st-drawer-link" onClick={closeDrawer}>{t('nav.about')}</Link>
+            <Link to="/contact" className="st-drawer-link" onClick={closeDrawer}>{t('nav.contact')}</Link>
             <div className="mt-auto flex flex-col gap-3 pt-10">
-              <Link to="/configurator" className="st-btn w-full justify-between">{t('studio.heroCta')} <span className="st-arrow" aria-hidden="true">↗</span></Link>
+              <Link to="/configurator" className="st-btn w-full justify-between" onClick={closeDrawer}>{t('studio.heroCta')} <span className="st-arrow" aria-hidden="true">↗</span></Link>
               <div className="flex items-center justify-between gap-4 pt-2 text-[14px]">
                 <a href={`tel:${business.phoneLink}`} className="st-link">{business.phoneDisplay}</a>
                 <a href={`https://wa.me/${business.whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="st-link">WhatsApp</a>
