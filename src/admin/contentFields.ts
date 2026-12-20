@@ -160,7 +160,7 @@ export const contentSections: ContentSection[] = [
     fields: [
       { key: 'home.getAcquainted', label: 'Contact: titel', kind: 'text' },
       { key: 'home.contactDescription', label: 'Contact: introductie', kind: 'textarea' },
-      { key: 'home.contactWithin24', label: 'Contact: tekst boven het formulier', kind: 'text' },
+      { key: 'home.contactWithin24', label: 'Contact: tekst bij de verzendknop', kind: 'text' },
       { key: 'configuratorPage.description', label: 'Calculator: introductie', kind: 'textarea' },
       { key: 'configurator.disclaimer', label: 'Calculator: wat wel en niet is inbegrepen', kind: 'textarea', help: 'Wordt getoond bij de prijsindicatie. Houd dit gelijk aan uw werkelijke voorwaarden.' },
       { key: 'configurator.materialsIncluded', label: 'Calculator: materialen', kind: 'text' },

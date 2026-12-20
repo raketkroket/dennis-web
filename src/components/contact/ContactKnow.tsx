@@ -9,7 +9,8 @@ import { useSiteContent } from '../../content/SiteContentProvider';
 
 // Contact, after the letter: one beige wall in window light with the questions from the admin
 // beside the service area. Every place is plain text in the page, and Almere and Amsterdam link
-// to their own pages, so the page keeps all of its places and links in compact form.
+// to their own pages, so the page keeps all of its places and links in compact form. The light is
+// its own element, so scrolling moves only that element (see useScrollMotion).
 export default function ContactKnow() {
   const { t } = useLanguage();
   const { business } = useSiteContent();
@@ -20,6 +21,7 @@ export default function ContactKnow() {
 
   return (
     <div className="ct-know st-lit" data-light="right">
+      <span className="st-lit-layer" aria-hidden="true" />
       <div className="st-wrap st-grid ct-know-grid">
         {questions.length > 0 && (
           <section className="ct-know-faq" aria-labelledby="contact-faq-heading">

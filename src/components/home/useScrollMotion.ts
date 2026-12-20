@@ -6,7 +6,9 @@ import { useEffect } from 'react';
 // - headings, text and photos below the screen rise in as they arrive (a page can opt out:
 //   on Contact only the opening moves, and nothing further down waits to appear);
 // - photos drift slowly inside their frames;
-// - the window light on the paper sections slides along, as if the sun moves.
+// - the window light on the paper sections slides along, as if the sun moves. A section can carry
+//   the light as its own element (.st-lit-layer); then only that element moves, which is much
+//   cheaper than restyling the whole section on every frame.
 const rising = ['.st-h2', '.st-sec .st-text', '.st-facts > div', '.st-work', '.st-index li', '.st-quote', '.st-quote-more figure', '.st-process-stage', '.st-rule', '.st-compare', '.st-contact-list li', '.st-services-photo', '.st-values li', '.st-promises li', '.st-faq details'].join(',');
 const drifting = '.st-work-media img, .st-services-photo img, .st-band-media img, .st-about-photo img';
 
@@ -39,7 +41,7 @@ export function useScrollMotion(key: unknown, { rise = true }: { rise?: boolean 
     document.addEventListener('focusin', reveal);
 
     const photos = [...root.querySelectorAll<HTMLElement>(drifting)];
-    const lit = [...root.querySelectorAll<HTMLElement>('.st-lit')];
+    const lit = [...root.querySelectorAll<HTMLElement>('.st-lit')].map((section) => ({ section, layer: section.querySelector<HTMLElement>(':scope > .st-lit-layer') }));
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -50,12 +52,18 @@ export function useScrollMotion(key: unknown, { rise = true }: { rise?: boolean 
         const progress = (box.top + box.height / 2 - height / 2) / height;
         photo.style.setProperty('--st-drift', `${(progress * -5).toFixed(2)}%`);
       });
-      lit.forEach((section) => {
+      lit.forEach(({ section, layer }) => {
         const box = section.getBoundingClientRect();
         if (box.bottom < 0 || box.top > height) return;
         const progress = (box.top + box.height / 2 - height / 2) / height;
-        section.style.setProperty('--st-light-x', `${(progress * 90).toFixed(1)}px`);
-        section.style.setProperty('--st-light-y', `${(progress * -60).toFixed(1)}px`);
+        const x = `${(progress * 90).toFixed(1)}px`;
+        const y = `${(progress * -60).toFixed(1)}px`;
+        if (layer) {
+          layer.style.transform = `translate3d(${x}, ${y}, 0)`;
+        } else {
+          section.style.setProperty('--st-light-x', x);
+          section.style.setProperty('--st-light-y', y);
+        }
       });
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };

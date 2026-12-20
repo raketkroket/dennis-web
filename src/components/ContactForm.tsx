@@ -108,7 +108,7 @@ export default function ContactForm({ quote, onRemoveQuote, defaultService = '',
   const describedBy = (name: keyof FormData) => (errors[name] ? `${name}-error` : undefined);
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} onFocus={() => trackOnce('quote_form_start', { with_calculation: Boolean(estimate) })} noValidate className="space-y-6">
+    <form method="post" onSubmit={handleSubmit(onSubmit)} onFocus={() => trackOnce('quote_form_start', { with_calculation: Boolean(estimate) })} noValidate className="space-y-6">
       <p className="text-sm text-denra-muted">{t('site.formIntro')}</p>
 
       {quote && (

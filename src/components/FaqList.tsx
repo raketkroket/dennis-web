@@ -26,25 +26,11 @@ export function FaqDetails({ items, className = '' }: { items: FaqItem[]; classN
  * Frequently asked questions as managed in the admin (Website aanpassen →
  * Veelgestelde vragen). Answers are in the HTML even while folded shut.
  */
-export default function FaqList({ pages, id, studio = false }: { pages: FaqPage[]; id: string; studio?: boolean }) {
+export default function FaqList({ pages, id }: { pages: FaqPage[]; id: string }) {
   const { t } = useLanguage();
   const pick = useLocalized();
   const items = useFaqItems(pages);
   if (!items.length) return null;
-
-  if (studio) {
-    return (
-      <section className="st-sec !pt-0" aria-labelledby={`${id}-heading`}>
-        <div className="st-wrap st-grid gap-y-10 border-t border-c-272521/15 pt-10 md:pt-14">
-          <div className="col-span-12 md:col-span-4">
-            <p className="st-label">{t('site.faqLabel')}</p>
-            <h2 id={`${id}-heading`} className="st-h2 mt-6">{t('site.faqTitle')}</h2>
-          </div>
-          <FaqDetails items={items} className="col-span-12 md:col-start-6 md:col-span-7" />
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section className="dh-shade dh-sec" aria-labelledby={`${id}-heading`}>
