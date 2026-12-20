@@ -741,6 +741,11 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .st-foot h2 { margin-bottom: 18px; }
 .st-foot ul a { font-size: 14px; line-height: 2; color: var(--st-body); transition: color .25s; }
 .st-foot ul a:hover { color: var(--st-ink); }
+/* The last row keeps clear of the WhatsApp square in the corner (52px, see .st-wa): its links end 16px
+   before the square, and on the narrowest phones they wrap instead. Once the page is so wide that the
+   centred footer ends before the square, nothing needs to give way. */
+.st-foot-base { padding-right: calc(clamp(14px, 2vw, 28px) + 52px + 16px - clamp(20px, 4.4vw, 72px)); }
+@media (min-width: 1808px) { .st-foot-base { padding-right: 0; } }
 .st-wordmark { display: block; font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-weight: 400; font-size: clamp(5.5rem, 24.5vw, 25rem); line-height: .78; letter-spacing: -.035em; color: var(--st-stone); white-space: nowrap; user-select: none; }
 
 /* WhatsApp: a small square that waits in the corner. */

@@ -63,9 +63,9 @@ export default function Footer() {
       </div>
 
       <div className="st-wrap">
-        <div className="flex flex-col gap-3 border-t border-c-272521/15 py-6 text-[12.5px] text-c-6e665c sm:flex-row sm:items-center sm:justify-between">
+        <div className="st-foot-base flex flex-col gap-3 border-t border-c-272521/15 py-6 text-[12.5px] text-c-6e665c sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; 2026 DENRA. {t('shared.allRightsReserved')}</p>
-          <p className="flex gap-6">
+          <p className="flex flex-wrap gap-x-6 gap-y-2">
             <Link to="/algemene-voorwaarden" className="hover:text-c-272521">{t('shared.terms')}</Link>
             <a href="#main" className="hover:text-c-272521">{t('studio.footerTop')} ↑</a>
           </p>
