@@ -22,6 +22,7 @@ export default function Header() {
   const [servicesOpen, setServicesOpen] = useState(false);
   const servicesRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
+  const burgerRef = useRef<HTMLButtonElement>(null);
   // A link to the page you are on changes nothing, so the menu closes on any tap of a link.
   const closeDrawer = () => setDrawerOpen(false);
 
@@ -71,10 +72,15 @@ export default function Header() {
 
   // The open menu covers the page: what lies beside the header and the menu stays out of reach
   // until it closes, and it closes by itself once the screen is wide enough for the full navigation.
+  // Escape hands focus back to the menu button first, so it never falls to the page as the menu goes.
   useEffect(() => {
     if (!drawerOpen) return undefined;
     const original = document.body.style.overflow;
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setDrawerOpen(false); };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      burgerRef.current?.focus();
+      setDrawerOpen(false);
+    };
     const others = [...(headerRef.current?.parentElement?.children ?? [])].filter((element) => element !== headerRef.current && element.id !== 'st-drawer');
     const wide = window.matchMedia('(min-width: 1100px)');
     const onWide = () => { if (wide.matches) setDrawerOpen(false); };
@@ -132,6 +138,7 @@ export default function Header() {
           <div className="flex items-center gap-3 min-[1100px]:hidden">
             <Link to="/configurator" className="st-head-cta-short">{t('common.calculatePrice')}</Link>
             <button
+              ref={burgerRef}
               type="button"
               className="st-burger"
               onClick={() => setDrawerOpen((open) => !open)}
