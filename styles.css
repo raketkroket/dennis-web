@@ -999,7 +999,8 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .ab-film { position: relative; overflow-x: clip; }
 .ab-film-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 
-/* the film closes from full screen into a window: a tall one on the right on wide screens, the top half on phones */
+/* the film closes from full screen into a window: a tall one on the right on wide screens and on phones held
+   sideways (beside the statement, as there is no room under it), the top half on phones held upright */
 .ab-film { height: 240svh; --e: clamp(0, calc((var(--p, 0) - .04) / .46), 1); --t: clamp(0, calc((var(--p, 0) - .24) / .36), 1); --g: 20px; }
 .ab-film-frame, .ab-film-shade { position: absolute; inset: 0; }
 .ab-film-frame { overflow: hidden; background: var(--st-beige); clip-path: inset(calc(var(--e) * (var(--header-height) + var(--g))) calc(var(--e) * var(--g)) calc(var(--e) * (50% - var(--header-height) / 2)) calc(var(--e) * var(--g))); }
@@ -1007,7 +1008,7 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .ab-film-shade { inset: calc(var(--e) * (var(--header-height) + var(--g))) calc(var(--e) * var(--g)) calc(var(--e) * (50% - var(--header-height) / 2)) calc(var(--e) * var(--g)); box-shadow: 0 calc(var(--e) * 60px) calc(var(--e) * 110px) calc(var(--e) * -40px) rgb(var(--c-272521) / calc(var(--e) * .55)); }
 /* --x slides the film along as the window closes, so the shower stays in the middle of it */
 .ab-film-frame video { width: 100%; height: 108%; object-fit: cover; transform: translate(calc(var(--e) * var(--x, 0%)), calc(var(--p, 0) * -6%)) scale(calc(1.06 - var(--e) * .06)); }
-@media (min-width: 768px) {
+@media (min-width: 768px), (orientation: landscape) {
   .ab-film { --g: clamp(20px, 4.4vw, 72px); --x: 17%; }
   .ab-film-frame { clip-path: inset(calc(var(--e) * (var(--header-height) + 6%)) calc(var(--e) * var(--g)) calc(var(--e) * 6%) calc(var(--e) * 56%)); }
   .ab-film-shade { inset: calc(var(--e) * (var(--header-height) + 6%)) calc(var(--e) * var(--g)) calc(var(--e) * 6%) calc(var(--e) * 56%); }
@@ -1023,14 +1024,14 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .ab-film-word { --k: clamp(0, calc((var(--t) - var(--w) / var(--n) * .62) / .38), 1); display: inline-block; opacity: var(--k); transform: translateY(calc((1 - var(--k)) * .32em)); filter: blur(calc((1 - var(--k)) * 6px)); }
 .ab-film-in { --k: clamp(0, calc((var(--t) - .3 - var(--d) * .2) / .25), 1); opacity: var(--k); transform: translateY(calc((1 - var(--k)) * 18px)); }
 .ab-film-text .st-label.ab-film-in { --k: clamp(0, calc(var(--t) / .25), 1); }
-@media (min-width: 768px) { .ab-film-text { align-content: center; padding-top: 0; } }
-/* on phones the heading waits until the window has cleared the lower half */
-@media (max-width: 767px) { .ab-film { --t: clamp(0, calc((var(--p, 0) - .42) / .3), 1); } .ab-film-text { align-content: end; padding-top: 0; padding-bottom: clamp(28px, 5vh, 48px); } .ab-film-text .st-text { display: none; } }
+@media (min-width: 768px), (orientation: landscape) { .ab-film-text { align-content: center; padding-top: 0; } }
+/* on upright phones the heading waits until the window has cleared the lower half */
+@media (max-width: 767px) and (orientation: portrait) { .ab-film { --t: clamp(0, calc((var(--p, 0) - .42) / .3), 1); } .ab-film-text { align-content: end; padding-top: 0; padding-bottom: clamp(28px, 5vh, 48px); } .ab-film-text .st-text { display: none; } }
 .ab-film[data-still] { height: auto; }
 .ab-film[data-still] .ab-film-stage { position: relative; height: auto; min-height: calc(90svh + var(--header-height)); }
 .ab-film[data-still] .ab-film-cue, .ab-film[data-still] .ab-film-pause { display: none; }
 /* short screens on their side: a smaller statement without the description, so it fits below the header */
-@media (min-width: 768px) and (max-height: 600px) {
+@media (orientation: landscape) and (max-height: 600px) {
   .ab-film-text .st-page-title { margin-top: 14px; font-size: clamp(1.9rem, 7.5svh, 3.2rem); }
   .ab-film-text .st-text { display: none; }
   .ab-film-text .ab-film-actions { margin-top: 22px; }
@@ -1039,7 +1040,7 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .ab-film-pause { position: absolute; z-index: 1; left: calc(var(--e) * var(--g) + 12px); bottom: calc(var(--e) * (50% - var(--header-height) / 2) + 12px); display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; color: var(--st-ink); }
 .ab-film-pause i { display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; border: 1px solid rgb(var(--c-272521) / .18); background: rgb(var(--c-f7f5f0) / .8); font-style: normal; transition: background-color .3s var(--st-ease); }
 .ab-film-pause:hover i { background: var(--st-paper); }
-@media (min-width: 768px) { .ab-film-pause { left: calc(var(--e) * 56% + 16px); bottom: calc(var(--e) * 6% + 16px); } }
+@media (min-width: 768px), (orientation: landscape) { .ab-film-pause { left: calc(var(--e) * 56% + 16px); bottom: calc(var(--e) * 6% + 16px); } }
 
 /* ---- Over ons: the floor plan that becomes the room ---- */
 .ab-plan { position: relative; overflow-x: clip; }

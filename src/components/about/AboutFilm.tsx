@@ -57,7 +57,7 @@ export function FilmOpening({ head }: { head: Head }) {
           <span>{t('studio.aboutScroll')}</span>
         </p>
         <div className="ab-film-text st-wrap st-grid" onFocus={showStatement}>
-          <div className="col-span-12 md:col-span-6">
+          <div className="col-span-12 landscape:col-span-6 md:col-span-6">
             <p className="st-label ab-film-in" style={{ '--d': 0 } as React.CSSProperties}>{head.label}</p>
             <h1 id="about-title" className="st-page-title mt-6" style={{ '--n': words.length } as React.CSSProperties}>
               {words.map((word, index) => (
