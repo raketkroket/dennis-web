@@ -19,8 +19,13 @@ export function startSmoothScroll(): Lenis | null {
   return lenis;
 }
 
+/** Jumps to a scroll position at once, also while a smooth scroll is under way. */
+export function jumpTo(top: number) {
+  if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
+  else window.scrollTo({ top, left: 0, behavior: 'instant' as ScrollBehavior });
+}
+
 /** Jumps to the top at once, also while a smooth scroll is under way. */
 export function jumpToTop() {
-  if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
-  else window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  jumpTo(0);
 }
