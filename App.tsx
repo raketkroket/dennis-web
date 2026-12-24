@@ -1,7 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import { flushSync } from 'react-dom';
 import { LazyMotion, MotionConfig } from 'framer-motion';
-import { Routes, Route, useLocation, type Location } from 'react-router-dom';
+import { Routes, Route, useLocation, useNavigationType, type Location } from 'react-router-dom';
 import './styles.css';
 import { LanguageProvider } from './src/i18n/LanguageProvider';
 import { SiteContentProvider } from './src/content/SiteContentProvider';
@@ -15,7 +15,7 @@ import { trackLinkClick } from './src/lib/analytics';
 import { useSiteContent } from './src/content/SiteContentProvider';
 import { useHasMounted } from './src/lib/hydration';
 import { defaultThemeId, isThemeId, themeContentKey, themeStylesheet } from './src/lib/theme';
-import { jumpToTop, startSmoothScroll } from './src/lib/smoothScroll';
+import { jumpTo, rememberScroll, rememberedScroll, restoreScroll, showingEntry, startSmoothScroll, takeOverScrollRestoration } from './src/lib/smoothScroll';
 
 // Pages load as separate files. Before React takes over a prerendered page,
 // index.tsx loads that page's file first (preloadPage), so the whole page is
@@ -115,23 +115,38 @@ function TrackClicks() {
 
 // The page on screen trails the address by a moment: the next page's file loads first, then
 // the switch happens inside a view transition (the new page rises over the old one like a fresh
-// sheet). Each new page starts at the top. Without view transitions, or for visitors who ask for
-// less motion, the page simply switches.
+// sheet). A link starts the new page at the top; Back and Forward return to where the visitor was
+// on that page. Without view transitions, or for visitors who ask for less motion, the page simply
+// switches.
 function useShownLocation(): Location {
   const location = useLocation();
+  const navigationType = useNavigationType();
   const [shown, setShown] = React.useState(location);
   const shownRef = React.useRef(location);
 
-  React.useEffect(() => { startSmoothScroll(); }, []);
+  React.useEffect(() => {
+    startSmoothScroll();
+    takeOverScrollRestoration(() => shownRef.current.key);
+  }, []);
 
   React.useEffect(() => {
     if (location === shownRef.current) return;
     let cancelled = false;
     const newPage = location.pathname !== shownRef.current.pathname;
     const swap = () => {
+      // Note where the visitor was on the step they leave. Back, Forward and in-page links were
+      // noted already, before the browser could move (smoothScroll's popstate listener); a replaced
+      // step no longer exists.
+      if (navigationType === 'PUSH') rememberScroll(shownRef.current.key);
       flushSync(() => setShown(location));
       shownRef.current = location;
-      if (newPage && !location.hash) jumpToTop();
+      showingEntry(location.key);
+      const returnTo = navigationType === 'POP' ? rememberedScroll(location.key) : undefined;
+      if (returnTo !== undefined) {
+        // Another page can still settle after it is shown; within a page nothing moves.
+        if (newPage) restoreScroll(returnTo.top, returnTo.height);
+        else jumpTo(returnTo.top);
+      } else if (newPage && !location.hash) jumpTo(0);
     };
     const animate = newPage && typeof document.startViewTransition === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     preloadPage(location.pathname).catch(() => undefined).then(() => {
@@ -140,7 +155,7 @@ function useShownLocation(): Location {
       else swap();
     });
     return () => { cancelled = true; };
-  }, [location]);
+  }, [location, navigationType]);
 
   return shown;
 }

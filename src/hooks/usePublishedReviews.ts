@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useHasMounted } from '../lib/hydration';
 import type { PublishedReview, Review } from '../data/reviews';
 import { dutchReviewDate, getReviews, mergePublishedReviews } from '../data/reviews';
 import type { Language } from '../i18n/translations';
@@ -22,12 +23,14 @@ type PublishedReviewsResponse = {
 
 // One request per page load, shared by every component that shows reviews.
 let request: Promise<PublishedReview[]> | null = null;
+let loaded: PublishedReview[] | null = null;
 
 function loadPublishedReviews(): Promise<PublishedReview[]> {
   request ??= fetch('/api/review?published=1')
     .then(async (response) => {
       if (!response.ok) throw new Error(`Published reviews returned ${response.status}.`);
-      return ((await response.json()) as PublishedReviewsResponse).reviews ?? [];
+      loaded = ((await response.json()) as PublishedReviewsResponse).reviews ?? [];
+      return loaded;
     })
     .catch((error: unknown) => {
       console.error('Could not load published reviews; showing the reviews built into the site.', error);
@@ -38,7 +41,11 @@ function loadPublishedReviews(): Promise<PublishedReview[]> {
 }
 
 export function usePublishedReviews(language: Language): Review[] {
-  const [publishedReviews, setPublishedReviews] = useState<PublishedReview[]>([]);
+  // Within a visit the reviews loaded earlier show at once, so a page does not grow after it
+  // appears (Back would land beside the place it left). Taking over a prerendered page starts
+  // from that page, which has none.
+  const hasMounted = useHasMounted();
+  const [publishedReviews, setPublishedReviews] = useState<PublishedReview[]>(() => (hasMounted && loaded) || []);
   const { texts } = useSiteContent();
   const hidden = texts[hiddenReviewsKey]?.nl;
   const changedDates = texts[reviewDatesKey]?.nl;

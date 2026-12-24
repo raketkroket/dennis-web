@@ -8,6 +8,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="preload" href="/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin />
     <title>Denra Badkamers | Badkamer & WC renovatie Flevoland & Noord-Holland</title>
+    <script>
+      // What the visitor has done on this page, also before the site's script has loaded: 'scrolled'
+      // after a wheel turn or a finger drag (the browser may move the page before it tells us), else
+      // where the page was at their first tap, click or key press. Restoring the scroll position
+      // (src/lib/smoothScroll.ts) leaves a visitor who has moved the page where they are.
+      ['wheel', 'pointercancel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (type) {
+        addEventListener(type, function (event) {
+          if (type === 'pointercancel' || (event.deltaY && !event.ctrlKey)) window.denraInput = 'scrolled';
+          else if (window.denraInput === undefined) window.denraInput = scrollY;
+        }, { capture: true, passive: true });
+      });
+    </script>
 
     <!-- Google tag (gtag.js) -->
     <script>
