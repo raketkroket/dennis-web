@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import React, { useEffect, useMemo, useRef } from 'react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { m } from 'framer-motion';
 import { ArrowLeft, ArrowRight, MapPin, X } from 'lucide-react';
 import Header from '../components/Header';
@@ -10,7 +10,7 @@ import { track } from '../lib/analytics';
 import { useSiteContent } from '../content/SiteContentProvider';
 import { useLocalized } from '../i18n/format';
 import { useLanguage } from '../i18n/useLanguage';
-import { useStartedOnClient } from '../lib/hydration';
+import { useHasMounted, useStartedOnClient } from '../lib/hydration';
 
 interface Project {
   id: string;
@@ -55,39 +55,97 @@ export default function Projecten() {
     desc: pick(project.summaryNl, project.summaryEn),
     location: project.location ?? undefined,
   })), [projects, pick]);
-  const [activeCategory, setActiveCategory] = useState('Alle');
-  // The open project, by its slug, so it stays the same project when the texts change language.
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const triggerButtonRef = useRef<HTMLButtonElement>(null);
-  const [searchParams] = useSearchParams();
-  const linkedSlug = searchParams.get('project');
-  const openedLink = useRef<string | null>(null);
-
-  // A link like /projecten?project=badkamer-almere-26 (from the home page) opens that project, once:
-  // projects arriving again later (a new language, fresh content) do not reopen it after it was closed.
-  useEffect(() => {
-    if (!linkedSlug || openedLink.current === linkedSlug) return;
-    if (!allProjects.some((project) => project.slug === linkedSlug)) return;
-    openedLink.current = linkedSlug;
-    setSelectedSlug(linkedSlug);
-  }, [linkedSlug, allProjects]);
-
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  // The chosen category and the open project are in the address (/projecten?categorie=wc and
+  // ?project=badkamer-almere-26): a link opens a project, Back closes it and returns to the same
+  // list, and once a project is closed nothing reopens it, whatever loads later or whichever
+  // language is chosen. Read once React has taken the page over: the prerendered page shows all
+  // projects and no open one.
+  const hasMounted = useHasMounted();
+  const categoryParam = hasMounted ? searchParams.get('categorie') : null;
+  const activeCategory = categories.find((category) => category !== 'Alle' && category.toLowerCase() === categoryParam) ?? 'Alle';
+  const selectedSlug = hasMounted ? searchParams.get('project') : null;
+  const openedHere = (location.state as { projectOpenedHere?: boolean } | null)?.projectOpenedHere === true;
   const filtered = useMemo(() => allProjects.filter((project) => activeCategory === 'Alle' || project.category === activeCategory), [allProjects, activeCategory]);
+  const selectedProject = selectedSlug === null ? null : allProjects.find((project) => project.slug === selectedSlug) ?? null;
+  // The dialog browses the chosen category. An address that opens a project outside it (typed or
+  // edited by hand) shows all projects instead, so the dialog keeps to one list while the visitor
+  // browses, and closing finds the card of the project last shown in the grid.
+  const outsideCategory = selectedProject !== null && !filtered.some((project) => project.slug === selectedProject.slug);
+  // What the next address is built on. Such a category is dropped from the address (below); until the
+  // page on screen has caught up with that, every step leaves it out already.
+  const addressParams = () => {
+    const next = new URLSearchParams(searchParams);
+    if (outsideCategory) next.delete('categorie');
+    return next;
+  };
+  const setActiveCategory = (category: string) => {
+    const next = addressParams();
+    if (category === 'Alle') next.delete('categorie');
+    else next.set('categorie', category.toLowerCase());
+    setSearchParams(next, { replace: true, state: location.state });
+  };
+  // Whether the project is opened: not when its opening is already on its way.
+  const showProject = (slug: string, browsing = false) => {
+    const next = addressParams();
+    next.set('project', slug);
+    if (browsing) {
+      // Browsing in the dialog replaces the step that opened it.
+      setSearchParams(next, { replace: true, state: location.state });
+      return true;
+    }
+    // The page on screen trails the address by a moment (App.tsx): a project on its way is in the
+    // address but not yet shown. A second click or tap must not add a second step, or closing would
+    // step back onto the same project.
+    const onItsWay = new URLSearchParams(window.location.search).get('project');
+    if (onItsWay === slug) return false;
+    // Opening adds a step to the history, so Back closes the project again.
+    setSearchParams(next, { replace: onItsWay !== null && onItsWay !== selectedSlug, state: { projectOpenedHere: true } });
+    return true;
+  };
+  // A close already under way: a second one would step back twice, off the page. It ends as soon as
+  // the next step is shown, also one that shows the same project.
+  const closing = useRef(false);
+  useEffect(() => { closing.current = false; }, [location.key]);
+  const closeProject = () => {
+    if (closing.current) return;
+    if (openedHere) {
+      closing.current = true;
+      navigate(-1);
+      return;
+    }
+    const next = addressParams();
+    next.delete('project');
+    setSearchParams(next, { replace: true });
+  };
+
   const categoryLabel = (category: string) => category === 'Badkamer' ? t('portfolioPage.bathroom') : category === 'WC' ? t('portfolioPage.toilet') : t('portfolioPage.interior');
   const projectTitle = (project: Project) => project.title;
   const projectDescription = (project: Project) => project.desc;
 
-  const selectedProject = selectedSlug === null ? null : allProjects.find((project) => project.slug === selectedSlug) ?? null;
-  const selectedIndex = selectedProject ? filtered.findIndex((project) => project.slug === selectedProject.slug) : -1;
+  // Such a category leaves the address; the step is replaced, so Back still leaves the page.
+  useEffect(() => {
+    if (!outsideCategory) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete('categorie');
+    setSearchParams(next, { replace: true, state: location.state });
+  }, [outsideCategory, searchParams, setSearchParams, location.state]);
+  const browseList = outsideCategory ? allProjects : filtered;
+  const selectedIndex = selectedProject ? browseList.findIndex((project) => project.slug === selectedProject.slug) : -1;
   const navigateLightbox = (direction: number) => {
     if (selectedIndex < 0) return;
-    setSelectedSlug(filtered[(selectedIndex + direction + filtered.length) % filtered.length].slug);
+    showProject(browseList[(selectedIndex + direction + browseList.length) % browseList.length].slug, true);
   };
-  // The arrow keys use the latest list and position without reopening the dialog.
+  // The keys use the latest list, position and address without reopening the dialog.
   const navigateRef = useRef(navigateLightbox);
   navigateRef.current = navigateLightbox;
+  const closeRef = useRef(closeProject);
+  closeRef.current = closeProject;
   const shownSlug = useRef<string | null>(null);
   shownSlug.current = selectedProject?.slug ?? shownSlug.current;
 
@@ -101,7 +159,7 @@ export default function Projecten() {
     const originalOverflow = document.body.style.overflow;
     const others = [...(dialog.parentElement?.children ?? [])].filter((element) => element !== dialog);
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSelectedSlug(null);
+      if (event.key === 'Escape') closeRef.current();
       else if (event.key === 'ArrowLeft') navigateRef.current(-1);
       else if (event.key === 'ArrowRight') navigateRef.current(1);
       else if (event.key === 'Tab') {
@@ -195,7 +253,7 @@ export default function Projecten() {
                     type="button"
                     className={`denra-project-image relative mb-4 block w-full overflow-hidden rounded-sm border border-c-cdb99f/75 bg-c-f3ebdf ${gridVariant(index)} focus:outline-none focus:ring-2 focus:ring-c-7a6552 focus:ring-offset-2`}
                     data-project={project.slug}
-                    onClick={(event) => { triggerButtonRef.current = event.currentTarget; setSelectedSlug(project.slug); track('project_view', { project: project.id, category: project.category }); }}
+                    onClick={(event) => { triggerButtonRef.current = event.currentTarget; if (showProject(project.slug)) track('project_view', { project: project.id, category: project.category }); }}
                     aria-label={`${t('portfolioPage.viewPhoto')} ${projectTitle(project)}`}
                   >
                     <img
@@ -216,7 +274,7 @@ export default function Projecten() {
                     <h3 className="break-words font-serif text-2xl font-semibold leading-tight text-c-231a12 transition-colors duration-200 group-hover:text-c-7a6552 md:text-[1.75rem]">{projectTitle(project)}</h3>
                     <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-c-6b5d50">{project.location && <span className="flex min-w-0 items-center gap-1"><MapPin size={14} aria-hidden="true" /><span className="break-words">{project.location}</span></span>}</div>
                     <p className="mt-3 max-w-md break-words text-sm leading-relaxed text-c-71665b">{projectDescription(project)}</p>
-                    <button type="button" data-project={project.slug} onClick={(event) => { triggerButtonRef.current = event.currentTarget; setSelectedSlug(project.slug); track('project_view', { project: project.id, category: project.category }); }} className="denra-project-link">{t('portfolioPage.viewProject')} <ArrowRight size={15} /></button>
+                    <button type="button" data-project={project.slug} onClick={(event) => { triggerButtonRef.current = event.currentTarget; if (showProject(project.slug)) track('project_view', { project: project.id, category: project.category }); }} className="denra-project-link">{t('portfolioPage.viewProject')} <ArrowRight size={15} /></button>
                   </div>
                 </m.article>
               ))}
@@ -235,18 +293,18 @@ export default function Projecten() {
           role="dialog"
           aria-modal="true"
           aria-label={t('portfolioPage.dialog')}
-          onClick={() => setSelectedSlug(null)}
+          onClick={(event) => { if (event.target === event.currentTarget) closeProject(); }}
         >
           <button
             type="button"
             ref={closeButtonRef}
             className="absolute right-4 top-4 sm:right-6 sm:top-6 flex h-11 w-11 items-center justify-center rounded-sm bg-white/10 text-white transition-colors hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white"
-            onClick={() => setSelectedSlug(null)}
+            onClick={(event) => { event.stopPropagation(); closeProject(); }}
             aria-label={t('portfolioPage.closeDialog')}
           >
             <X size={20} />
           </button>
-          <div className="flex min-h-0 max-w-full flex-col items-center" onClick={(event) => event.stopPropagation()}><m.img initial={animateIn && { opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.22 }} src={selectedProject.image} alt={selectedProject.alt || projectTitle(selectedProject)} width={1400} height={1000} className="max-h-[72vh] max-w-[90vw] object-contain shadow-[0_20px_55px_rgba(0,0,0,0.35)]" /><div className="mt-4 flex w-full max-w-3xl flex-wrap items-center justify-between gap-4 text-c-f6f0e8"><div><p className="font-serif text-xl">{projectTitle(selectedProject)}</p><p className="mt-1 text-sm text-c-d8c7b3">{selectedProject.location} · {String(selectedIndex + 1).padStart(2, '0')} / {String(filtered.length).padStart(2, '0')}</p></div><div className="flex gap-2"><button type="button" onClick={() => navigateLightbox(-1)} className="flex h-10 w-10 items-center justify-center border border-white/30 text-white hover:bg-white/10" aria-label={t('portfolioPage.previous')}><ArrowLeft size={17} /></button><button type="button" onClick={() => navigateLightbox(1)} className="flex h-10 w-10 items-center justify-center border border-white/30 text-white hover:bg-white/10" aria-label={t('portfolioPage.next')}><ArrowRight size={17} /></button></div></div></div>
+          <div className="flex min-h-0 max-w-full flex-col items-center" onClick={(event) => event.stopPropagation()}><m.img initial={animateIn && { opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.22 }} src={selectedProject.image} alt={selectedProject.alt || projectTitle(selectedProject)} width={1400} height={1000} className="max-h-[72vh] max-w-[90vw] object-contain shadow-[0_20px_55px_rgba(0,0,0,0.35)]" /><div className="mt-4 flex w-full max-w-3xl flex-wrap items-center justify-between gap-4 text-c-f6f0e8"><div><p className="font-serif text-xl">{projectTitle(selectedProject)}</p><p className="mt-1 text-sm text-c-d8c7b3">{selectedProject.location && <>{selectedProject.location} · </>}{String(selectedIndex + 1).padStart(2, '0')} / {String(browseList.length).padStart(2, '0')}</p></div><div className="flex gap-2"><button type="button" onClick={() => navigateLightbox(-1)} className="flex h-10 w-10 items-center justify-center border border-white/30 text-white hover:bg-white/10" aria-label={t('portfolioPage.previous')}><ArrowLeft size={17} /></button><button type="button" onClick={() => navigateLightbox(1)} className="flex h-10 w-10 items-center justify-center border border-white/30 text-white hover:bg-white/10" aria-label={t('portfolioPage.next')}><ArrowRight size={17} /></button></div></div></div>
         </m.div>
       )}
       <Footer />
