@@ -716,18 +716,10 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
   .st-index .st-arrow { display: inline-block; }
 }
 
-/* Calculator: a drawing of a bathroom, shell and finished. */
+/* Calculator page: the numbered steps below the calculator. */
 .st-calc-steps { counter-reset: st-step; border-top: 1px solid var(--st-line); }
 .st-calc-steps li { display: grid; grid-template-columns: 2.6em 1fr; padding: 13px 0; border-bottom: 1px solid var(--st-line); font-size: 14.5px; }
 .st-calc-steps li::before { counter-increment: st-step; content: '0' counter(st-step); font-size: 12px; padding-top: 2px; color: var(--st-muted); font-variant-numeric: tabular-nums; }
-.st-compare { position: relative; aspect-ratio: 4 / 3; user-select: none; touch-action: pan-y; }
-.st-compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.st-compare-top { clip-path: inset(0 0 0 var(--split)); }
-.st-compare-line { position: absolute; top: 6%; bottom: 6%; left: var(--split); width: 1px; background: var(--st-ink); pointer-events: none; }
-.st-compare-line::after { content: ''; position: absolute; top: 50%; left: -7px; width: 15px; height: 15px; margin-top: -7px; background: var(--st-paper); border: 1px solid var(--st-ink); }
-.st-compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
-.st-compare input:focus-visible + .st-compare-line { outline: 2px solid var(--st-ink); outline-offset: 4px; }
-.st-compare-tags { display: flex; justify-content: space-between; margin-top: 10px; }
 
 /* Reviews. */
 .st-quote { font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-weight: 400; font-size: clamp(1.75rem, 2.7vw, 2.7rem); line-height: 1.18; letter-spacing: -.008em; text-wrap: pretty; }
@@ -774,78 +766,7 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
   .st *, .st *::before, .st *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
 }
 
-/* ---------------------------------------------------------------------------
-   Home studies (temporary, ?study=a|b|c). The chosen one becomes the page.
-   --------------------------------------------------------------------------- */
-.st-band { display: none; }
-
-/* A: scale and contrast. Type at poster size, one photo across the full width, a dark index. */
-[data-study='a'] .st-hero h1 { font-size: clamp(3.1rem, 8.4vw, 9.6rem); line-height: .9; letter-spacing: -.034em; max-width: none; }
-[data-study='a'] .st-hero-body .st-grid > div:first-child { grid-column: 1 / -1; }
-[data-study='a'] .st-hero-aside { display: none; }
-[data-study='a'] .st-hero-text { max-width: 36rem; font-size: 16px; }
-[data-study='a'] #st-intro-title { font-size: clamp(2.4rem, 5.4vw, 6.2rem); line-height: .98; max-width: 13em; letter-spacing: -.02em; }
-[data-study='a'] .st-facts dd { font-size: clamp(3.2rem, 7.4vw, 8.4rem); letter-spacing: -.03em; }
-[data-study='a'] .st-band { display: block; padding-bottom: clamp(88px, 10vw, 160px); }
-[data-study='a'] .st-band-media { position: relative; height: min(88svh, 62vw); overflow: hidden; }
-[data-study='a'] .st-band-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--st-ease); }
-[data-study='a'] .st-band a:hover .st-band-media img { transform: scale(1.02); }
-[data-study='a'] .st-band-cap { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 20px; padding-inline: 20px; text-align: center; }
-[data-study='a'] #st-works-title { grid-column: 1 / -1; order: -1; font-size: clamp(3.2rem, 10.5vw, 12rem); line-height: .86; letter-spacing: -.04em; }
-[data-study='a'] .st-services-sec { background: var(--st-espresso); color: var(--st-paper); --st-line: rgb(var(--c-f7f5f0) / .18); --st-muted: rgb(var(--c-f7f5f0) / .6); }
-[data-study='a'] .st-services-sec .st-label { color: rgb(var(--c-f7f5f0) / .6); }
-[data-study='a'] .st-index-title { font-size: clamp(2rem, 3.8vw, 3.9rem); }
-[data-study='a'] #st-contact-title { font-size: clamp(2.8rem, 6.6vw, 7.4rem) !important; line-height: .94; max-width: 9em; letter-spacing: -.03em; }
-[data-study='a'] .st-quote { font-size: clamp(2rem, 3.6vw, 3.7rem); line-height: 1.08; }
-
-/* B: layered. A split hero, photos that overlap, colour fields that run off the page. */
-@media (min-width: 1024px) {
-  [data-study='b'] .st-hero { background: var(--st-paper); color: var(--st-ink); }
-  [data-study='b'] .st-hero-media { left: 44%; width: 56%; }
-  [data-study='b'] .st-hero-shade { left: 44%; background: linear-gradient(0deg, rgb(var(--c-2f2620) / .35), transparent 40%); }
-  [data-study='b'] .st-hero-body .st-grid > div:first-child { grid-column: 1 / span 5; }
-  [data-study='b'] .st-hero h1 { font-size: clamp(2.6rem, 3.7vw, 4.6rem); max-width: 9.5em; }
-  [data-study='b'] .st-hero-text { color: var(--st-body); }
-  [data-study='b'] .st-hero .st-btn-light { background: var(--st-espresso); color: var(--st-paper); }
-  [data-study='b'] .st-hero :focus-visible { outline-color: var(--st-ink); }
-  [data-study='b'] .st-hero-aside { grid-column: 6 / span 3; align-items: flex-start; }
-  [data-study='b'] .st-hero-feature { grid-template-columns: 1fr; gap: 14px; padding: 12px; background: var(--st-paper); color: var(--st-ink); transform: translateX(-36%); }
-  [data-study='b'] .st-hero-feature img { width: 200px; height: 250px; }
-  [data-study='b'] .st-hero-feature .st-label { color: var(--st-muted) !important; }
-  [data-study='b'] .st-hero-feature span { color: var(--st-ink) !important; }
-  [data-study='b'] .st-pause { color: var(--st-paper); }
-  [data-study='b'] .st-head[data-tone='clear'] .st-logo { filter: none; }
-  [data-study='b'] .st-head[data-tone='clear'] .st-wrap > a { color: var(--st-ink); }
-  [data-study='b'] .st-works { row-gap: clamp(40px, 5vw, 90px); }
-  [data-study='b'] .st-work:nth-child(1) { grid-column: 1 / span 6; grid-row: 1; }
-  [data-study='b'] .st-work:nth-child(2) { grid-column: 6 / span 4; grid-row: 1; margin-top: clamp(140px, 16vw, 280px); position: relative; z-index: 1; }
-  [data-study='b'] .st-work:nth-child(2) .st-work-media { outline: 14px solid var(--st-paper); }
-  [data-study='b'] .st-work:nth-child(3) { grid-column: 10 / span 3; grid-row: 1; margin-top: 0; }
-  [data-study='b'] .st-work:nth-child(4) { grid-column: 3 / span 6; grid-row: 2; }
-  [data-study='b'] .st-work:nth-child(5) { grid-column: 8 / span 4; grid-row: 2; margin-top: clamp(160px, 18vw, 320px); position: relative; z-index: 1; }
-  [data-study='b'] .st-work:nth-child(5) .st-work-media { outline: 14px solid var(--st-paper); }
-  [data-study='b'] .st-work:nth-child(6) { grid-column: 1 / span 2; grid-row: 2; margin-top: clamp(220px, 24vw, 420px); }
-  [data-study='b'] .st-services-photo { margin-left: calc(-1 * clamp(20px, 4.4vw, 72px)); aspect-ratio: 3 / 4; }
-  [data-study='b'] .st-calc-figure { position: relative; isolation: isolate; }
-  [data-study='b'] .st-calc-figure::before { content: ''; position: absolute; z-index: -1; top: 8%; bottom: 14%; left: 14%; right: calc(-1 * clamp(20px, 4.4vw, 72px) - 200px); background: var(--st-beige); }
-}
-[data-study='b'] .st-intro-inset { display: block; }
-.st-intro-inset { display: none; }
-@media (max-width: 1023px) {
-  [data-study='b'] .st-hero { flex-direction: column; height: auto; min-height: 0; background: var(--st-paper); color: var(--st-ink); }
-  [data-study='b'] .st-hero-media { position: relative; height: 62svh; }
-  [data-study='b'] .st-hero-media:nth-of-type(2) { position: absolute; top: 0; height: 62svh; }
-  [data-study='b'] .st-hero-shade { height: 62svh; bottom: auto; }
-  [data-study='b'] .st-hero-body { padding-top: 32px; }
-  [data-study='b'] .st-hero-text { color: var(--st-body); }
-  [data-study='b'] .st-hero .st-btn-light { background: var(--st-espresso); color: var(--st-paper); }
-  [data-study='b'] .st-pause { color: var(--st-ink); }
-  [data-study='b'] .st-pause i { border-color: var(--st-line); }
-}
-
-[data-study='b'] main { overflow-x: clip; }
-
-/* D: the room builds along a folding rule (duimstok). */
+/* The way of working: the room builds along a folding rule (duimstok). */
 .st-process-stage { position: relative; aspect-ratio: 4 / 3; }
 @media (min-width: 1024px) { .st-process-stage { aspect-ratio: auto; height: min(60svh, 44vw); } }
 .st-process-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; -webkit-mask-image: linear-gradient(90deg, #000 84%, transparent 99%); mask-image: linear-gradient(90deg, #000 84%, transparent 99%); }
@@ -877,34 +798,6 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 @media (max-width: 767px) {
   .st-rule-stops button:not([data-on='true']) .st-rule-name { display: none; }
 }
-
-/* E: the language of a specification (bestek) and a drawing's title block. */
-.st-spec-head { display: none; }
-[data-study='e'] .st-spec-head { display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto; gap: 16px; padding-bottom: 12px; }
-[data-study='e'] .st-index-num::before { content: attr(data-post) ' '; }
-@media (min-width: 1024px) {
-  [data-study='e'] .st-spec-head { grid-template-columns: 4.6em minmax(0, 1fr) minmax(0, 15rem) 20px; }
-  [data-study='e'] .st-index a { grid-template-columns: 4.6em minmax(0, 1fr) minmax(0, 15rem) 20px; padding: 18px 0; }
-  [data-study='e'] .st-index-num { padding-top: .2em; align-self: center; }
-  [data-study='e'] .st-index-title { font-size: clamp(1.5rem, 2vw, 2rem); }
-  [data-study='e'] .st-index-desc { grid-column: 3; grid-row: 1; align-self: center; }
-  [data-study='e'] .st-index .st-arrow { grid-column: 4; grid-row: 1; }
-}
-[data-study='e'] .st-index a { position: relative; }
-[data-study='e'] .st-work-cap { display: block; margin-top: 0; border: 1px solid var(--st-line); border-top: 0; }
-[data-study='e'] .st-work-cap > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-[data-study='e'] .st-work-title { grid-column: 1 / -1; padding: 12px 14px 10px; border-bottom: 1px solid var(--st-line); }
-[data-study='e'] .st-work-meta { display: contents; }
-[data-study='e'] .st-work-meta span { padding: 9px 14px; font-size: 12px; border: 0 !important; margin: 0 !important; }
-[data-study='e'] .st-work-meta span::before { content: attr(data-k); display: block; font-size: 10px; letter-spacing: .08em; color: var(--st-muted); }
-[data-study='e'] .st-work-meta span + span { border-left: 1px solid var(--st-line) !important; }
-[data-study='e'] .st-work-cap > .st-arrow { display: none; }
-.st-titleblock { display: none; }
-[data-study='e'] .st-titleblock { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18px; border: 1px solid var(--st-line); }
-[data-study='e'] .st-titleblock div { padding: 10px 14px; font-size: 13px; }
-[data-study='e'] .st-titleblock div + div { border-left: 1px solid var(--st-line); }
-[data-study='e'] .st-titleblock dt { font-size: 10px; letter-spacing: .08em; color: var(--st-muted); }
-[data-study='e'] .st-compare-tags .st-compare-cap { display: none; }
 
 /* ---------------------------------------------------------------------------
    Page transitions: the new page rises over the old one like a fresh sheet of paper,
@@ -942,10 +835,10 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 
 /* Things below the screen rise in as they arrive; photos drift inside their frames. */
 .st-wait { opacity: 0; transform: translateY(32px); }
-.st-sec .st-h2, .st-sec .st-text, .st-facts > div, .st-work, .st-index li, .st-quote, .st-quote-more figure, .st-process-stage, .st-rule, .st-compare, .st-contact-list li, .st-services-photo, .st-values li, .st-promises li, .st-faq details {
+.st-sec .st-h2, .st-sec .st-text, .st-facts > div, .st-work, .st-index li, .st-quote, .st-quote-more figure, .st-process-stage, .st-rule, .st-contact-list li, .st-services-photo, .st-values li, .st-promises li, .st-faq details {
   transition: opacity .9s var(--st-ease) var(--st-delay, 0ms), transform .9s var(--st-ease) var(--st-delay, 0ms);
 }
-.st-work-media img, .st-services-photo img, .st-band-media img, .st-about-photo img { scale: 1.1; translate: 0 var(--st-drift, 0); }
+.st-work-media img, .st-services-photo img, .st-about-photo img { scale: 1.1; translate: 0 var(--st-drift, 0); }
 
 /* The folding rule's grip: says it can be dragged, and nudges until it has been. */
 .st-rule-grip {

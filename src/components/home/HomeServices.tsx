@@ -4,15 +4,12 @@ import { useLanguage } from '../../i18n/useLanguage';
 import { photoLibrary } from '../../content/photoLibrary';
 import { photoAlt } from '../../content/photoAlt';
 import { pagePhotoAlt, usePagePhoto } from '../../content/pagePhotos';
-import { useStudy } from './useStudy';
 
 // An index of what Denra does. Pointing at a line shows a finished room of that kind.
 export default function HomeServices() {
   const { t, language } = useLanguage();
   const chosenPhoto = usePagePhoto('homeServices');
   const [active, setActive] = useState(0);
-  const study = useStudy();
-  const specHead = t('studio.specHead').split('|');
   const services = [
     { title: t('studio.sBathroom'), desc: t('marketing.bathroomServiceDesc'), path: '/badkamerrenovatie', photo: 'badkamer-5' },
     { title: t('studio.sToilet'), desc: t('marketing.toiletServiceDesc'), path: '/wc-renovatie', photo: 'wc-72934' },
@@ -41,16 +38,11 @@ export default function HomeServices() {
             ))}
           </div>
           <div className="st-index-col">
-          {study === 'e' && (
-            <div className="st-spec-head st-label" aria-hidden="true">
-              <span>{specHead[0]}</span><span>{specHead[1]}</span><span className="hidden lg:block">{specHead[2]}</span>
-            </div>
-          )}
           <ol className="st-index">
             {services.map((service, index) => (
               <li key={service.title}>
                 <Link to={service.path} onMouseEnter={() => setActive(index)} onFocus={() => setActive(index)}>
-                  <span className="st-index-num" aria-hidden="true" data-post={study === 'e' ? specHead[0] : undefined}>{String(index + 1).padStart(2, '0')}</span>
+                  <span className="st-index-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                   <span className="st-index-title">{service.title}</span>
                   <span className="st-index-desc">{service.desc}</span>
                   <img className="st-index-thumb" src={photos[index].src} srcSet={photos[index].srcSet} sizes="64px" alt="" width={64} height={80} loading="lazy" decoding="async" />

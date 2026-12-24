@@ -9,8 +9,8 @@ import { useEffect } from 'react';
 // - the window light on the paper sections slides along, as if the sun moves. A section can carry
 //   the light as its own element (.st-lit-layer); then only that element moves, which is much
 //   cheaper than restyling the whole section on every frame.
-const rising = ['.st-h2', '.st-sec .st-text', '.st-facts > div', '.st-work', '.st-index li', '.st-quote', '.st-quote-more figure', '.st-process-stage', '.st-rule', '.st-compare', '.st-contact-list li', '.st-services-photo', '.st-values li', '.st-promises li', '.st-faq details'].join(',');
-const drifting = '.st-work-media img, .st-services-photo img, .st-band-media img, .st-about-photo img';
+const rising = ['.st-h2', '.st-sec .st-text', '.st-facts > div', '.st-work', '.st-index li', '.st-quote', '.st-quote-more figure', '.st-process-stage', '.st-rule', '.st-contact-list li', '.st-services-photo', '.st-values li', '.st-promises li', '.st-faq details'].join(',');
+const drifting = '.st-work-media img, .st-services-photo img, .st-about-photo img';
 
 export function useScrollMotion(key: unknown, { rise = true }: { rise?: boolean } = {}) {
   useEffect(() => {
