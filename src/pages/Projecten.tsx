@@ -104,8 +104,10 @@ export default function Projecten() {
     // step back onto the same project.
     const onItsWay = new URLSearchParams(window.location.search).get('project');
     if (onItsWay === slug) return false;
-    // Opening adds a step to the history, so Back closes the project again.
-    setSearchParams(next, { replace: onItsWay !== null && onItsWay !== selectedSlug, state: { projectOpenedHere: true } });
+    // Opening adds a step to the history, so Back closes the project again. Compared is the address
+    // this page was given: selectedSlug is still empty in the moment React takes the page over, and
+    // a click then would replace the visitor's only step, so that the project could not be closed.
+    setSearchParams(next, { replace: onItsWay !== null && onItsWay !== searchParams.get('project'), state: { projectOpenedHere: true } });
     return true;
   };
   // A close already under way: a second one would step back twice, off the page. It ends as soon as
