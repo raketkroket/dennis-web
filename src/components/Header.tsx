@@ -39,7 +39,9 @@ export default function Header() {
   ];
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    // The shade that carries the menu over the film moves up with the page: the menu turns to paper
+    // as soon as the page moves.
+    const onScroll = () => setScrolled(window.scrollY > 1);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);

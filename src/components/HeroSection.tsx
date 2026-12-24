@@ -108,9 +108,9 @@ export default function HeroSection() {
               <Link to={`/projecten?project=${featured.slug}`} className="st-hero-feature group">
                 <img src={featured.cover.image.src} srcSet={featured.cover.image.srcSet} sizes="84px" alt={pick(featured.cover.altNl, featured.cover.altEn)} width={84} height={108} loading="lazy" decoding="async" />
                 <span className="block pb-1">
-                  <span className="st-label !text-c-f7f5f0/70">{t('studio.heroFeatured')}</span>
+                  <span className="st-label !text-c-f7f5f0">{t('studio.heroFeatured')}</span>
                   <span className="st-serif mt-1 block text-[1.3rem] leading-tight">{pick(featured.titleNl, featured.titleEn)}</span>
-                  <span className="mt-2 inline-flex items-center gap-2 text-[13px] text-c-f7f5f0/80 group-hover:text-c-f7f5f0">{t('studio.viewProject')} <span className="st-arrow" aria-hidden="true">↗</span></span>
+                  <span className="mt-2 inline-flex items-center gap-2 text-[13px] text-c-f7f5f0 underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-c-f7f5f0/60">{t('studio.viewProject')} <span className="st-arrow" aria-hidden="true">↗</span></span>
                 </span>
               </Link>
             )}
