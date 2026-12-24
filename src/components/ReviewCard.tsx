@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, m } from 'framer-motion';
 import { ArrowLeft, ArrowRight, MapPin, Star, X } from 'lucide-react';
@@ -15,6 +15,12 @@ interface ReviewCardProps {
 
 export default function ReviewCard({ review, featured = false, compact = false }: ReviewCardProps) {
   const [expanded, setExpanded] = useState(false);
+  const textRef = useRef<HTMLParagraphElement>(null);
+  // Whether the text is cut off: first guessed from its length (the same on the server and in the
+  // browser), then measured before the card is drawn, and again whenever the card changes width.
+  // "Lees meer" sits over the faded end of a cut-off text, so the card is equally tall whatever the
+  // guess was: nothing moves when React takes the prerendered page over.
+  const [clipped, setClipped] = useState(() => review.text.length > (featured ? 140 : compact ? 175 : 250));
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const triggerButtonRef = useRef<HTMLButtonElement>(null);
@@ -51,22 +57,40 @@ export default function ReviewCard({ review, featured = false, compact = false }
     setSelectedImageIndex((current) => current === null ? null : (current + direction + imageCount) % imageCount);
   };
 
+  useLayoutEffect(() => {
+    const element = textRef.current;
+    if (!element || expanded) return undefined;
+    const measure = () => setClipped(element.scrollHeight > element.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [expanded, review.text]);
+
   return (
     <article className={`dh-review group relative flex h-full flex-col overflow-hidden p-6 sm:p-7 ${featured ? 'md:p-10' : ''}`}>
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-1 text-c-8b6b45" role="img" aria-label={`${review.rating} ${t('shared.outOfFiveStars')}`}>
-          {[1, 2, 3, 4, 5].map((star) => <Star key={star} size={15} fill={star <= review.rating ? 'currentColor' : 'none'} strokeWidth={1.6} />)}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+        <div className="flex shrink-0 items-center gap-1 text-c-8b6b45" role="img" aria-label={`${review.rating} ${t('shared.outOfFiveStars')}`}>
+          {[1, 2, 3, 4, 5].map((star) => <Star key={star} size={15} className="shrink-0" fill={star <= review.rating ? 'currentColor' : 'none'} strokeWidth={1.6} />)}
         </div>
         <time className="shrink-0 text-[13px] text-c-7d7369">{review.date.replace(/^\d{1,2}\s+/, '')}</time>
       </div>
       <p className="mt-5 text-[13px] font-medium leading-relaxed text-c-7d7369">{review.project}</p>
       <div className={`relative mt-3 ${featured ? 'md:mt-5' : ''}`}>
-        <p className={`relative overflow-hidden text-c-4a4037 ${expanded ? '' : compact ? 'max-h-24' : featured ? 'max-h-44' : 'max-h-32'} ${featured ? 'font-serif text-[22px] leading-[1.45] text-c-231a12 md:text-[27px]' : 'text-[15px] leading-relaxed'}`}>
+        {/* Cut off after whole lines (four, or five on the full reviews page) plus a strip for "Lees
+            meer"; the last whole line fades out above it. */}
+        <p ref={textRef} className={`overflow-hidden text-c-4a4037 print:max-h-none ${expanded ? '' : compact ? 'max-h-[calc(6.5em+1.5rem)]' : featured ? 'max-h-[calc(5.8em+1.5rem)]' : 'max-h-[calc(8.125em+1.5rem)]'} ${featured ? 'font-serif text-[22px] leading-[1.45] text-c-231a12 md:text-[27px]' : 'text-[15px] leading-relaxed'}`}>
           {review.text}
         </p>
-        {!expanded && review.text.length > 260 && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-c-fffdf9 via-c-fffdf9/85 to-transparent" aria-hidden="true" />}
-        {review.text.length > 260 && (
-          <button type="button" className="relative mt-3 min-h-11 text-[14px] font-medium text-c-231a12 underline decoration-c-231a12/30 underline-offset-4 transition-colors hover:decoration-c-231a12" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
+        {/* Beside the text rather than in it, so it stays put if find-in-page scrolls the hidden part
+            into view; its type size matches the text's, so 1em is one line. Contrast themes drop the
+            gradient, so there a plain strip covers the cut line under "Lees meer". On paper the whole
+            text is printed. */}
+        {!expanded && clipped && <div className={`pointer-events-none absolute inset-x-0 bottom-0 bg-[linear-gradient(to_top,rgb(var(--c-fffdf9))_1.5rem,rgb(var(--c-fffdf9)/0))] forced-colors:h-6 forced-colors:[background-color:Canvas] print:hidden ${featured ? 'h-[calc(1.5rem+1.45em)] text-[22px] md:text-[27px]' : 'h-[calc(1.5rem+1.625em)] text-[15px]'}`} aria-hidden="true" />}
+        {clipped && (
+          // Over the text the button is as tall as its words, so the focus ring stays tight; the
+          // area that takes a tap reaches 44px.
+          <button type="button" className={`print:hidden ${expanded ? 'relative mt-3 min-h-11 items-center' : "absolute bottom-0 left-0 h-5 items-end before:absolute before:-inset-x-2 before:-top-6 before:bottom-0 before:content-['']"} inline-flex text-[14px] font-medium leading-5 text-c-231a12 underline decoration-c-231a12/30 underline-offset-4 transition-colors hover:decoration-c-231a12`} onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>
             {expanded ? t('shared.readLess') : t('shared.readMore')}
           </button>
         )}
