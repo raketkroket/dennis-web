@@ -129,6 +129,7 @@ export default function AlgemeneVoorwaarden() {
   const progressBar = useRef<HTMLDivElement>(null);
   const backToTopButton = useRef<HTMLButtonElement>(null);
   const withdrawalHeading = useRef<HTMLHeadingElement>(null);
+  const contentsList = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const articles = sections.map((_, index) => document.getElementById(getArticleId(index))).filter(Boolean) as HTMLElement[];
@@ -165,6 +166,17 @@ export default function AlgemeneVoorwaarden() {
       if (frameId) window.cancelAnimationFrame(frameId);
     };
   }, []);
+
+  // The contents list is taller than some screens: keep the current article's entry in view.
+  useEffect(() => {
+    const list = contentsList.current;
+    const entry = list?.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!list || !entry || list.scrollHeight <= list.clientHeight) return;
+    const top = entry.offsetTop;
+    const bottom = top + entry.offsetHeight;
+    if (top < list.scrollTop + 40) list.scrollTop = Math.max(0, top - 40);
+    else if (bottom > list.scrollTop + list.clientHeight - 16) list.scrollTop = bottom - list.clientHeight + 16;
+  }, [activeArticle]);
 
   const scrollToArticle = (index: number) => {
     document.getElementById(getArticleId(index))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -219,9 +231,9 @@ export default function AlgemeneVoorwaarden() {
 
           <div className="grid gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-12">
             <aside className="hidden lg:block">
-              <nav aria-label="Inhoudsopgave algemene voorwaarden" className="sticky top-[98px] border-l border-c-7a6552/25 pl-5">
+              <nav ref={contentsList} aria-label="Inhoudsopgave algemene voorwaarden" className="sticky top-[98px] max-h-[calc(100vh-122px)] scroll-py-2 overflow-y-auto overscroll-contain border-l border-c-7a6552/25 pl-5 pr-2 [scrollbar-color:rgb(var(--c-7a6552))_transparent] [scrollbar-width:thin]">
                 <p className="denra-label mb-4">Inhoud</p>
-                <ol className="space-y-1">
+                <ol className="space-y-1 pb-2">
                   {sections.map(([title], index) => <li key={title}><button type="button" onClick={() => scrollToArticle(index)} aria-current={activeArticle === index ? 'location' : undefined} className={`flex w-full items-start gap-3 py-1.5 text-left text-xs leading-snug transition-colors ${activeArticle === index ? 'font-medium text-c-231a12' : 'text-c-71665b hover:text-c-231a12'}`}><span className="shrink-0">{String(index + 1).padStart(2, '0')}</span>{title.replace(/^Artikel \d+ - /, '')}</button></li>)}
                 </ol>
               </nav>
