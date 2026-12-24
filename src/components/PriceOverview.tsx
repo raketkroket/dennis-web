@@ -62,7 +62,7 @@ export default function PriceOverview({ roomTypes, id, title }: { roomTypes: Roo
             <thead className="text-[10px] uppercase tracking-[0.16em] text-c-7a6552">
               <tr className="border-b border-c-cfbca7/55">
                 <th scope="col" className="px-4 py-3 font-semibold">{t('site.priceColumnOption')}</th>
-                <th scope="col" className="px-4 py-3 font-semibold">{t('site.included')}</th>
+                <th scope="col" className="hidden px-4 py-3 font-semibold sm:table-cell">{t('site.included')}</th>
                 <th scope="col" className="px-4 py-3 text-right font-semibold">{t('site.priceColumnPrice')}</th>
               </tr>
             </thead>
@@ -78,8 +78,14 @@ export default function PriceOverview({ roomTypes, id, title }: { roomTypes: Roo
                     const note = pick(option.noteNl, option.noteEn);
                     return (
                       <tr key={option.id} className="align-top">
-                        <th scope="row" className="px-3 sm:px-4 py-2 font-medium text-c-231a12">{pick(option.labelNl, option.labelEn)}</th>
-                        <td className="px-3 sm:px-4 py-2 text-c-6b5d50">
+                        <th scope="row" className="px-3 sm:px-4 py-2 font-medium text-c-231a12">
+                          {pick(option.labelNl, option.labelEn)}
+                          <span className="mt-0.5 block font-normal text-c-6b5d50 sm:hidden">
+                            {pick(option.includedNl, option.includedEn)}
+                            {note && <span className="block text-xs text-c-8a7a6a">{note}</span>}
+                          </span>
+                        </th>
+                        <td className="hidden px-3 sm:table-cell sm:px-4 py-2 text-c-6b5d50">
                           {pick(option.includedNl, option.includedEn)}
                           {note && <span className="block text-xs text-c-8a7a6a">{note}</span>}
                         </td>
