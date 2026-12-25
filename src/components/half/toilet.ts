@@ -64,7 +64,7 @@ export const toilet: Room = {
       { at: 0.64, shape: [[0, 0], [22, 0], [71, 79], [71, 420], [48, 420], [48, 100], [0, 96]] },
     ],
     things: [{ picture: 'fontein', at: [60, 679.85, 277.06, 320.29], drop: 34, from: 0.62, to: 0.78 }],
-    words: { left: 0, top: 79, right: 608, foot: 46, lines: 3, clear: 670, low: 480 },
+    words: { left: 0, top: 79, right: 608, foot: 46, lines: 3, clear: 670, low: 480, under: 470, side: 355 },
     work: [0.03, 0.78], start: [0.56, 0.61], end: [0.68, 0.75],
   },
 };

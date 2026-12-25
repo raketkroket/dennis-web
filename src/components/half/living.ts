@@ -88,7 +88,7 @@ export const living: Room = {
       { picture: 'lamp', at: [355.15, 555, 124.85, 420], drop: 30, from: 0.79, to: 0.88 },
       { picture: 'plant', at: [424.85, 690, 230.29, 295.15], drop: 26, from: 0.83, to: 0.91 },
     ],
-    words: { left: 0, top: 233, right: 598, foot: 46, lines: 3, clear: 660, low: 880 },
+    words: { left: 0, top: 233, right: 598, foot: 46, lines: 3, clear: 660, low: 880, under: 540, side: 355 },
     work: [0.03, 0.65], start: [0.44, 0.49], end: [0.79, 0.85],
   },
 };

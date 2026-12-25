@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../i18n/useLanguage';
 import { RoomDrawing, between } from './drawing';
+import LongWords from '../service/LongWords';
 import type { Box, Room, Shot } from './types';
 import { HEADER, useScene } from './useScene';
 
@@ -28,8 +29,8 @@ interface HalfRoomProps {
   alt: string;
 }
 
-/** Every word on its own, so a line can fade before the wall behind it is worked on. */
-const words = (text: string) => text.split(' ').map((word, index) => <React.Fragment key={index}>{index > 0 && ' '}<span>{word}</span></React.Fragment>);
+/** Every word on its own, so a line can fade before the wall behind it is worked on. The role keeps it one sentence for VoiceOver. */
+const words = (text: string) => <span role="text">{text.split(' ').map((word, index) => <React.Fragment key={index}>{index > 0 && ' '}<span data-word=""><LongWords text={word} /></span></React.Fragment>)}</span>;
 
 const load = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => {
   const image = new Image();
@@ -139,7 +140,7 @@ export default function HalfRoom({ room, title, lead, scroll, closing, consultat
       }
       // The words fade just before the adhesive reaches the first of them: the two sentences together, and
       // the title from its last line up in one go, so no half title is left on the wall.
-      text.current?.querySelectorAll('span').forEach((word) => {
+      text.current?.querySelectorAll<HTMLElement>('[data-word]').forEach((word) => {
         const top = Math.round(word.getBoundingClientRect().bottom / 6);
         rows.set(top, [...(rows.get(top) ?? []), word]);
       });
@@ -238,7 +239,7 @@ export default function HalfRoom({ room, title, lead, scroll, closing, consultat
           <p className="ha-lead">{words(lead)}</p>
           <p className="ha-lead ha-scroll">
             {words(scroll)}
-            <span aria-hidden="true"><svg viewBox="0 0 22 22" width="22" height="22"><path d="M11 3v15.4M4.8 12.4 11 18.6l6.2-6.2" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg></span>
+            <span data-word="" aria-hidden="true"><svg viewBox="0 0 22 22" width="22" height="22"><path d="M11 3v15.4M4.8 12.4 11 18.6l6.2-6.2" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg></span>
           </p>
         </div>
         {!still && <canvas ref={canvas} aria-hidden="true" />}

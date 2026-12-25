@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import FactorWall from '../components/service/FactorWall';
+import FloorPair from '../components/service/FloorPair';
+import FoldRule from '../components/service/FoldRule';
 import PlanPrice from '../components/service/PlanPrice';
 import PriceList from '../components/service/PriceList';
 import ServicePage from '../components/service/ServicePage';
@@ -52,46 +54,28 @@ export default function BadkamerRenovatieKosten() {
         alt={t('costPage.wallAlt')}
       />
 
-      <section id="wel-en-niet" className="ps st-lit" data-light="right" aria-labelledby="kosten-inbegrepen-heading">
-        <span className="st-lit-layer" aria-hidden="true" />
-        <div className="st-wrap">
-          <div className="ps-head">
-            <h2 id="kosten-inbegrepen-heading" className="st-h2">{t('costPage.includedTitle')}</h2>
-            <p className="st-text">{t('costPage.excludedIntro')}</p>
-          </div>
-          <div className="ps-sheet" style={{ '--cols': '.88fr 1.12fr' } as React.CSSProperties}>
-            {(['included', 'excluded'] as const).map((key) => (
-              <div key={key} className="ps-part">
-                <h3>{t(`costPage.${key}Label`)}</h3>
-                <ul className="ps-list">{list(key).map((item) => <li key={item}>{item}</li>)}</ul>
-                {key === 'included' && <p>{t('costPage.excludedNote')}</p>}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      <FloorPair
+        id="wel-en-niet"
+        title={t('costPage.includedTitle')}
+        text={t('costPage.excludedIntro')}
+        included={{ title: t('costPage.includedLabel'), items: list('included'), note: t('costPage.excludedNote'), alt: t('costPage.workAlt') }}
+        excluded={{ title: t('costPage.excludedLabel'), items: list('excluded'), alt: t('costPage.choiceAlt') }}
+      />
 
       <PriceList roomType="badkamer" id="kosten-prijzen" title={t('costPage.tableTitle')} />
 
-      <section id="besparen" className="sv-three" aria-labelledby="kosten-besparen-heading">
+      <section id="besparen" className="sv-rows" aria-labelledby="kosten-besparen-heading">
         <div className="st-wrap">
           <h2 id="kosten-besparen-heading" className="st-h2">{t('costPage.savingTitle')}</h2>
           <ul>{list('savingTips').map((tip, index) => <li key={tip}><h3>{tip}</h3><p>{savingTexts[index]}</p></li>)}</ul>
         </div>
       </section>
 
-      <section id="vaste-prijs" className="sv-four st-lit" aria-labelledby="kosten-stappen-heading">
-        <span className="st-lit-layer" aria-hidden="true" />
-        <div className="st-wrap">
-          <h2 id="kosten-stappen-heading" className="st-h2">{t('costPage.stepsTitle')}</h2>
-          <ol>{list('steps').map((step, index) => <li key={step}><span aria-hidden="true">{index + 1}</span><h3>{step}</h3><p>{stepTexts[index]}</p></li>)}</ol>
-          <div className="sv-actions">
-            <Link to="/configurator" className="st-btn">{t('studio.heroCta')} <span className="st-arrow" aria-hidden="true">↗</span></Link>
-            <Link to="/contact" className="st-link">{t('localServicePage.quote')} <span aria-hidden="true">↗</span></Link>
-            <Link to="/badkamerrenovatie" className="st-link">{t('costPage.bathroomLink')} <span aria-hidden="true">↗</span></Link>
-          </div>
-        </div>
-      </section>
+      <FoldRule id="vaste-prijs" title={t('costPage.stepsTitle')} steps={list('steps').map((step, index) => ({ title: step, text: stepTexts[index] ?? '' }))}>
+        <Link to="/configurator" className="st-btn">{t('studio.heroCta')} <span className="st-arrow" aria-hidden="true">↗</span></Link>
+        <Link to="/contact" className="st-link">{t('localServicePage.quote')} <span aria-hidden="true">↗</span></Link>
+        <Link to="/badkamerrenovatie" className="st-link">{t('costPage.bathroomLink')} <span aria-hidden="true">↗</span></Link>
+      </FoldRule>
 
       <WorkGrid category="badkamer" title={t('costPage.projectsTitle')} id="kosten-projecten" limit={3} />
     </ServicePage>

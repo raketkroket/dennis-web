@@ -220,11 +220,13 @@ export class RoomDrawing {
     // A thin strip along the ceiling comes from close by, so it does not hang loose in front of the wall.
     const cx = box[0] + box[2] / 2, cy = box[1] + box[3] / 2, far = on === 'wall' ? Math.min(1, box[3] / 120) : 1, [dx, dy] = CARRY[on].map((each) => each * far);
     const pipes = (shot.holes ?? []).flatMap((hole) => hole.pipes ?? []).filter((pipe) => overlaps(box, pipe));
+    // A tile with holes is there at once: half see-through, the holes laid over it would show as a patch.
+    const whole = (shot.holes ?? []).some((hole) => overlaps(box, hole.at));
     return {
       from: this.time(at),
       to: this.time(at + LIFE),
       move: (c, done) => {
-        const near = both(clamp((done - 0.06) / 0.94)), off = 1 - near, seen = clamp(done / 0.05), size = 1 + 0.1 * far * off, thick = Math.min(1, off * 5);
+        const near = both(clamp((done - 0.06) / 0.94)), off = 1 - near, seen = whole ? 1 : clamp(done / 0.05), size = 1 + 0.1 * far * off, thick = Math.min(1, off * 5);
         c.save();
         c.translate(dx * off + cx, dy * off + cy);
         c.scale(size, size);

@@ -5,6 +5,7 @@ import WhatsAppButton from '../WhatsAppButton';
 import ContactKnow from '../contact/ContactKnow';
 import HomeContact from '../home/HomeContact';
 import { useScrollMotion } from '../home/useScrollMotion';
+import { useReadingPlace } from './useReadingPlace';
 import windowLight from '../../assets/light/window-light.png?w=1600&format=webp';
 import type { FaqPage } from '../../content/defaults';
 
@@ -18,9 +19,10 @@ interface ServicePageProps {
 // the end the questions, the service area and the way to get in touch.
 export default function ServicePage({ service, children }: ServicePageProps) {
   useScrollMotion(service, { rise: false });
+  useReadingPlace();
 
   return (
-    <div className="st" style={{ '--st-light': `url(${windowLight})` } as React.CSSProperties}>
+    <div className="st sv" style={{ '--st-light': `url(${windowLight})` } as React.CSSProperties}>
       <Header />
       <main id="main" tabIndex={-1}>
         {children}
