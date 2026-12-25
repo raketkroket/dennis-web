@@ -6,7 +6,7 @@ export const bathroom: Room = {
   folder: 'bad',
   length: 3.1,
   wide: {
-    width: 1600, height: 900, keep: 0.36, eye: [800, 450],
+    width: 1600, height: 900, keep: 0.36, hold: 0.55, eye: [800, 450],
     bare: [[24, 0], [62, 0], [173, 70], [702, 70], [702, 607], [348, 607], [348, 738.5], [525, 738.5], [458, 821.5], [680, 821.5], [655, 900], [0, 900], [0, 836], [24, 822]],
     surfaces: {
       wall: block(173, 702, 70, 738.5),
@@ -33,7 +33,7 @@ export const bathroom: Room = {
     fades: [{ at: 0.72, shape: [[0, 0], [30, 0], [30, 819], [0, 836]] }],
     holes: [{ picture: 'gat', at: [455, 518, 100, 62], pipes: [[465.3, 531.5, 42, 36], [510, 531.5, 42, 36]] }],
     things: [{ picture: 'bad', at: [40, 500, 920, 400], drop: 46, from: 0.64, to: 0.8 }],
-    words: { left: 199, top: 124, right: 678, foot: 22, lines: 4, clear: 542 },
+    words: { left: 199, top: 124, right: 678, foot: 22, lines: 4, low: 516, clear: 542, note: 1262 },
     work: [0.03, 0.8], start: [0.54, 0.59], end: [0.7, 0.77],
   },
   tall: {

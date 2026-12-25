@@ -9,8 +9,9 @@ export const HEADER = 74;
 //
 // The section stands still, laid out as a normal page, for visitors who ask for less motion, in a
 // browser without the CSS it needs (data-moves, set in the head of index.html), when its words do not
-// fit on the screen (`fits`, asked while the section is laid out to move) and after `stop`. It then has data-still. `still` is null until that is known. `words` is something that
-// changes with the texts: in another language, or changed in the admin, they take another size.
+// fit on the screen (`fits`, asked while the section is laid out to move) and after `stop`. It then has
+// data-still. `still` is null until that is known. `words` is something that changes with the texts: in
+// another language, or changed in the admin, they take another size.
 export function useScene(
   section: React.RefObject<HTMLElement | null>,
   stage: React.RefObject<HTMLElement | null>,

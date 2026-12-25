@@ -78,9 +78,20 @@ export default function HalfRoom({ room, title, lead, scroll, closing, consultat
     progress.current = at;
     redraw.current();
   }, () => {
-    // The words between the menu and the buttons, and the buttons on the screen.
-    const board = stage.current!.getBoundingClientRect(), said = text.current!.getBoundingClientRect(), pressed = actions.current!.getBoundingClientRect();
-    return said.top - board.top >= HEADER - 4 && said.bottom + 10 <= pressed.top && pressed.bottom <= board.bottom && text.current!.scrollWidth <= text.current!.clientWidth + 1;
+    // The words between the menu and the buttons, and the buttons on the screen. In the wide drawing the
+    // words also end above the pipes in the wall: smaller when there are many of them. A phone held
+    // sideways is too low for it.
+    const board = stage.current!.getBoundingClientRect(), upright = window.matchMedia(TALL).matches, { wide } = room;
+    if (!upright && board.height < 500) return false;
+    const u = Math.max(board.width / wide.width, board.height / wide.height);
+    const low = upright ? Infinity : (board.height - wide.height * u) * (wide.hold ?? 1) + wide.words.low * u + 12;
+    for (let part = 1; part > 0.7; part -= 0.05) {
+      stage.current!.style.setProperty('--fit', part.toFixed(2));
+      const said = text.current!.getBoundingClientRect(), pressed = actions.current!.getBoundingClientRect();
+      if (said.top - board.top >= HEADER - 4 && said.bottom + 10 <= pressed.top && said.bottom - board.top <= low
+        && pressed.bottom <= board.bottom && text.current!.scrollWidth <= text.current!.clientWidth + 1) return true;
+    }
+    return false;
   });
 
   useEffect(() => {
@@ -108,8 +119,13 @@ export default function HalfRoom({ room, title, lead, scroll, closing, consultat
       const w = host.clientWidth, h = host.clientHeight, ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.8e6 / (w * h)));
       const u = Math.max(w / shot.width, h / shot.height), x = (w - shot.width * u) * shot.keep, y = (h - shot.height * u) * (shot.hold ?? 1);
       drawing.size(Math.round(w * ratio), Math.round(h * ratio), u * ratio, x * ratio, y * ratio);
-      // A line fades as a whole, just before the adhesive reaches the first of its words.
       const origin = host.getBoundingClientRect(), rows = new Map<number, HTMLElement[]>();
+      // The closing words end above what hangs or stands there: smaller on a low screen, or when they are many.
+      for (let part = 1; part > 0.6; part -= 0.05) {
+        end.current?.style.setProperty('--part', part.toFixed(2));
+        if (!end.current || end.current.getBoundingClientRect().bottom - origin.top <= y + shot.words.clear * u) break;
+      }
+      // A line fades as a whole, just before the adhesive reaches the first of its words.
       text.current?.querySelectorAll('span').forEach((word) => {
         const top = Math.round(word.getBoundingClientRect().bottom / 6);
         rows.set(top, [...(rows.get(top) ?? []), word]);
@@ -132,7 +148,7 @@ export default function HalfRoom({ room, title, lead, scroll, closing, consultat
       if (!wanted()) return;
       const width = Math.max(host.clientWidth, (host.clientHeight * next.width) / next.height) * Math.min(window.devicePixelRatio || 1, 2);
       try {
-        const [pictures] = await Promise.all([loadPictures(room.folder, tall ? 't' : 'w', next, !tall && width < 2100, wanted), arrived(host.querySelector('img')!)]);
+        const [pictures] = await Promise.all([loadPictures(room.folder, tall ? 't' : 'w', next, !tall && width < 2100, wanted), arrived(host.querySelector('img')!), document.fonts.ready]);
         if (!wanted()) return;
         shot = next;
         drawing = new RoomDrawing(surface, next, pictures);
@@ -167,7 +183,7 @@ export default function HalfRoom({ room, title, lead, scroll, closing, consultat
   const now = still ? 'klaar' : 'start', across = 'max(100vw, 178vh)';
   // The numbers of the room, for styles.css; those of the upright drawing end in -tall.
   const place = (shot: Shot, end: string) => Object.fromEntries(
-    Object.entries({ keep: shot.keep, hold: shot.hold, l: shot.words.left, t: shot.words.top, r: shot.words.right, foot: shot.words.foot, lines: shot.words.lines, clear: shot.words.clear, low: shot.words.low, under: shot.words.under, side: shot.words.side })
+    Object.entries({ keep: shot.keep, hold: shot.hold, l: shot.words.left, t: shot.words.top, r: shot.words.right, foot: shot.words.foot, lines: shot.words.lines, clear: shot.words.clear, low: shot.words.low, under: shot.words.under, side: shot.words.side, note: shot.words.note })
       .filter(([, value]) => value !== undefined).map(([name, value]) => [`--${name}${end}`, value]),
   );
   const buttons = (

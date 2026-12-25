@@ -6,7 +6,7 @@ export const living: Room = {
   folder: 'wonen',
   length: 3.5,
   wide: {
-    width: 1600, height: 900, keep: 0.7, eye: [900, 363],
+    width: 1600, height: 900, keep: 0.7, hold: 0.5, eye: [900, 363],
     bare: [[198, 901], [735, 686.3], [1000, 580], [1100, 580], [1100, 901]],
     paint: { wall: [[-2, -2], [736, -2], [736, 657], [64.5, 900], [64.5, 902], [-2, 902]], edges: [736, 640, 545, 440, 320, 180, -6], head: -30, foot: 657, lines: [1541, 363], at: 0, step: 0.085, time: 0.17 },
     boards: { from: 0.5, to: 0.93, shapes: [
@@ -38,7 +38,7 @@ export const living: Room = {
       { from: 0.69, to: 0.735, shape: [[337, 638.5], [381.5, 629], [382.5, 667], [338, 678.5]], shift: [-8, 14], covers: 'doos' },
     ],
     things: [{ picture: 'bank', at: [60, 430, 940, 470], drop: 44, from: 0.735, to: 0.88 }],
-    words: { left: 253, top: 118, right: 712, foot: 112, lines: 3, clear: 440 },
+    words: { left: 253, top: 118, right: 712, foot: 92, lines: 3, low: 606, clear: 456 },
     work: [0.03, 0.65], start: [0.44, 0.49], end: [0.79, 0.85],
   },
   tall: {
@@ -88,7 +88,7 @@ export const living: Room = {
       { picture: 'lamp', at: [355.15, 555, 124.85, 420], drop: 30, from: 0.79, to: 0.88 },
       { picture: 'plant', at: [424.85, 690, 230.29, 295.15], drop: 26, from: 0.83, to: 0.91 },
     ],
-    words: { left: 0, top: 233, right: 598, foot: 46, lines: 3, clear: 640, low: 880 },
+    words: { left: 0, top: 233, right: 598, foot: 46, lines: 3, clear: 660, low: 880 },
     work: [0.03, 0.65], start: [0.44, 0.49], end: [0.79, 0.85],
   },
 };

@@ -64,11 +64,11 @@ export interface Shot {
   things: readonly Thing[];
   /**
    * The words on the wall: left, top and right side, the space below the buttons and how many lines the
-   * title takes. `low` is the lowest point of the words while the room is bare. In the finished room they
-   * end above `clear`, where something hangs or stands; on a tall screen the title ends above `under`, and
-   * what follows stays left of `side`.
+   * title takes. `low` is the lowest point of the words while the room is bare, above the pipes. In the
+   * finished room they end above `clear`, where something hangs or stands; on a tall screen the title ends
+   * above `under`, and what follows stays left of `side`. The caption stays left of `note`.
    */
-  words: { left: number; top: number; right: number; foot: number; lines: number; clear: number; low?: number; under?: number; side?: number };
+  words: { left: number; top: number; right: number; foot: number; lines: number; clear: number; low: number; under?: number; side?: number; note?: number };
   /** Between which two points of the scroll the work is done, the first buttons go and the last words come. */
   work: readonly [number, number];
   start: readonly [number, number];

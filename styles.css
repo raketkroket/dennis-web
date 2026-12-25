@@ -598,6 +598,11 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 /* over the plastered walls of the service pages: nothing behind it, darker ink and a darker logo */
 .st-head[data-tone='bare'] { background: transparent; border-color: transparent; color: #0d0b09; }
 .st-head[data-tone='bare'] .st-logo { filter: brightness(.45) contrast(1.2); }
+/* on a low, wide screen lamps and frames come behind the menu: some light behind its words */
+@media (min-aspect-ratio: 37/20) {
+  .st-head::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(var(--c-f7f5f0) / .8) 56%, rgb(var(--c-f7f5f0) / 0)); opacity: 0; transition: opacity .4s var(--st-ease); pointer-events: none; }
+  body:has(.ha) .st-head[data-tone='bare']::before { opacity: 1; }
+}
 /* Over the dark openings the focus ring turns light (the services menu keeps its ink ring on paper).
    On Contact the price button is an outline in both tones, so the page's own ways in lead. */
 .st-head[data-tone='clear'] :focus-visible { outline-color: var(--st-paper); }
@@ -1170,23 +1175,23 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
    works them out the same way for the canvas. The numbers of each room (what stays in view, where the words
    stand) come from its own file, as --keep, --l, --t, --r, --foot and, for upright screens, with -tall.
 
-   First as a normal page, with the room finished: for visitors who ask for less motion, without scripts, on
-   paper, and where the words do not fit. What moves comes after that, under [data-moves] and without
-   data-still (useScene.ts).
+   First as a normal page: with the room finished for visitors who ask for less motion and where the words do
+   not fit, with the photo of the unfinished room without scripts and on paper. What moves comes after that,
+   under [data-moves] and without data-still (useScene.ts).
    --------------------------------------------------------------------------- */
 .ha { --cw: 1vw; --sh: 1vh; --lh: 1vh; --pad: clamp(20px, 4.4vw, 72px); position: relative; overflow: hidden; overflow: clip; background: #d2cdc5; color: var(--st-ink); }
 @supports (height: 1lvh) { .ha { --sh: 1svh; --lh: 1lvh; } }
 .ha-stage {
   --view: var(--keep);
-  --rest: 1;
+  --rest: var(--hold, 1);
   --u: max(100 * var(--cw) / 1600, 100 * var(--lh) / 900);
   --x: calc((100 * var(--cw) - 1600 * var(--u)) * var(--keep));
-  --y: calc(100 * var(--lh) - 900 * var(--u));
+  --y: calc((100 * var(--lh) - 900 * var(--u)) * var(--rest));
   --left: max(var(--pad), var(--x) + var(--l) * var(--u));
   --top: max(92px, var(--y) + var(--t) * var(--u));
   --wide: calc(var(--x) + var(--r) * var(--u) - var(--left));
   --size: max(30px, min(var(--wide) / 6.3, 9.4 * var(--lh), (var(--y) + var(--clear) * var(--u) - var(--top) - 138px) / (var(--lines) * .96)));
-  --under: max(24px, var(--foot) * var(--u) - 100 * var(--lh) + 100 * var(--sh));
+  --under: max(24px, 100 * var(--sh) - var(--y) - (900 - var(--foot)) * var(--u));
   position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(80px, 1fr); min-height: calc(100 * var(--sh));
 }
 .ha-scene { position: absolute; inset: 0 0 auto; height: max(100%, 100 * var(--lh)); }
@@ -1200,8 +1205,11 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .ha-actions .st-link, .ha-end .st-link { font-size: 15px; }
 /* Small words lie on tiles and floors that are not light everywhere: a deeper black keeps them at 4.5:1. */
 .ha-lead, .ha-actions .st-link, .ha-end p, .ha-end .st-link, .ha-note { color: #050403; }
-.ha-note { position: absolute; right: 112px; bottom: 32px; font-size: 14px; line-height: 1.5; }
+.ha-note { position: absolute; right: max(112px, 100 * var(--cw) - var(--x) - var(--note, 1600) * var(--u)); bottom: 32px; font-size: 14px; line-height: 1.5; }
 .ha-scroll, .ha-end, .ha-stage > canvas { display: none; }
+@media (min-aspect-ratio: 21/10) { .ha-note { bottom: 12px; } }
+/* Lower still, the bathroom's caption stands in the shadow under the washbasin. */
+@media (min-aspect-ratio: 9/4) and (min-height: 561px) { .ha[data-room='bad'] .ha-note { --note: 1190; color: var(--st-paper); text-shadow: 0 0 10px rgb(0 0 0 / .7), 0 0 3px rgb(0 0 0 / .4); } }
 @media (max-aspect-ratio: 4/5) {
   .ha-stage {
     --view: var(--keep-tall);
@@ -1242,22 +1250,24 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 @media (min-width: 740px) and (max-aspect-ratio: 4/5) { .ha-stage { --rows: 2; } }
 @media screen and (prefers-reduced-motion: no-preference) {
   [data-moves] .ha:not([data-still]) { height: calc(100 * var(--lh) + 100 * (var(--screens) - 1) * var(--sh)); }
-  [data-moves] .ha:not([data-still]) .ha-stage { --cw: 1cqw; --size: max(28px, min(var(--wide) / 6.3, 9.4 * var(--lh))); position: sticky; top: 0; grid-template-rows: auto 1fr auto; height: calc(100 * var(--sh)); min-height: 0; container-type: size; }
+  [data-moves] .ha:not([data-still]) .ha-stage { --cw: 1cqw; --size: max(28px, var(--fit, 1) * min(var(--wide) / 6.3, 9.4 * var(--lh), (var(--y) + var(--low) * var(--u) - var(--top) - 64px) / (var(--lines) * .96 + .2))); position: sticky; top: 0; grid-template-rows: auto 1fr auto; height: calc(100 * var(--sh)); min-height: 0; container-type: size; }
   [data-moves] .ha:not([data-still]) .ha-stage > canvas { position: absolute; inset: 0 0 auto; display: block; width: 100%; height: calc(100 * var(--lh)); pointer-events: none; }
   [data-moves] .ha:not([data-still]) .ha-late { animation: ha-come .5s ease-out; }
   [data-moves] .ha:not([data-still]) .ha-scroll { display: block; }
   [data-moves] .ha:not([data-still]) .ha-actions { grid-row: 3; flex-direction: column; align-items: flex-start; margin-block: 0 var(--under); }
   [data-moves] .ha:not([data-still]) .ha-end { position: absolute; left: var(--left); top: var(--top); display: block; width: var(--wide); opacity: 0; visibility: hidden; }
-  [data-moves] .ha:not([data-still]) .ha-end p { font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-size: calc(.84 * var(--size)); line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; }
+  [data-moves] .ha:not([data-still]) .ha-end p { font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-size: calc(.84 * var(--size) * var(--part, 1)); line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; }
   [data-moves] .ha:not([data-still]) .ha-end div { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 36px; margin-top: 30px; }
 }
+/* On a low screen there is room for one button at first; the second comes with the last words. */
+@media screen and (prefers-reduced-motion: no-preference) and (min-aspect-ratio: 16/9) and (max-height: 700px) { [data-moves] .ha:not([data-still]) .ha-actions .st-link { display: none; } }
 @media screen and (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 4/5) {
   [data-moves] .ha:not([data-still]) .ha-stage { --size: max(28px, min(14.1 * var(--cw), 62px, (var(--y) + var(--low-tall) * var(--u) - var(--top) - 66px) / (var(--rows) * .96))); }
   [data-moves] .ha:not([data-still]) { padding-bottom: 0; background: #d2cdc5; }
   [data-moves] .ha:not([data-still]) .ha-note { left: auto; right: 74px; bottom: 14px; text-align: right; }
   [data-moves] .ha:not([data-still]) .ha-lead { max-width: none; }
   [data-moves] .ha:not([data-still]) .ha-actions .st-link { display: none; }
-  [data-moves] .ha:not([data-still]) .ha-end p { font-size: min(10.8 * var(--cw), 46px, .82 * var(--size)); }
+  [data-moves] .ha:not([data-still]) .ha-end p { font-size: calc(min(10.8 * var(--cw), 46px, .82 * var(--size)) * var(--part, 1)); }
   [data-moves] .ha:not([data-still]) .ha-end div { flex-direction: column; align-items: flex-start; margin-top: 18px; }
 }
 @keyframes ha-come { from { opacity: 0; } }
@@ -1462,7 +1472,7 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .pp-sum dl { border-top: 1px solid var(--st-line); font-size: 14.5px; line-height: 1.45; }
 .pp-sum dl div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--st-line); }
 .pp-sum dd { white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
-.pp-sum > p { margin-top: 12px; font-size: 13.5px; line-height: 1.5; color: var(--st-body); }
+.pp-sum > p { margin-top: 12px; font-size: 13.5px; line-height: 1.5; color: var(--st-body); text-wrap: balance; }
 .pp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; margin-top: 20px; }
 .pp-actions .st-link { font-size: 14px; }
 .pp-quick { padding-block: clamp(40px, 4vw, 60px) clamp(30px, 3.4vw, 52px); }
@@ -1482,6 +1492,8 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
   .pp-add { grid-area: 2 / 1 / 3 / 2; align-self: end; margin-top: 24px; }
   .pp-sum { grid-area: 2 / 3 / 4 / 4; display: flex; flex-direction: column; margin: 0; padding-top: max(18px, 44px + .92 * var(--fig) - .98 * var(--big)); }
   .pp-actions { flex-direction: column; align-items: flex-start; margin-top: auto; padding-top: 20px; }
+  /* Narrow enough to stay clear of the WhatsApp square. */
+  .pp-actions .st-btn { padding-inline: clamp(16px, 1.5vw, 28px); }
 }
 
 /* The room itself. All sizes in metres, times --m. */
