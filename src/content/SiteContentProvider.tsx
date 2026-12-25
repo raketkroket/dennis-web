@@ -24,6 +24,15 @@ function cachedStrings(): Partial<Pick<SiteContent, 'texts' | 'business'>> {
   }
 }
 
+// Parts that did not change stay the same objects, so what is drawn with them does not start over.
+function keepSame(current: SiteContent, next: SiteContent): SiteContent {
+  const parts = Object.entries(next).map(([key, value]) => {
+    const old = current[key as keyof SiteContent];
+    return [key, JSON.stringify(old) === JSON.stringify(value) ? old : value];
+  });
+  return Object.fromEntries(parts) as SiteContent;
+}
+
 export function SiteContentProvider({ children, initialContent }: { children: ReactNode; initialContent: SiteContent | null }) {
   // A prerendered page starts from the content it was rendered with: Dennis's
   // content when it was baked in at build time, otherwise the built-in content.
@@ -36,7 +45,7 @@ export function SiteContentProvider({ children, initialContent }: { children: Re
     const { supabase } = await import('../lib/supabase');
     if (!supabase) return;
     const next = await loadSiteContent(supabase, defaultSiteContent());
-    setContent(next);
+    setContent((current) => keepSame(current, next));
     setReady(true);
     try {
       window.localStorage.setItem(cacheKey, JSON.stringify({ texts: next.texts, business: next.business }));

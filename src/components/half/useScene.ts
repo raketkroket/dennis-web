@@ -61,10 +61,13 @@ export function useScene(
       const before = progress, turned = width > 0 && window.innerWidth !== width;
       width = window.innerWidth;
       decide.current();
-      if (turned && before > 0 && before < 1 && !element.hasAttribute('data-still')) {
+      const stands = element.hasAttribute('data-still');
+      // A visitor halfway through the scene stays there; when it stands still now, they see the room itself.
+      if (turned && before > 0 && before < 1) {
         const box = element.getBoundingClientRect();
-        jumpTo(window.scrollY + box.top + before * (box.height - board.offsetHeight));
+        jumpTo(window.scrollY + box.top + (stands ? 0 : before * (box.height - board.offsetHeight)));
       }
+      if (stands) progress = 0;
       update();
     };
     measure();

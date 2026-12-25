@@ -81,6 +81,11 @@ export default function RoomPlan({ area, shower, heating, ceiling, label, width,
   const { width: w, depth: d } = roomSize(area);
   const { places, cabin } = furnish(area, shower);
   const lamps = { across: w > 2.7 ? 3 : 2, down: d > 1.8 ? 2 : 1 };
+  const lights = (kind: 'glow' | 'spots') => (
+    <span className={`rp-lamps rp-${kind}`} data-on={ceiling || undefined} style={{ gridTemplateColumns: `repeat(${lamps.across}, 1fr)` }}>
+      {Array.from({ length: lamps.across * lamps.down }, (_, index) => <i key={index} />)}
+    </span>
+  );
   // The price of the heating goes up to about six square metres, so that is how much of the floor gets it.
   const heated = Math.min(1, Math.sqrt(6 / area));
 
@@ -91,6 +96,7 @@ export default function RoomPlan({ area, shower, heating, ceiling, label, width,
         <span className="rp-floor" />
         <svg className="rp-cable" data-on={heating || undefined} viewBox={`0 0 ${w * heated} ${d * heated}`} style={{ width: `${heated * 100}%` }} aria-hidden="true"><path d={cable(w * heated, d * heated)} pathLength={1} /></svg>
         <span className="rp-light" />
+        {lights('glow')}
         <span className="rp-cabin" data-kind={shower ? 'open' : 'tray'} data-shown={cabin.shown || undefined} style={{ '--w': cabin.wide, '--d': cabin.deep } as React.CSSProperties}><i /><b /></span>
         {names.map((name) => {
           const { x, y, wide, turn = 0, shown = true } = places[name];
@@ -101,9 +107,7 @@ export default function RoomPlan({ area, shower, heating, ceiling, label, width,
             </picture>
           );
         })}
-        <span className="rp-lamps" data-on={ceiling || undefined} style={{ gridTemplateColumns: `repeat(${lamps.across}, 1fr)` }}>
-          {Array.from({ length: lamps.across * lamps.down }, (_, index) => <i key={index} />)}
-        </span>
+        {lights('spots')}
         <span className="rp-size rp-size-w"><b>{width}</b></span>
         <span className="rp-size rp-size-d"><b>{depth}</b></span>
       </div>

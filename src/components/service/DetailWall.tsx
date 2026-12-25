@@ -16,8 +16,8 @@ interface DetailWallProps {
   note: string;
 }
 
-// Close-ups of the work side by side without gaps, as one wall. On a computer the one under the mouse
-// opens a little further; on a phone you swipe along the wall. The texts always show.
+// Close-ups of the work in one row. On a computer the one under the mouse opens a little further; on a
+// phone you swipe along them. The texts always show.
 export default function DetailWall({ details, ratio = 0.8, note }: DetailWallProps) {
   return (
     <div className="dw" style={{ '--count': details.length, '--ratio': ratio } as React.CSSProperties}>

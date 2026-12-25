@@ -21,6 +21,8 @@ const both = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2)
 /** Shares of the work: a tile's way to the wall, how long before it the adhesive goes on, and how long that takes. */
 const LIFE = 0.15, LEAD = 0.085, STROKE = 0.075;
 const BOARD = 0.07, DRYING = 0.14;
+/** Ahead of the front of a stroke of paint: how far, and how much it covers there. */
+const THIN = [[11, 0.22], [7.5, 0.3], [4, 0.42]] as const;
 /** How far off the wall or the floor a tile starts. */
 const CARRY = { wall: [16, 40], floor: [12, -46], side: [34, 14] } as const;
 
@@ -215,18 +217,19 @@ export class RoomDrawing {
   /** A tile comes from in front of its place, tilts the light off its edge and is pressed on over the pipes. */
   private tile({ at, shape, on }: Tile): Step {
     const { shot, pictures } = this, box = around(shape);
-    const cx = box[0] + box[2] / 2, cy = box[1] + box[3] / 2, [dx, dy] = CARRY[on];
+    // A thin strip along the ceiling comes from close by, so it does not hang loose in front of the wall.
+    const cx = box[0] + box[2] / 2, cy = box[1] + box[3] / 2, far = on === 'wall' ? Math.min(1, box[3] / 120) : 1, [dx, dy] = CARRY[on].map((each) => each * far);
     const pipes = (shot.holes ?? []).flatMap((hole) => hole.pipes ?? []).filter((pipe) => overlaps(box, pipe));
     return {
       from: this.time(at),
       to: this.time(at + LIFE),
       move: (c, done) => {
-        const near = both(clamp((done - 0.06) / 0.94)), off = 1 - near, seen = clamp(done / 0.12), size = 1 + 0.1 * off, thick = Math.min(1, off * 5);
+        const near = both(clamp((done - 0.06) / 0.94)), off = 1 - near, seen = clamp(done / 0.05), size = 1 + 0.1 * far * off, thick = Math.min(1, off * 5);
         c.save();
         c.translate(dx * off + cx, dy * off + cy);
         c.scale(size, size);
         c.translate(-cx, -cy);
-        this.shade(c, shape, seen * Math.min(1, off * 4 + 0.12) * 0.46, 4 + 30 * off, 1 + 12 * off, 2.4 + 30 * off);
+        this.shade(c, shape, seen * Math.min(1, off * 4 + 0.12) * 0.46, 4 + 30 * far * off, 1 + 12 * far * off, 2.4 + 30 * far * off);
         c.globalAlpha = seen;
         if (on !== 'side') {
           c.save();
@@ -279,12 +282,13 @@ export class RoomDrawing {
     const level = (x: number, y: number) => (lines ? lines[1] + ((y - lines[1]) * (lines[0] - x)) / (lines[0] - start) : y);
     let seed = 11 + index * 17;
     const chance = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 - 0.5; };
-    const side = Array.from({ length: Math.ceil((shot.height + 60) / 13) }, () => chance() * 3.4);
-    const nap = Array.from({ length: Math.ceil((right - left) / 3) + 1 }, () => chance() * 5);
+    const side = Array.from({ length: Math.ceil((shot.height + 60) / 7) }, () => chance() * 1.6);
+    // The roller's front: a slow wave with the nap of the roller on it.
+    const nap = Array.from({ length: Math.ceil((right - left) / 1.5) + 1 }, (_, i) => Math.sin(i / 9 + index) * 0.7 + chance() * 1.3);
     const region = (y: number): Shape => {
       const bottom = level(left, y), shape: Point[] = [[right, -60], [left, -60]];
-      side.forEach((offset, i) => { const at = -60 + i * 13; if (at > -60 && at < bottom - 4) shape.push([left + offset, at]); });
-      nap.forEach((offset, i) => { const x = Math.min(right, left + i * 3); shape.push([x, level(x, y) + offset]); });
+      side.forEach((offset, i) => { const at = -60 + i * 7; if (at > -60 && at < bottom - 4) shape.push([left + offset, at]); });
+      nap.forEach((offset, i) => { const x = Math.min(right, left + i * 1.5); shape.push([x, level(x, y) + offset]); });
       return shape;
     };
     const cover = (c: Context, y: number, wet: number) => {
@@ -292,6 +296,14 @@ export class RoomDrawing {
       c.save();
       trace(c, wall);
       c.clip();
+      // The last of the paint lies thinner.
+      if (wet === 1) {
+        for (const [ahead, dense] of THIN) {
+          c.globalAlpha = dense;
+          this.show(c, pictures.laid, region(y + ahead));
+        }
+        c.globalAlpha = 1;
+      }
       this.show(c, pictures.laid, shape);
       this.holes(c, shape);
       if (wet) {
@@ -379,7 +391,7 @@ export class RoomDrawing {
     }
     c.globalAlpha = between(done, 0.1, 1);
     c.drawImage(pieces[`${picture}-schaduw`], x, y, w, h);
-    c.globalAlpha = between(done, 0, 0.13);
+    c.globalAlpha = between(done, 0, 0.04);
     c.drawImage(pieces[picture], x, y - drop * (1 - landing(done)), w, h);
     c.restore();
   }

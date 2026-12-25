@@ -16,7 +16,7 @@ export default function Binnenrenovatie() {
   const [services, serviceDescriptions, serviceAlts] = ['services', 'serviceDescriptions', 'serviceAlts'].map(list);
 
   return (
-    <ServicePage questions="binnen">
+    <ServicePage service="binnen">
       <HalfRoom
         room={room}
         title={t('interiorPage.title')}
@@ -24,7 +24,7 @@ export default function Binnenrenovatie() {
         scroll={t('interiorPage.scroll')}
         closing={t('interiorPage.closing')}
         consultation={t('interiorPage.consultation')}
-        caption={t('interiorPage.roomCaption')}
+        service="binnen"
         alt={t('interiorPage.roomAlt')}
       />
 

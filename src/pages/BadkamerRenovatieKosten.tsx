@@ -30,7 +30,7 @@ export default function BadkamerRenovatieKosten() {
   ];
 
   return (
-    <ServicePage questions="badkamer">
+    <ServicePage service="badkamer">
       <PlanPrice />
 
       <section className="sv-guide" aria-label={t('costPage.heroAria')}>
@@ -59,12 +59,12 @@ export default function BadkamerRenovatieKosten() {
             <h2 id="kosten-inbegrepen-heading" className="st-h2">{t('costPage.includedTitle')}</h2>
             <p className="st-text">{t('costPage.excludedIntro')}</p>
           </div>
-          <div className="ps-sheet">
+          <div className="ps-sheet" style={{ '--cols': '.88fr 1.12fr' } as React.CSSProperties}>
             {(['included', 'excluded'] as const).map((key) => (
               <div key={key} className="ps-part">
                 <h3>{t(`costPage.${key}Label`)}</h3>
                 <ul className="ps-list">{list(key).map((item) => <li key={item}>{item}</li>)}</ul>
-                {key === 'excluded' && <p>{t('costPage.excludedNote')}</p>}
+                {key === 'included' && <p>{t('costPage.excludedNote')}</p>}
               </div>
             ))}
           </div>

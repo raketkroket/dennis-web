@@ -57,7 +57,7 @@ export default function StepWall({ id, title, text, steps }: StepWallProps) {
       </div>
       <ol ref={wall} className="sw-wall">
         {steps.map((step, index) => (
-          <li key={step.title}>
+          <li key={index}>
             <div className="sw-tile">
               <span className="sw-count" aria-hidden="true">{index + 1}</span>
               <h3>{step.title}</h3>

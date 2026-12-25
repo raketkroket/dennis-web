@@ -25,7 +25,7 @@ export default function WCRenovatie() {
   const range = ([from, to]: number[]) => fill(t('wcPage.priceRange'), { from: euro(from), to: euro(to) });
 
   return (
-    <ServicePage questions="wc">
+    <ServicePage service="wc">
       <HalfRoom
         room={room}
         title={t('wcPage.title')}
@@ -33,7 +33,7 @@ export default function WCRenovatie() {
         scroll={t('wcPage.scroll')}
         closing={t('wcPage.closing')}
         consultation={t('wcPage.consultation')}
-        caption={t('wcPage.roomCaption')}
+        service="wc"
         alt={t('wcPage.roomAlt')}
       />
 
@@ -52,22 +52,24 @@ export default function WCRenovatie() {
       <section className="ps st-lit" data-light="right" aria-labelledby="wc-luxe-heading">
         <span className="st-lit-layer" aria-hidden="true" />
         <div className="st-wrap">
-          <div className="ps-sheet">
+          <div className="ps-sheet" data-rows>
             <div className="ps-part">
-              <h2 id="wc-luxe-heading">{t('wcPage.pricingTitle')}</h2>
-              <p>{t('wcPage.pricingDescription')}</p>
+              <div>
+                <h2 id="wc-luxe-heading">{t('wcPage.pricingTitle')}</h2>
+                <p>{t('wcPage.pricingDescription')}</p>
+              </div>
               <dl className="ps-rows">
                 {list('pricing').map((label, index) => <div key={label}><dt>{label}</dt><dd>{prices[index] && range(prices[index])}</dd></div>)}
-                <div className="ps-sum"><dt>{t('wcPage.pricingTotalLabel')}</dt><dd>{range(total)}</dd></div>
               </dl>
+              <dl className="ps-sum"><dt>{t('wcPage.pricingTotalLabel')}</dt><dd>{range(total)}</dd></dl>
               <p>{t('wcPage.pricingTotalDescription')}</p>
             </div>
             <div className="ps-part">
               <h3>{t('wcPage.adviceEyebrow')}</h3>
               <dl className="ps-rows">
                 {list('advice').map((label, index) => <div key={label}><dt>{label}</dt><dd>{luxury[index] !== undefined && `${index ? '+ ' : ''}${euro(luxury[index])}`}</dd></div>)}
-                <div className="ps-sum"><dt>{t('wcPage.adviceTitle')}</dt><dd>{range(luxuryTotal)}</dd></div>
               </dl>
+              <dl className="ps-sum"><dt>{t('wcPage.adviceTitle')}</dt><dd>{range(luxuryTotal)}</dd></dl>
             </div>
           </div>
         </div>

@@ -37,7 +37,9 @@ export default function WorkGrid({ category, title, id, limit = 6 }: WorkGridPro
         </div>
         <ul className="st-works wg-row">
           {shown.map((project, index) => {
-            const { image } = project.cover!, ratio = image.width / image.height;
+            const { image } = project.cover!, ratio = image.width / image.height, name = pick(project.titleNl, project.titleEn);
+            // Where it is, when the title does not say so already.
+            const place = project.location && !name.includes(project.location) ? `${project.location}. ` : '';
             // Two to a row on a phone: one left over takes the whole width.
             const alone = shown.length % 2 === 1 && index === shown.length - 1;
             return (
@@ -48,8 +50,8 @@ export default function WorkGrid({ category, title, id, limit = 6 }: WorkGridPro
                   </span>
                   <span className="st-work-cap">
                     <span>
-                      <span className="st-work-title block">{pick(project.titleNl, project.titleEn)}</span>
-                      <span className="st-work-meta">{pick(project.summaryNl, project.summaryEn)}</span>
+                      <span className="st-work-title block">{name}</span>
+                      <span className="st-work-meta">{place}{pick(project.summaryNl, project.summaryEn)}</span>
                     </span>
                     <span className="st-arrow" aria-hidden="true">↗</span>
                   </span>

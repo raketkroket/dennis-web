@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { useLanguage } from '../../i18n/useLanguage';
 
 interface FactorWallProps {
   id: string;
@@ -18,6 +19,7 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 // slides past from the old tiles to the finished bathroom. Without scripts or with less motion the whole
 // wall shows at once.
 export default function FactorWall({ id, title, text, factors, stages, alt }: FactorWallProps) {
+  const { t } = useLanguage();
   const view = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
 
@@ -30,7 +32,14 @@ export default function FactorWall({ id, title, text, factors, stages, alt }: Fa
       request = 0;
       const height = window.innerHeight, box = (beside.matches ? items : frame).getBoundingClientRect();
       if (box.top > height * 1.1 || box.bottom < -height * 0.1) return;
-      const p = beside.matches ? clamp((height * 0.62 - box.top) / (box.height - height * 0.18)) : clamp((height * 0.84 - box.top) / (height * 0.72));
+      // It slides from the moment the whole picture is on the screen. On a computer it stays in view beside
+      // the list, below the menu (104px), and is at its end when the list is; on a phone it is at its end
+      // when it goes under the menu.
+      const side = frame.parentElement!, seen = frame.getBoundingClientRect();
+      const [from, to] = beside.matches
+        ? [height - (seen.bottom - side.getBoundingClientRect().top) - 40, 104 + side.offsetHeight - box.height]
+        : [height - box.height - 40, 74 - box.height * 0.12];
+      const p = clamp((from - box.top) / Math.max(160, from - to));
       frame.style.setProperty('--p', p.toFixed(4));
       const wide = frame.clientWidth / (frame.querySelector('img')?.clientWidth || 1), middle = p * (1 - wide) + wide / 2;
       const stage = p > 0.985 ? ends.length - 1 : p < 0.015 ? 0 : ends.findIndex((end) => middle < end);
@@ -60,7 +69,10 @@ export default function FactorWall({ id, title, text, factors, stages, alt }: Fa
                 <img src="/media/diensten/wand.webp" alt={alt} width={2560} height={1128} loading="lazy" decoding="async" />
               </picture>
             </div>
-            <p className="fw-stages" aria-hidden="true">{stages.map((stage, index) => <span key={stage} data-stage={index ? '' : 'now'}>{stage}</span>)}</p>
+            <div className="fw-foot">
+              <p className="fw-stages" aria-hidden="true">{stages.map((stage, index) => <span key={index} data-stage={index ? '' : 'now'}>{stage}</span>)}</p>
+              <p className="fw-note">{t('halfRoom.caption')}</p>
+            </div>
           </div>
         </div>
         <ol ref={list} className="fw-list">

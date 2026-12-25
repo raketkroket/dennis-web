@@ -27,7 +27,7 @@ export default function Badkamerrenovatie() {
   const amount = bathroom && { price: formatEuro(bathroom.basePrice, language), area: formatNumber(bathroom.includedArea, language) };
 
   return (
-    <ServicePage questions="badkamer">
+    <ServicePage service="badkamer">
       <HalfRoom
         room={room}
         title={t('bathroomPage.title')}
@@ -35,7 +35,7 @@ export default function Badkamerrenovatie() {
         scroll={t('bathroomPage.scroll')}
         closing={t('bathroomPage.closing')}
         consultation={t('bathroomPage.consultation')}
-        caption={t('bathroomPage.roomCaption')}
+        service="badkamer"
         alt={t('bathroomPage.roomAlt')}
       />
 
@@ -87,7 +87,10 @@ export default function Badkamerrenovatie() {
               <Link to="/badkamer-renovatie-kosten" className="st-link">{t('bathroomPage.costLink')} <span aria-hidden="true">↗</span></Link>
             </div>
           </div>
-          <div className="sv-price-view"><ServicePhoto name="bad-water" kind="wide" ratio={3061 / 1718} sizes="(min-width: 1100px) 100vw, 262vw" alt={t('bathroomPage.bathAlt')} /></div>
+          <div className="sv-price-view">
+            <ServicePhoto name="bad-water" kind="wide" ratio={3061 / 1718} sizes="(min-width: 1100px) 100vw, 262vw" alt={t('bathroomPage.bathAlt')} />
+            <p className="sv-caption">{t('halfRoom.caption')}</p>
+          </div>
         </section>
       )}
     </ServicePage>
