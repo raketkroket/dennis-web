@@ -55,7 +55,9 @@ export function useScrollMotion(key: unknown, { rise = true }: { rise?: boolean 
       lit.forEach(({ section, layer }) => {
         const box = section.getBoundingClientRect();
         if (box.bottom < 0 || box.top > height) return;
-        const progress = (box.top + box.height / 2 - height / 2) / height;
+        // From 1 as the section comes into view to -1 as it leaves, however tall it is: the light never
+        // travels further than it reaches over the edges (see .st-lit-layer).
+        const progress = (box.top + box.height / 2 - height / 2) / ((height + box.height) / 2);
         const x = `${(progress * 90).toFixed(1)}px`;
         const y = `${(progress * -60).toFixed(1)}px`;
         if (layer) {

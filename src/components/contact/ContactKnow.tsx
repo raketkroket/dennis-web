@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaqDetails } from '../FaqList';
+import type { FaqPage } from '../../content/defaults';
 import { useFaqItems } from '../../content/useFaqItems';
 import { cityPages } from '../../content/cityPages';
 import { useLanguage } from '../../i18n/useLanguage';
@@ -11,10 +12,10 @@ import { useSiteContent } from '../../content/SiteContentProvider';
 // beside the service area. Every place is plain text in the page, and Almere and Amsterdam link
 // to their own pages, so the page keeps all of its places and links in compact form. The light is
 // its own element, so scrolling moves only that element (see useScrollMotion).
-export default function ContactKnow() {
+export default function ContactKnow({ pages = ['algemeen'] }: { pages?: FaqPage[] } = {}) {
   const { t } = useLanguage();
   const { business } = useSiteContent();
-  const questions = useFaqItems(['algemeen']);
+  const questions = useFaqItems(pages);
   const areas = business.serviceAreas;
   if (!questions.length && !areas.length) return null;
   const linked = areas.filter((area) => cityPages[area]);

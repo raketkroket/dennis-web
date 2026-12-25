@@ -19,6 +19,9 @@
           else if (window.denraInput === undefined) window.denraInput = scrollY;
         }, { capture: true, passive: true });
       });
+      // The scenes that move with the scroll (src/components/half) are only laid out to move with scripts,
+      // container units and the newer screen heights; without those they are a normal page.
+      if (window.CSS && CSS.supports('width', '1cqw') && CSS.supports('height', '1lvh')) document.documentElement.setAttribute('data-moves', '');
     </script>
 
     <!-- Google tag (gtag.js) -->

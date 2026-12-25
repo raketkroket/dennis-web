@@ -6,7 +6,10 @@ import LanguageSwitcher from './LanguageSwitcher';
 import { useLanguage } from '../i18n/useLanguage';
 import { useSiteContent } from '../content/SiteContentProvider';
 
-const FILM_TONES: Record<string, 'clear' | 'open' | undefined> = { '/': 'clear', '/over-ons': 'open', '/contact': 'clear' };
+const FILM_TONES: Record<string, 'clear' | 'open' | 'bare' | undefined> = {
+  '/': 'clear', '/over-ons': 'open', '/contact': 'clear',
+  '/badkamerrenovatie': 'bare', '/wc-renovatie': 'bare', '/binnenrenovatie': 'bare', '/badkamer-renovatie-kosten': 'bare',
+};
 
 export default function Header() {
   const location = useLocation();
@@ -14,7 +17,8 @@ export default function Header() {
   const { business } = useSiteContent();
   // Over the opening films the header is see-through until you scroll, then it turns to paper:
   // light text over the dark home film and the espresso wall on Contact, ink on a thin veil of paper
-  // over the light shower film on the about page. On Contact the price button is an outline, so it
+  // over the light shower film on the about page, ink on nothing at all over the plastered walls of the
+  // service pages. On Contact the price button is an outline, so it
   // never outshouts the page's own ways in.
   const filmTone = FILM_TONES[location.pathname];
   const [scrolled, setScrolled] = useState(false);

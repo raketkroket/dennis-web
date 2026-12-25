@@ -39,6 +39,13 @@ function visitorMovedPage() {
   return input === 'scrolled' || (typeof input === 'number' && Math.abs(window.scrollY - input) > 1);
 }
 
+/** Scrolls to a position smoothly, for buttons that show their answer in another part of the page. */
+export function glideTo(top: number) {
+  stopHolding?.();
+  if (lenis) lenis.scrollTo(top, { duration: 1.1 });
+  else window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
+}
+
 /** Jumps to a scroll position at once, also while a smooth scroll is under way. */
 export function jumpTo(top: number) {
   stopHolding?.();

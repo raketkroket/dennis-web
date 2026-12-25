@@ -21,7 +21,7 @@ export default function HomeContact() {
         <div className="col-span-12 lg:col-span-6">
           <p className="st-label">{t('studio.contactLabel')}</p>
           <h2 id="st-contact-title" className="st-h2 mt-6 max-w-[12em] !text-[clamp(2.4rem,4.2vw,4.25rem)]">{t('studio.contactTitle')}</h2>
-          <p className="mt-6 max-w-[26rem] text-[15.5px] leading-relaxed text-c-f7f5f0/75">{t('studio.contactText')}</p>
+          <p className="mt-6 max-w-[26rem] text-pretty text-[15.5px] leading-relaxed text-c-f7f5f0/75">{t('studio.contactText')}</p>
         </div>
         <ul className="st-contact-list col-span-12 lg:col-span-5 lg:col-start-8 lg:pt-3">
           {rows.map((row) => {

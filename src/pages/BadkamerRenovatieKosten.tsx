@@ -1,268 +1,99 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, Minus } from 'lucide-react';
-import Header from '../components/Header';
-import Footer from '../components/Footer';
-import PriceOverview from '../components/PriceOverview';
-import RelatedProjects from '../components/RelatedProjects';
-import FaqList from '../components/FaqList';
-import WhatsAppButton from '../components/WhatsAppButton';
+import FactorWall from '../components/service/FactorWall';
+import PlanPrice from '../components/service/PlanPrice';
+import PriceList from '../components/service/PriceList';
+import ServicePage from '../components/service/ServicePage';
+import WorkGrid from '../components/service/WorkGrid';
 import { useSiteContent } from '../content/SiteContentProvider';
 import { useLanguage } from '../i18n/useLanguage';
-import { fill, useLocalized } from '../i18n/format';
-import { calculateEstimate, formatEuro, formatNumber, optionsForRoom, type CalculatorConfig } from '../lib/calculator';
+import { fill } from '../i18n/format';
+import { formatEuro, formatNumber } from '../lib/calculator';
 
-// A cost guide rather than a service page: its own layout, with a small
-// price tool that uses the calculator's prices (and changes with them).
-
-const quickAreas = [5, 6, 8, 10];
-
-function bathroomEstimate(config: CalculatorConfig, area: number, optionIds: string[] = []) {
-  const result = calculateEstimate(config, { roomType: 'badkamer', length: area / 2, width: 2, optionIds });
-  return result.ok ? result.estimate : null;
-}
-
+// The costs page: it opens with a bathroom from above that you size and fit out yourself, with the price
+// beside it. After that everything that decides the price, what is in it, all prices, and how an estimate
+// becomes a fixed price.
 export default function BadkamerRenovatieKosten() {
   const { t, language } = useLanguage();
-  const pick = useLocalized();
   const { calculator } = useSiteContent();
   const bathroom = calculator.rooms.find((room) => room.roomType === 'badkamer' && room.isActive);
-  const options = optionsForRoom(calculator, 'badkamer');
-  const option = (id: string) => options.find((candidate) => candidate.id === id);
-  const heating = option('vloerverwarming');
-  const euro = (value: number) => formatEuro(value, language);
-  const area = (value: number) => formatNumber(value, language);
 
-  // Extras offered in the price tool, only when the calculator has all their parts.
-  const extras = [
-    { key: 'shower', ids: ['drain', 'inbouwkraan', 'niche'], label: t('costPage.optShower'), note: '' },
-    { key: 'heating', ids: ['vloerverwarming'], label: heating ? pick(heating.labelNl, heating.labelEn) : '', note: heating ? pick(heating.noteNl, heating.noteEn) : '' },
-    { key: 'ceiling', ids: ['verlaagd_plafond', 'spotjes'], label: t('costPage.optCeiling'), note: '' },
-  ].filter((extra) => extra.ids.every((id) => option(id)));
-
-  const [size, setSize] = useState(6);
-  const [chosen, setChosen] = useState<string[]>([]);
-  const chosenIds = extras.filter((extra) => chosen.includes(extra.key)).flatMap((extra) => extra.ids);
-  const estimate = bathroomEstimate(calculator, size, chosenIds);
-  const areaAmount = estimate?.areaLines.reduce((sum, line) => sum + line.amount, 0) ?? 0;
-  const extrasAmount = estimate?.options.reduce((sum, item) => sum + item.price, 0) ?? 0;
-  const quick = quickAreas.map((value) => ({ value, total: bathroomEstimate(calculator, value)?.total })).filter((item) => item.total !== undefined);
-
+  const list = (key: string) => t(`costPage.${key}`).split('|');
+  const area = bathroom ? formatNumber(bathroom.includedArea, language) : '';
+  const [factorTexts, savingTexts, stepTexts] = ['factorTexts', 'savingTexts', 'stepTexts'].map(list);
   const sections = [
-    { id: 'rekenvoorbeeld', label: t('costPage.estimatorTitle') },
     { id: 'wat-bepaalt-de-prijs', label: t('costPage.factorsTitle') },
     { id: 'wel-en-niet', label: t('costPage.includedTitle') },
+    { id: 'kosten-prijzen', label: t('costPage.tableTitle') },
     { id: 'besparen', label: t('costPage.savingTitle') },
     { id: 'vaste-prijs', label: t('costPage.stepsTitle') },
   ];
-  const factorTitles = t('costPage.factorTitles').split('|');
-  const factorTexts = t('costPage.factorTexts').split('|');
-  const savingTips = t('costPage.savingTips').split('|');
-  const savingTexts = t('costPage.savingTexts').split('|');
-  const steps = t('costPage.steps').split('|');
-  const stepTexts = t('costPage.stepTexts').split('|');
-  const includedArea = bathroom ? area(bathroom.includedArea) : '';
 
   return (
-    <>
-      <Header />
-      <main id="main" tabIndex={-1}>
-        <section className="bg-c-f6f0e8 pt-36 pb-20 lg:pt-44" aria-label={t('costPage.heroAria')}>
-          <div className="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-[1fr_0.95fr] lg:items-start lg:gap-16 lg:px-8">
-            <div className="min-w-0">
-              <p className="mb-6 inline-block border border-c-7a6552/30 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-c-7a6552">{t('costPage.guideLabel')}</p>
-              <h1 className="mb-6 font-serif text-4xl font-semibold leading-[0.98] text-c-231a12 [overflow-wrap:anywhere] sm:text-5xl sm:[overflow-wrap:normal] md:text-6xl">{t('costPage.title')}</h1>
-              {bathroom && <p className="mb-10 max-w-xl text-lg leading-relaxed text-c-6b5d50">{fill(t('costPage.intro'), { price: euro(bathroom.basePrice), area: includedArea })}</p>}
-              <nav aria-label={t('costPage.tocLabel')} className="border-t border-c-cfbca7/60 pt-5">
-                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-c-7a6552">{t('costPage.tocLabel')}</p>
-                <ol className="space-y-2">
-                  {sections.map((section, index) => (
-                    <li key={section.id}>
-                      <a href={`#${section.id}`} className="group inline-flex min-h-8 items-baseline gap-3 text-c-231a12 hover:text-c-7a6552">
-                        <span className="font-serif text-sm text-c-7a6552" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                        <span className="underline decoration-transparent underline-offset-4 transition-colors group-hover:decoration-c-7a6552/50">{section.label}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </nav>
-            </div>
+    <ServicePage questions="badkamer">
+      <PlanPrice />
 
-            <div id="rekenvoorbeeld" className="min-w-0 scroll-mt-[22px] rounded-sm border border-c-cfbca7/70 bg-c-faf6f0 p-6 shadow-[0_24px_60px_rgba(35,26,18,0.08)] sm:p-8">
-              <h2 className="mb-2 font-serif text-3xl font-semibold text-c-231a12">{t('costPage.estimatorTitle')}</h2>
-              <p className="mb-8 text-sm leading-relaxed text-c-6b5d50">{t('costPage.estimatorIntro')}</p>
+      <section className="sv-guide" aria-label={t('costPage.heroAria')}>
+        <div className="st-wrap sv-intro-grid">
+          <nav aria-label={t('costPage.tocLabel')}>
+            <p>{t('costPage.tocLabel')}</p>
+            <ul>{sections.map((section) => <li key={section.id}><a href={`#${section.id}`}>{section.label}</a></li>)}</ul>
+          </nav>
+          {bathroom && <p className="sv-all">{fill(t('costPage.intro'), { price: formatEuro(bathroom.basePrice, language), area })}</p>}
+        </div>
+      </section>
 
-              <label htmlFor="kosten-oppervlakte" className="mb-3 flex items-baseline justify-between gap-4 text-sm font-medium text-c-231a12">
-                {t('costPage.areaLabel')}
-                <output htmlFor="kosten-oppervlakte" className="font-serif text-2xl font-semibold">{area(size)} m²</output>
-              </label>
-              <input
-                id="kosten-oppervlakte"
-                type="range"
-                min={3}
-                max={12}
-                step={0.5}
-                value={size}
-                onChange={(event) => setSize(Number(event.target.value))}
-                aria-valuetext={`${area(size)} m²`}
-                className="mb-8 h-2 w-full cursor-pointer accent-c-231a12"
-              />
+      <FactorWall
+        id="wat-bepaalt-de-prijs"
+        title={t('costPage.factorsTitle')}
+        text={t('costPage.factorsIntro')}
+        factors={list('factorTitles').map((title, index) => ({ title, text: fill(factorTexts[index] ?? '', { area }) }))}
+        stages={list('wallSteps')}
+        alt={t('costPage.wallAlt')}
+      />
 
-              {extras.length > 0 && (
-                <fieldset className="mb-8">
-                  <legend className="mb-3 text-sm font-medium text-c-231a12">{t('costPage.extrasLabel')}</legend>
-                  <div className="space-y-2">
-                    {extras.map((extra) => (
-                      <label key={extra.key} className="flex min-h-11 cursor-pointer items-start gap-3 rounded-sm border border-c-cfbca7/60 bg-c-f6f0e8 px-4 py-3 text-sm text-c-4a3f35 has-[:checked]:border-c-231a12">
-                        <input
-                          type="checkbox"
-                          checked={chosen.includes(extra.key)}
-                          onChange={() => setChosen((current) => (current.includes(extra.key) ? current.filter((key) => key !== extra.key) : [...current, extra.key]))}
-                          className="mt-0.5 h-4 w-4 shrink-0 accent-c-231a12"
-                        />
-                        <span>
-                          {extra.label}
-                          {extra.note && <span className="block text-xs text-c-8a7a6a">{extra.note}</span>}
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-              )}
-
-              {estimate && (
-                <div className="bg-c-231a12 p-6 text-c-f6f0e8" aria-live="polite">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-c-cfbca7">{t('costPage.totalLabel')}</p>
-                  <p className="mt-1 font-serif text-5xl font-semibold">{euro(estimate.total)}</p>
-                  <dl className="mt-5 space-y-1.5 border-t border-c-f6f0e8/15 pt-4 text-sm text-c-ddd3c5">
-                    <div className="flex justify-between gap-4"><dt>{fill(t('costPage.lineBase'), { area: area(estimate.includedArea) })}</dt><dd>{euro(estimate.basePrice)}</dd></div>
-                    {areaAmount > 0 && <div className="flex justify-between gap-4"><dt>{t('costPage.lineArea')}</dt><dd>+ {euro(areaAmount)}</dd></div>}
-                    {extrasAmount > 0 && <div className="flex justify-between gap-4"><dt>{t('costPage.lineExtras')}</dt><dd>+ {euro(extrasAmount)}</dd></div>}
-                  </dl>
-                  <p className="mt-4 text-xs text-c-cfbca7">{t('costPage.totalNote')}</p>
-                </div>
-              )}
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <Link to="/configurator" className="inline-flex flex-1 items-center justify-center gap-2 bg-c-231a12 px-6 py-4 text-sm font-medium uppercase tracking-[0.16em] text-c-f6f0e8 transition-all duration-200 hover:bg-c-3a2d23">
-                  {t('costPage.exactCta')}
-                  <ArrowRight size={16} />
-                </Link>
-                <Link to="/contact" className="inline-flex flex-1 items-center justify-center gap-2 border border-c-7a6552/30 px-6 py-4 text-sm font-medium uppercase tracking-[0.16em] text-c-231a12 transition-all duration-200 hover:bg-c-231a12 hover:text-white">
-                  {t('localServicePage.quote')}
-                </Link>
+      <section id="wel-en-niet" className="ps st-lit" data-light="right" aria-labelledby="kosten-inbegrepen-heading">
+        <span className="st-lit-layer" aria-hidden="true" />
+        <div className="st-wrap">
+          <div className="ps-head">
+            <h2 id="kosten-inbegrepen-heading" className="st-h2">{t('costPage.includedTitle')}</h2>
+            <p className="st-text">{t('costPage.excludedIntro')}</p>
+          </div>
+          <div className="ps-sheet">
+            {(['included', 'excluded'] as const).map((key) => (
+              <div key={key} className="ps-part">
+                <h3>{t(`costPage.${key}Label`)}</h3>
+                <ul className="ps-list">{list(key).map((item) => <li key={item}>{item}</li>)}</ul>
+                {key === 'excluded' && <p>{t('costPage.excludedNote')}</p>}
               </div>
-
-              {quick.length > 0 && (
-                <div className="mt-8 border-t border-c-cfbca7/60 pt-5">
-                  <h3 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-c-7a6552">{t('costPage.quickLabel')}</h3>
-                  <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    {quick.map((item) => (
-                      <li key={item.value} className="border border-c-cfbca7/60 px-3 py-2">
-                        <span className="block text-xs text-c-6b5d50">{fill(t('costPage.exampleArea'), { area: area(item.value) })}</span>
-                        <span className="font-semibold text-c-231a12">{euro(item.total!)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
+            ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="wat-bepaalt-de-prijs" className="bg-c-faf6f0 py-24" aria-labelledby="kosten-factoren-heading">
-          <div className="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:px-8">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <h2 id="kosten-factoren-heading" className="mb-5 font-serif text-4xl font-semibold leading-tight text-c-231a12 md:text-5xl">{t('costPage.factorsTitle')}</h2>
-              <p className="max-w-md leading-relaxed text-c-6b5d50">{t('costPage.factorsIntro')}</p>
-            </div>
-            <ol className="divide-y divide-c-cfbca7/60 border-y border-c-cfbca7/60">
-              {factorTitles.map((title, index) => (
-                <li key={title} className="grid grid-cols-[3rem_1fr] gap-4 py-7 sm:grid-cols-[4.5rem_1fr]">
-                  <span className="font-serif text-3xl font-semibold leading-none text-c-7a6552 sm:text-4xl" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                  <div>
-                    <h3 className="mb-2 font-serif text-2xl font-semibold text-c-231a12">{title}</h3>
-                    <p className="leading-relaxed text-c-5f544a">{fill(factorTexts[index] ?? '', { area: includedArea })}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+      <PriceList roomType="badkamer" id="kosten-prijzen" title={t('costPage.tableTitle')} />
+
+      <section id="besparen" className="sv-three" aria-labelledby="kosten-besparen-heading">
+        <div className="st-wrap">
+          <h2 id="kosten-besparen-heading" className="st-h2">{t('costPage.savingTitle')}</h2>
+          <ul>{list('savingTips').map((tip, index) => <li key={tip}><h3>{tip}</h3><p>{savingTexts[index]}</p></li>)}</ul>
+        </div>
+      </section>
+
+      <section id="vaste-prijs" className="sv-four st-lit" aria-labelledby="kosten-stappen-heading">
+        <span className="st-lit-layer" aria-hidden="true" />
+        <div className="st-wrap">
+          <h2 id="kosten-stappen-heading" className="st-h2">{t('costPage.stepsTitle')}</h2>
+          <ol>{list('steps').map((step, index) => <li key={step}><span aria-hidden="true">{index + 1}</span><h3>{step}</h3><p>{stepTexts[index]}</p></li>)}</ol>
+          <div className="sv-actions">
+            <Link to="/configurator" className="st-btn">{t('studio.heroCta')} <span className="st-arrow" aria-hidden="true">↗</span></Link>
+            <Link to="/contact" className="st-link">{t('localServicePage.quote')} <span aria-hidden="true">↗</span></Link>
+            <Link to="/badkamerrenovatie" className="st-link">{t('costPage.bathroomLink')} <span aria-hidden="true">↗</span></Link>
           </div>
-        </section>
+        </div>
+      </section>
 
-        <section id="wel-en-niet" className="bg-c-f4efe8 py-24" aria-labelledby="kosten-inbegrepen-heading">
-          <div className="mx-auto max-w-5xl px-6 lg:px-8">
-            <h2 id="kosten-inbegrepen-heading" className="mb-4 font-serif text-4xl font-semibold text-c-231a12">{t('costPage.includedTitle')}</h2>
-            <p className="mb-10 max-w-3xl leading-relaxed text-c-6b5d50">{t('costPage.excludedIntro')}</p>
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="border border-c-cfbca7/70 bg-c-faf6f0 p-7">
-                <h3 className="mb-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-c-7a6552">{t('costPage.includedLabel')}</h3>
-                <ul className="space-y-3">
-                  {t('costPage.included').split('|').map((item) => (
-                    <li key={item} className="flex items-start gap-3 text-c-231a12"><Check size={18} className="mt-0.5 shrink-0 text-c-7a6552" aria-hidden="true" />{item}</li>
-                  ))}
-                </ul>
-              </div>
-              <div className="bg-c-231a12 p-7 text-c-f6f0e8">
-                <h3 className="mb-5 text-[11px] font-semibold uppercase tracking-[0.2em] text-c-cfbca7">{t('costPage.excludedLabel')}</h3>
-                <ul className="space-y-3">
-                  {t('costPage.excluded').split('|').map((item) => (
-                    <li key={item} className="flex items-start gap-3"><Minus size={18} className="mt-0.5 shrink-0 text-c-cfbca7" aria-hidden="true" />{item}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-            <p className="mt-6 text-sm text-c-6b5d50">{t('costPage.excludedNote')}</p>
-          </div>
-        </section>
-
-        <PriceOverview roomTypes={['badkamer']} id="kosten-prijzen" title={t('costPage.tableTitle')} />
-
-        <section id="besparen" className="bg-c-faf6f0 py-24" aria-labelledby="kosten-besparen-heading">
-          <div className="mx-auto max-w-7xl px-6 lg:px-8">
-            <h2 id="kosten-besparen-heading" className="mb-12 font-serif text-4xl font-semibold text-c-231a12">{t('costPage.savingTitle')}</h2>
-            <div className="grid gap-10 md:grid-cols-3">
-              {savingTips.map((tip, index) => (
-                <div key={tip} className="border-l-2 border-c-7a6552/50 pl-6">
-                  <h3 className="mb-3 font-serif text-2xl font-semibold leading-snug text-c-231a12">{tip}</h3>
-                  <p className="leading-relaxed text-c-5f544a">{savingTexts[index]}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="vaste-prijs" className="bg-c-231a12 py-24 text-c-f6f0e8" aria-labelledby="kosten-stappen-heading">
-          <div className="mx-auto max-w-5xl px-6 lg:px-8">
-            <h2 id="kosten-stappen-heading" className="mb-12 font-serif text-4xl font-semibold">{t('costPage.stepsTitle')}</h2>
-            <ol className="mb-12 grid gap-8 md:grid-cols-4">
-              {steps.map((step, index) => (
-                <li key={step}>
-                  <span className="mb-2 block font-serif text-3xl font-semibold text-c-cfbca7" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                  <h3 className="mb-2 font-semibold">{step}</h3>
-                  <p className="text-sm leading-relaxed text-c-ddd3c5">{stepTexts[index]}</p>
-                </li>
-              ))}
-            </ol>
-            <div className="flex flex-col gap-4 sm:flex-row">
-              <Link to="/configurator" className="inline-flex items-center justify-center gap-2 rounded-sm bg-c-f6f0e8 px-8 py-4 text-sm font-medium uppercase tracking-[0.16em] text-c-231a12 transition-all duration-200 hover:bg-c-e5dbcd">
-                {t('common.calculatePrice')}
-                <ArrowRight size={16} />
-              </Link>
-              <Link to="/contact" className="inline-flex items-center justify-center gap-2 rounded-sm border border-c-f6f0e8/40 px-8 py-4 text-sm font-medium uppercase tracking-[0.16em] text-c-f6f0e8 transition-all duration-200 hover:bg-c-f6f0e8 hover:text-c-231a12">
-                {t('localServicePage.quote')}
-              </Link>
-            </div>
-            <p className="mt-8 text-sm">
-              <Link to="/badkamerrenovatie" className="text-c-f6f0e8 underline decoration-c-cfbca7/50 underline-offset-4 hover:decoration-c-f6f0e8">{t('costPage.bathroomLink')}</Link>
-            </p>
-          </div>
-        </section>
-
-        <RelatedProjects category="badkamer" title={t('costPage.projectsTitle')} id="kosten-projecten" limit={3} />
-        <FaqList pages={['badkamer']} id="kosten-faq" />
-      </main>
-      <Footer />
-      <WhatsAppButton />
-    </>
+      <WorkGrid category="badkamer" title={t('costPage.projectsTitle')} id="kosten-projecten" limit={3} />
+    </ServicePage>
   );
 }

@@ -11,9 +11,8 @@ import heroImage from '../../../headerimg.png?w=768&format=webp';
 
 // The photo each place shows when Dennis has not chosen one.
 const builtInPhoto: Record<string, string> = {
-  homeHero: heroImage, homeServices: sitePhotos[0], bathroomHero: sitePhotos[0], bathroomFeatures: sitePhotos[8],
-  toiletHero: sitePhotos[8], interiorHero: sitePhotos[6], calculatorHero: sitePhotos[0], aboutMain: sitePhotos[0],
-  aboutDetail: sitePhotos[3], localBathroom: sitePhotos[0], localToilet: sitePhotos[8],
+  homeHero: heroImage, homeServices: sitePhotos[0], calculatorHero: sitePhotos[0],
+  localBathroom: sitePhotos[0], localToilet: sitePhotos[8],
 };
 
 const shapeClass: Record<PagePhotoSlot['shape'], string> = { liggend: 'aspect-[4/3]', staand: 'aspect-[3/4]', vierkant: 'aspect-square' };

@@ -18,3 +18,6 @@ export function usePageTitle(title: string, description?: string) {
     if (description) document.querySelector('meta[name="description"]')?.setAttribute('content', description);
   }, [title, description]);
 }
+
+/** "Waterdichte afwerking" inside a sentence; "LED-verlichting" keeps its capitals. */
+export const inSentence = (text: string) => (/^\p{Lu}\p{Ll}/u.test(text) ? text[0].toLowerCase() + text.slice(1) : text);
