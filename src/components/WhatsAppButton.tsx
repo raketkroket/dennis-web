@@ -3,14 +3,21 @@ import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../i18n/useLanguage';
 import { useSiteContent } from '../content/SiteContentProvider';
 
+// The openings the button waits for: with it on top the visitor cannot see a field, a price or part of the
+// room. Contact has its own WhatsApp button there. On Home it waits for the film.
+const OPENINGS: Record<string, string> = {
+  '/contact': '.ct-hero',
+  '/badkamerrenovatie': '.ha',
+  '/wc-renovatie': '.ha',
+  '/binnenrenovatie': '.ha',
+  '/badkamer-renovatie-kosten': '.pp',
+};
+
 export default function WhatsAppButton() {
   const { t } = useLanguage();
   const { business } = useSiteContent();
   const { pathname } = useLocation();
-  // On the home page it waits until the film is scrolled past, so the hero stays clear. On Contact it
-  // waits until the opening (with its own WhatsApp button) and the form are behind you, so it never
-  // sits on top of a field.
-  const waits = pathname === '/' || pathname === '/contact';
+  const waits = pathname === '/' || pathname in OPENINGS;
   const [overFilm, setOverFilm] = useState(waits);
 
   useEffect(() => {
@@ -19,7 +26,7 @@ export default function WhatsAppButton() {
       return undefined;
     }
     const onScroll = () => {
-      const opening = pathname === '/contact' ? document.querySelector('.ct-hero') : null;
+      const opening = pathname in OPENINGS ? document.querySelector(OPENINGS[pathname]) : null;
       setOverFilm(opening ? opening.getBoundingClientRect().bottom > window.innerHeight * 0.6 : window.scrollY < window.innerHeight * 0.6);
     };
     onScroll();

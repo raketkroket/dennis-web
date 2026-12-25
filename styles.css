@@ -1205,7 +1205,7 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 .ha-actions .st-link, .ha-end .st-link { font-size: 15px; }
 /* Small words lie on tiles and floors that are not light everywhere: a deeper black keeps them at 4.5:1. */
 .ha-lead, .ha-actions .st-link, .ha-end p, .ha-end .st-link, .ha-note { color: #050403; }
-.ha-note { position: absolute; right: max(112px, 100 * var(--cw) - var(--x) - var(--note, 1600) * var(--u)); bottom: 32px; font-size: 14px; line-height: 1.5; }
+.ha-note { position: absolute; right: max(var(--pad), 100 * var(--cw) - var(--x) - var(--note, 1600) * var(--u)); bottom: 32px; font-size: 14px; line-height: 1.5; }
 .ha-scroll, .ha-end, .ha-stage > canvas { display: none; }
 @media (min-aspect-ratio: 21/10) { .ha-note { bottom: 12px; } }
 /* Lower still, the bathroom's caption stands in the shadow under the washbasin. */
@@ -1264,7 +1264,7 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
 @media screen and (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 4/5) {
   [data-moves] .ha:not([data-still]) .ha-stage { --size: max(28px, min(14.1 * var(--cw), 62px, (var(--y) + var(--low-tall) * var(--u) - var(--top) - 66px) / (var(--rows) * .96))); }
   [data-moves] .ha:not([data-still]) { padding-bottom: 0; background: #d2cdc5; }
-  [data-moves] .ha:not([data-still]) .ha-note { left: auto; right: 74px; bottom: 14px; text-align: right; }
+  [data-moves] .ha:not([data-still]) .ha-note { left: auto; right: var(--pad); bottom: 14px; text-align: right; }
   [data-moves] .ha:not([data-still]) .ha-lead { max-width: none; }
   [data-moves] .ha:not([data-still]) .ha-actions .st-link { display: none; }
   [data-moves] .ha:not([data-still]) .ha-end p { font-size: calc(min(10.8 * var(--cw), 46px, .82 * var(--size)) * var(--part, 1)); }
@@ -1492,8 +1492,6 @@ a:hover .st-arrow, button:hover .st-arrow, a:focus-visible .st-arrow { transform
   .pp-add { grid-area: 2 / 1 / 3 / 2; align-self: end; margin-top: 24px; }
   .pp-sum { grid-area: 2 / 3 / 4 / 4; display: flex; flex-direction: column; margin: 0; padding-top: max(18px, 44px + .92 * var(--fig) - .98 * var(--big)); }
   .pp-actions { flex-direction: column; align-items: flex-start; margin-top: auto; padding-top: 20px; }
-  /* Narrow enough to stay clear of the WhatsApp square. */
-  .pp-actions .st-btn { padding-inline: clamp(16px, 1.5vw, 28px); }
 }
 
 /* The room itself. All sizes in metres, times --m. */
