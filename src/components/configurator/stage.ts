@@ -56,6 +56,20 @@ function tween(ms: number, ease: (k: number) => number, fn: (k: number) => void,
   return () => cancelAnimationFrame(id);
 }
 
+/**
+ * The small lookup texture that three.js shares between all its drawings on a page (DFG_LUT). It remembers
+ * every renderer that has used it, and with that the canvas and the whole page around it.
+ */
+function sharedTexture(renderer: THREE.WebGLRenderer, drawn: THREE.Scene) {
+  let found: THREE.Texture | undefined;
+  drawn.traverse((item) => {
+    if (found || !(item instanceof THREE.Mesh)) return;
+    const { uniforms } = renderer.properties.get(item.material) as { uniforms?: Record<string, THREE.IUniform> };
+    found = uniforms?.dfgLUT?.value;
+  });
+  return found;
+}
+
 export class RoomStage {
   private els: StageElements;
   private cb: StageCallbacks;
@@ -84,6 +98,8 @@ export class RoomStage {
   private dragging = false;
   private lines: SVGGElement[];
   private io: IntersectionObserver;
+  private shared: THREE.Texture | undefined;
+  private gone = new AbortController();
   private sunOff = new V3(-2.4, 6.4, 4.6);
 
   constructor(els: StageElements, cb: StageCallbacks) {
@@ -98,8 +114,9 @@ export class RoomStage {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer = renderer;
 
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const pmrem = new THREE.PMREMGenerator(renderer), surroundings = new RoomEnvironment();
+    this.scene.environment = pmrem.fromScene(surroundings, 0.04).texture;
+    this.shared = sharedTexture(renderer, surroundings);
     pmrem.dispose();
     this.scene.environmentIntensity = 0.55;
     const hemi = new THREE.HemisphereLight(0xffffff, 0xc4b9a9, 1.15);
@@ -173,9 +190,15 @@ export class RoomStage {
     this.stopView();
     this.io.disconnect();
     window.removeEventListener('resize', this.onWindowResize);
+    this.gone.abort();
     this.room.clear();
     this.lines.forEach((g) => g.remove());
+    // Lets go of this renderer. Another drawing that uses the texture puts it on the graphics card again by itself.
+    this.shared?.dispose();
     this.renderer.dispose();
+    // The visitor has left: give the graphics memory back now. While React only tries the component out (in
+    // development it mounts twice), the canvas stays and is drawn on again.
+    if (!this.els.canvas.isConnected) this.renderer.getContext().getExtension('WEBGL_lose_context')?.loseContext();
   }
 
   private onWindowResize = () => { this.dirty = true; this.loop(); };
@@ -199,14 +222,14 @@ export class RoomStage {
 
   /* dragging the corner over the floor, or moving it with the arrow keys */
   private bindHandle() {
-    const { handle, canvas } = this.els;
+    const { handle, canvas } = this.els, { signal } = this.gone;
     const ray = new THREE.Raycaster(), floor = new THREE.Plane(new V3(0, 1, 0), 0), hit = new V3();
     handle.addEventListener('pointerdown', (event) => {
       this.dragging = true;
       handle.setPointerCapture(event.pointerId);
       handle.dataset.dragging = 'true';
       event.preventDefault();
-    });
+    }, { signal });
     handle.addEventListener('pointermove', (event) => {
       if (!this.dragging || !this.st) return;
       const r = canvas.getBoundingClientRect();
@@ -214,21 +237,21 @@ export class RoomStage {
       if (!ray.ray.intersectPlane(floor, hit)) return;
       const max = this.camTo.max;
       this.resize(Math.min(hit.x, max.x), Math.min(hit.z, max.z));
-    });
+    }, { signal });
     const end = () => {
       if (!this.dragging || !this.st) return;
       this.dragging = false;
       delete handle.dataset.dragging;
       this.moveCamera(this.boxFor(this.st), 600, eout);
     };
-    handle.addEventListener('pointerup', end);
-    handle.addEventListener('pointercancel', end);
+    handle.addEventListener('pointerup', end, { signal });
+    handle.addEventListener('pointercancel', end, { signal });
     handle.addEventListener('keydown', (event) => {
       const d = ({ ArrowRight: [0.1, 0], ArrowLeft: [-0.1, 0], ArrowDown: [0, 0.1], ArrowUp: [0, -0.1] } as Record<string, number[]>)[event.key];
       if (!d || !this.st) return;
       event.preventDefault();
       this.resize(this.st.length + d[0], this.st.width + d[1]);
-    });
+    }, { signal });
   }
 
   private resize(length: number, width: number) {
