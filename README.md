@@ -10,7 +10,7 @@ React 19, Vite, TypeScript and Tailwind, hosted on Vercel with serverless functi
 | `npm run build` | Production build: the site, then a ready HTML file per page (`scripts/prerender.mjs`), `404.html` and `sitemap.xml`. |
 | `npm run typecheck` | Site, API and tooling. |
 | `npm run lint` | ESLint. |
-| `npm test` | Calculator rules (prices, Dutch decimals, double counting). |
+| `npm test` | Calculator rules (prices, Dutch decimals, double counting), and whether every text in the admin shows on its page. |
 | `npm run test:db` | Applies all migrations to an in-process Postgres and checks permissions. |
 | `npm run cms:seed-sql` | Regenerates the seed migration from `src/content/defaults.ts`. |
 
@@ -34,11 +34,12 @@ These need a decision or a check by Dennis; nothing here was changed silently.
 - **WC prices differ between pages.** The calculator's WC base price is €3.950, while the WC page shows a "basisprijs" of €4.250 and ranges of €3.800–€5.200 and €5.500–€6.500. Both are kept as they were; Dennis should confirm which is right.
 - **VAT.** The site says "incl. btw" next to calculator prices, as before. Nothing else about VAT was added.
 - **Business address.** The site says "Almere, Noord-Holland", but Almere is in Flevoland, and the terms and conditions give an Amsterdam address. Editable under Bedrijfsgegevens.
+- **Official company name.** `business_settings.legal_name` and the structured data in `index.html` say "Denra Montage en Onderhoud", the terms and conditions say "Denra Badkamers en Renovaties". The footer had the line "Uitvoering door Denra Montage en Onderhoud" until the redesign of December 2026. The owner should confirm which name is right and whether the footer should show it. No page shows the two names from the database, so they are no longer fields in the admin; their values are kept.
 - **"Beelthoven"** is the location of six projects. It may be a misspelling of Bilthoven; kept as entered.
-- **"100+ tevreden klanten" and "10+ jaar ervaring"** on Over ons come from the previous site and are not verified here. They can be changed or hidden under Website aanpassen.
+- **"100+ tevreden klanten" and "10+ jaar ervaring"** on Over ons come from the previous site and are not verified here. They can be changed or hidden under Teksten.
 - **Visually identical photos.** `badkamer2.png`/`badkamer67.jpeg` and `wc6.jpeg`/`wc8.png` are the same pictures. The duplicate project (same photo, same location) is merged; the files are kept. `src/data/sitePhotos.ts` keeps the numbering the page designs use and points each number at the photo library, loading each picture once.
 - **Rendered-looking photos.** Most photos in `fotos/` named `badkamer…`, `wc…`, `binnen…`, `binnenrenovatie…` and `headerimg.png` look like computer visualisations rather than photos of finished work, while the review photos (Partoredjo, Natalie, Nikie, Amersfoort) look like real photos. They are shown under "Gerealiseerde projecten" with place names. Dennis should confirm these are his own projects; if they are designs or examples, the wording or the photos should change.
-- **Before/after.** Only one genuine "during the work" photo exists (`Partoredjo4.jpg`); it is labelled as such. Before/after pairs appear automatically once Dennis marks photos that way.
+- **Before/after.** Only one genuine "during the work" photo exists (`Partoredjo4.jpg`); it is labelled as such. The site shows only the cover photo of a project, so labels, captions and other photos are not visible, also not once the owner marks photos that way.
 - **Privacy and cookies.** Google Analytics (`index.html`) loads without consent, and there is no privacy statement (the old footer linked to a missing `/privacy` page; the link is removed). With quote requests now stored, a privacy statement and a decision on analytics consent are needed.
 - **Static SEO data.** The business structured data and social preview image in `index.html` are not updated from the admin; change them there if the business details change.
 - **www address.** `https://www.denrabadkamers.nl` gives a certificate error: the name points to Vercel but is not added to the Vercel project. Add it under Vercel → Project → Settings → Domains and let it redirect to `denrabadkamers.nl`.

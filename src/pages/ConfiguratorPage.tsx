@@ -47,7 +47,7 @@ export default function ConfiguratorPage() {
                 src={heroPhoto?.image.src ?? sitePhotos[0]}
                 srcSet={heroPhoto?.image.srcSet}
                 sizes="(min-width: 1024px) 45vw, 100vw"
-                alt={heroPhoto ? pagePhotoAlt(heroPhoto, language) : altForSrc(sitePhotos[0], language) ?? t('marketing.heroTitle')}
+                alt={heroPhoto ? pagePhotoAlt(heroPhoto, language) : altForSrc(sitePhotos[0], language) ?? ''}
                 width={800}
                 height={600}
                 loading="lazy"

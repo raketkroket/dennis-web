@@ -39,7 +39,7 @@ export default function Ervaringen() {
             </m.div>
           </div>
         </section>
-        <ReviewsSection showIntro={false} />
+        <ReviewsSection />
         <ReviewForm />
         <section className="bg-c-231a12 px-6 py-20 text-c-f6f0e8 lg:px-8" aria-labelledby="ervaringen-cta-heading">
           <div className="mx-auto max-w-7xl border-y border-c-cfbca7/25 py-12 md:flex md:items-end md:justify-between md:gap-10">

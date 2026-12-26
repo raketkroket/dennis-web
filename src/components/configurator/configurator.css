@@ -38,10 +38,12 @@
     var(--cfg-stage);
 }
 .cfg-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cfg-title { position: absolute; left: clamp(22px, 5vw, 88px); top: clamp(24px, 4.5vh, 48px); z-index: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; pointer-events: none; }
-.cfg-title br { display: none; }
+/* The title ends before the 3D and floor plan buttons; what does not fit goes on the next line. */
+.cfg-title { position: absolute; left: clamp(22px, 5vw, 88px); right: calc(var(--cfg-pad) + 172px); top: clamp(24px, 4.5vh, 48px); z-index: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; pointer-events: none; }
 .cfg-title h2, .cfg-title h1 { font-family: 'Cormorant Garamond', ui-serif, Georgia, serif; font-weight: 500; font-size: clamp(30px, 2.6vw, 44px); line-height: 1; letter-spacing: -.01em; }
 .cfg-title p { font-size: 14px; color: var(--cfg-muted); }
+/* In a low window there is no room for a second line above the floor plan. */
+@media (min-width: 1000px) and (max-width: 1199px) and (max-height: 540px) { .cfg-title p { display: none; } }
 .cfg-note3d { position: absolute; left: clamp(22px, 5vw, 88px); bottom: 22px; font-size: 12.5px; color: var(--cfg-muted); pointer-events: none; }
 .cfg-views { position: absolute; right: var(--cfg-pad); top: clamp(28px, 6vh, 64px); z-index: 2; display: flex; padding: 3px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--cfg-line2); background: rgb(var(--c-fffdf9) / .5); }
 .cfg-views button { height: 36px; padding: 0 14px; border-radius: 2px; font-size: 13.5px; color: var(--cfg-muted); transition: background-color .3s, color .3s; }
@@ -145,9 +147,9 @@
 @media (max-width: 999px) {
   .cfg { display: block; }
   .cfg-stage { z-index: 5; height: 46svh; border-bottom: 1px solid var(--cfg-line); }
-  .cfg-title { top: 18px; left: var(--cfg-pad); }
+  .cfg-title { top: 18px; left: var(--cfg-pad); right: 0; }
   .cfg-title h2, .cfg-title h1 { font-size: 24px; }
-  .cfg-title br, .cfg-title p, .cfg-note3d { display: none; }
+  .cfg-title p, .cfg-note3d { display: none; }
   .cfg-views { top: auto; bottom: 12px; right: 12px; }
   .cfg-views button { height: 32px; padding: 0 12px; }
   .cfg-panel { position: relative; top: 0; height: auto; z-index: 2; box-shadow: none; }

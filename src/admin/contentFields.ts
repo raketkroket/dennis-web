@@ -1,6 +1,7 @@
-// The website texts Dennis can change under "Website aanpassen". Each key is
+// The website texts the owner can change under "Teksten". Each key is
 // a translation key from src/i18n/translations.ts; a saved value overrides
-// the built-in text. "list" fields are stored one item per "|" internally
+// the built-in text. Only texts that show on the page named here belong in
+// this list: tests/admin-texts.test.ts checks that. "list" fields are stored one item per "|" internally
 // but edited as separate rows; "lines" fields hold exactly two lines.
 export type ContentFieldKind = 'text' | 'textarea' | 'list' | 'lines';
 
@@ -23,26 +24,34 @@ export const contentSections: ContentSection[] = [
   {
     id: 'home',
     title: 'Homepage',
-    description: 'De eerste teksten die bezoekers zien.',
+    description: 'De teksten op de homepage, van boven naar beneden.',
     page: '/',
     fields: [
-      { key: 'marketing.heroLabel', label: 'Kleine kop boven de titel', kind: 'text' },
-      { key: 'marketing.heroTitle', label: 'Titel', kind: 'text' },
-      { key: 'marketing.heroTitleAccent', label: 'Tweede deel van de titel (schuin gedrukt)', kind: 'text' },
-      { key: 'marketing.heroDescription', label: 'Introductietekst', kind: 'textarea' },
-      { key: 'marketing.servicesLabel', label: 'Diensten: kleine kop', kind: 'text' },
-      { key: 'marketing.servicesTitle', label: 'Diensten: titel', kind: 'text' },
-      { key: 'marketing.servicesDescription', label: 'Diensten: introductie', kind: 'textarea' },
-      { key: 'marketing.estimateLabel', label: 'Prijscalculator: kleine kop', kind: 'text' },
-      { key: 'marketing.estimateTitle', label: 'Prijscalculator: titel', kind: 'text' },
-      { key: 'marketing.estimateSteps', label: 'Prijscalculator: stappen', kind: 'list' },
-      { key: 'shared.whatCustomersSay', label: 'Ervaringen: titel', kind: 'text' },
-      { key: 'shared.reviewsDescription', label: 'Ervaringen: introductie', kind: 'textarea' },
-      { key: 'aboutPage.customersValue', label: 'Cijfer: tevreden klanten', help: 'Ook gebruikt op de pagina Over ons.', kind: 'text' },
-      { key: 'aboutPage.experienceValue', label: 'Cijfer: ervaring', help: 'Ook gebruikt op de pagina Over ons.', kind: 'text' },
-      { key: 'shared.callToAction', label: 'Onderaan: kleine kop', kind: 'text' },
-      { key: 'shared.dreamRenovation', label: 'Onderaan: titel', kind: 'text' },
-      { key: 'shared.ctaDescription', label: 'Onderaan: tekst', kind: 'textarea' },
+      { key: 'studio.heroKicker', label: 'Kleine regel boven de titel', kind: 'text' },
+      { key: 'studio.heroTitle', label: 'Titel', kind: 'text' },
+      { key: 'studio.heroText', label: 'Tekst onder de titel', kind: 'textarea' },
+      { key: 'studio.introStatement', label: 'Over Denra: grote zin', kind: 'textarea' },
+      { key: 'studio.introText', label: 'Over Denra: tekst', kind: 'textarea' },
+      { key: 'aboutPage.experienceValue', label: 'Cijfer "ervaring" (leeg laten om te verbergen)', kind: 'text', help: 'Alleen invullen als het klopt. Begin met het getal, bijvoorbeeld "10+ jaar": de homepage en Over ons laten alleen zien wat voor de eerste spatie staat.' },
+      { key: 'aboutPage.customersValue', label: 'Cijfer "tevreden klanten" (leeg laten om te verbergen)', kind: 'text', help: 'Alleen invullen als het klopt. Staat ook op de pagina Over ons.' },
+      { key: 'studio.projectsTitle', label: 'Projecten: titel', kind: 'text' },
+      { key: 'studio.processTitle', label: 'Werkwijze: titel', kind: 'text' },
+      { key: 'studio.processText', label: 'Werkwijze: introductie', kind: 'textarea' },
+      { key: 'studio.processStages', label: 'Werkwijze: namen van de stappen', kind: 'list', help: 'Zes korte namen, het liefst van een of twee woorden, in de volgorde van de beelden. De uitleg hieronder hoort in dezelfde volgorde.' },
+      { key: 'studio.processTexts', label: 'Werkwijze: uitleg per stap', kind: 'list' },
+      { key: 'studio.calcTitle', label: 'Prijscalculator: titel', kind: 'text' },
+      { key: 'studio.calcText', label: 'Prijscalculator: tekst', kind: 'textarea' },
+      { key: 'studio.servicesTitle', label: 'Diensten: titel', kind: 'text' },
+      { key: 'marketing.bathroomServiceDesc', label: 'Diensten: badkamerrenovatie', kind: 'text' },
+      { key: 'marketing.toiletServiceDesc', label: 'Diensten: toiletrenovatie', kind: 'text' },
+      { key: 'marketing.floorServiceDesc', label: 'Diensten: vloeren', kind: 'text' },
+      { key: 'marketing.ceilingServiceDesc', label: 'Diensten: verlaagde plafonds en spots', kind: 'text' },
+      { key: 'marketing.plasterServiceDesc', label: 'Diensten: stucwerk', kind: 'text' },
+      { key: 'marketing.paintingServiceDesc', label: 'Diensten: schilderwerk', kind: 'text' },
+      { key: 'studio.areasTitle', label: 'Werkgebied: titel', kind: 'text', help: 'Staat ook op de contactpagina. De plaatsen zelf past u aan bij Bedrijfsgegevens.' },
+      { key: 'studio.areasText', label: 'Werkgebied: tekst', kind: 'textarea', help: 'Staat ook op de contactpagina, de dienstenpagina’s en de kostenpagina.' },
+      { key: 'studio.contactTitle', label: 'Onderaan: titel', kind: 'text', help: 'Staat ook onderaan de dienstenpagina’s, de kostenpagina en Over ons.' },
+      { key: 'studio.contactText', label: 'Onderaan: tekst', kind: 'textarea', help: 'Staat ook onderaan de dienstenpagina’s, de kostenpagina en Over ons.' },
     ],
   },
   {
@@ -143,10 +152,10 @@ export const contentSections: ContentSection[] = [
     description: 'Het verhaal van Denra.',
     page: '/over-ons',
     fields: [
-      { key: 'aboutPage.description', label: 'Introductie', kind: 'textarea' },
+      { key: 'aboutPage.description', label: 'Introductie', kind: 'textarea', help: 'Alleen te zien op een groter scherm, niet op een telefoon of in een smal of laag venster.' },
       { key: 'aboutPage.intro', label: 'Tweede alinea', kind: 'textarea' },
-      { key: 'aboutPage.customersValue', label: 'Cijfer "tevreden klanten" (leeg laten om te verbergen)', kind: 'text', help: 'Alleen invullen als het klopt.' },
-      { key: 'aboutPage.experienceValue', label: 'Cijfer "ervaring" (leeg laten om te verbergen)', kind: 'text', help: 'Alleen invullen als het klopt.' },
+      { key: 'aboutPage.customersValue', label: 'Cijfer "tevreden klanten" (leeg laten om te verbergen)', kind: 'text', help: 'Alleen invullen als het klopt. Staat ook op de homepage.' },
+      { key: 'aboutPage.experienceValue', label: 'Cijfer "ervaring" (leeg laten om te verbergen)', kind: 'text', help: 'Alleen invullen als het klopt. Begin met het getal, bijvoorbeeld "10+ jaar": de homepage en Over ons laten alleen zien wat voor de eerste spatie staat.' },
       { key: 'aboutPage.quote', label: 'Citaat', kind: 'textarea' },
       { key: 'aboutPage.whyTitle', label: 'Waarom Denra: titel', kind: 'text' },
       { key: 'aboutPage.whyDescription', label: 'Waarom Denra: tekst', kind: 'textarea' },
@@ -158,17 +167,28 @@ export const contentSections: ContentSection[] = [
   },
   {
     id: 'contact',
-    title: 'Contact en calculator',
-    description: 'Teksten op de contactpagina en bij de prijsberekening.',
+    title: 'Contact',
+    description: 'De teksten op de contactpagina.',
     page: '/contact',
     fields: [
-      { key: 'home.getAcquainted', label: 'Contact: titel', kind: 'text' },
-      { key: 'home.contactDescription', label: 'Contact: introductie', kind: 'textarea' },
-      { key: 'home.contactWithin24', label: 'Contact: tekst bij de verzendknop', kind: 'text' },
-      { key: 'configuratorPage.description', label: 'Calculator: introductie', kind: 'textarea' },
-      { key: 'configurator.disclaimer', label: 'Calculator: wat wel en niet is inbegrepen', kind: 'textarea', help: 'Wordt getoond bij de prijsindicatie. Houd dit gelijk aan uw werkelijke voorwaarden.' },
-      { key: 'configurator.materialsIncluded', label: 'Calculator: materialen', kind: 'text' },
-      { key: 'configurator.includingVat', label: 'Calculator: btw-vermelding naast de prijs', kind: 'text', help: 'Bijvoorbeeld "incl. btw". Pas dit alleen aan als de prijzen anders berekend worden.' },
+      { key: 'home.getAcquainted', label: 'Titel', kind: 'text' },
+      { key: 'home.contactDescription', label: 'Introductie', kind: 'textarea' },
+      { key: 'home.contactWithin24', label: 'Tekst bij de verzendknop', kind: 'text' },
+    ],
+  },
+  {
+    id: 'calculator',
+    title: 'Calculator',
+    description: 'De teksten bij de prijscalculator. De prijzen zelf past u aan bij Calculator en prijzen.',
+    page: '/configurator',
+    fields: [
+      { key: 'configuratorPage.title', label: 'Titel', kind: 'text' },
+      { key: 'marketing.estimateLabel', label: 'Kleine regel bij de titel', kind: 'text', help: 'Alleen te zien op een breed scherm, niet op een telefoon of in een klein venster.' },
+      { key: 'configurator.includingVat', label: 'Btw-vermelding naast de prijs', kind: 'text', help: 'Bijvoorbeeld "incl. btw". Pas dit alleen aan als de prijzen anders berekend worden. Staat ook op de kostenpagina en bij de berekening in het contactformulier. In de e-mails van een aanvraag staat altijd "incl. btw".' },
+      { key: 'configurator.disclaimer', label: 'Laatste stap: wat wel en niet is inbegrepen', kind: 'textarea', help: 'Wordt getoond bij de prijsindicatie. Houd dit gelijk aan uw werkelijke voorwaarden.' },
+      { key: 'configurator.materialsIncluded', label: 'Laatste stap: materialen', kind: 'text' },
+      { key: 'studio.cfgTitle', label: 'Uitleg onder de calculator: titel', kind: 'text' },
+      { key: 'configuratorPage.description', label: 'Uitleg onder de calculator: tekst', kind: 'textarea' },
     ],
   },
   {
@@ -224,3 +244,6 @@ export const contentSections: ContentSection[] = [
     ],
   },
 ];
+
+/** Every text once. Some stand on two tabs, and one save may not hold the same key twice. */
+export const contentFields = [...new Map(contentSections.flatMap((section) => section.fields).map((field) => [field.key, field])).values()];

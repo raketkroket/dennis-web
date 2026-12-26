@@ -319,7 +319,9 @@ export function useSaveState() {
       return false;
     }
   }, []);
-  return { state, setState, run };
+  /** For when the entry changes: the message about a refused save is then no longer true. */
+  const clearError = useCallback(() => setState((current) => (current.status === 'error' ? { status: 'idle' } : current)), []);
+  return { state, setState, run, clearError };
 }
 
 /** Turns database and network errors into plain Dutch. */
@@ -335,17 +337,18 @@ export function friendlyError(error: unknown): string {
   return /^[A-Z].*[.!]$/.test(message) && message.length < 200 ? message : 'Opslaan is niet gelukt. Probeer het opnieuw; uw wijzigingen staan nog op deze pagina.';
 }
 
-export function SaveBar({ state, dirty, onSave, onReset, saveLabel = 'Opslaan', disabled, extra }: { state: SaveState; dirty: boolean; onSave: () => void; onReset?: () => void; saveLabel?: string; disabled?: boolean; extra?: ReactNode }) {
+/** `elsewhere` tells about unsaved work that is not on the screen now, on another tab for example. */
+export function SaveBar({ state, dirty, elsewhere, onSave, onReset, saveLabel = 'Opslaan', disabled, extra }: { state: SaveState; dirty: boolean; elsewhere?: string | false; onSave: () => void; onReset?: () => void; saveLabel?: string; disabled?: boolean; extra?: ReactNode }) {
   const message = state.status === 'saving' ? 'Bezig met opslaan…'
     : state.status === 'error' ? state.message
       : dirty ? 'U heeft wijzigingen die nog niet zijn opgeslagen.'
         : state.status === 'saved' ? `Opgeslagen om ${state.at.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })}. De website is bijgewerkt.`
-          : 'Alles is opgeslagen.';
+          : elsewhere ? '' : 'Alles is opgeslagen.';
   return (
     <div className="sticky bottom-0 z-20 -mx-4 mt-10 border-t border-denra-line bg-denra-ivory/95 px-4 py-3 backdrop-blur sm:-mx-8 sm:px-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p role="status" aria-live="polite" className={`text-[15px] ${state.status === 'error' ? 'text-[#A33B32]' : dirty ? 'text-[#5E4419]' : 'text-denra-muted'}`}>{message}</p>
-        <div className="flex gap-3">
+        <p role="status" aria-live="polite" className={`text-[15px] ${state.status === 'error' ? 'text-[#A33B32]' : dirty || elsewhere ? 'text-[#5E4419]' : 'text-denra-muted'}`}>{message} {elsewhere}</p>
+        <div className="flex gap-3 md:shrink-0">
           {extra}
           {onReset && dirty && <button type="button" onClick={onReset} className="btn-secondary min-h-12">Wijzigingen ongedaan maken</button>}
           <button type="button" onClick={onSave} disabled={disabled || state.status === 'saving' || !dirty} className="btn-primary min-h-12 min-w-[9rem]">

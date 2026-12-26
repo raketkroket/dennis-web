@@ -6,7 +6,7 @@ Wijzigingen staan direct op de website zodra u op **Opslaan** drukt. Vergeet u o
 
 Klaar met aanpassen? Klik links onderin op **Website bijwerken**. Na ongeveer twee minuten staan uw wijzigingen vast in de pagina's: sneller voor bezoekers, en zo leest Google ze ook.
 
-Een uitgebreide handleiding met afbeeldingen staat in `docs/Handleiding-beheer-Denra.pdf`.
+Een uitgebreide handleiding met afbeeldingen staat in `docs/Handleiding-beheer-Denra.pdf`. De afbeeldingen daarin zijn van oktober 2026: bij **Teksten** zijn Contact en Calculator sindsdien twee tabbladen. Staat er in die handleiding iets anders dan hieronder, dan geldt wat hieronder staat.
 
 ## Overzicht
 
@@ -20,12 +20,12 @@ De startpagina van het beheer. U ziet hoeveel nieuwe aanvragen en reviews op u w
 ## Projecten
 
 - **Nieuw project**: vul een titel in, kies Badkamer, Toilet of Interieur en voeg foto's toe. Een plaats en omschrijving zijn handig, maar vul ze alleen in als ze kloppen.
-- **Foto's toevoegen**: kies foto's uit de fotobibliotheek of upload ze direct vanaf uw telefoon. Kies daarna welke foto de **omslagfoto** is; die ziet een bezoeker in het overzicht.
-- **Soort foto**: zet een foto op "Tijdens de verbouwing" of "Voor" als hij de oude situatie of het werk in uitvoering laat zien. Heeft een project zowel een "Voor"- als een "Na"-foto, dan toont de website ze naast elkaar.
+- **Foto's toevoegen**: kies foto's uit de fotobibliotheek of upload ze direct vanaf uw telefoon. Kies daarna welke foto de **omslagfoto** is: van elk project ziet een bezoeker alleen die foto.
+- **Soort foto**: zet een foto op "Tijdens de verbouwing" of "Voor" als hij de oude situatie of het werk in uitvoering laat zien. De soort en het bijschrift worden bewaard, maar staan nu niet op de website.
 - **Zichtbaar / Verborgen / Gearchiveerd**: verborgen projecten ziet alleen u. Gearchiveerde projecten staan apart onder **Archief** en kunt u later terugzetten.
 - **Volgorde**: met de pijltjes zet u projecten hoger of lager. De volgorde in het beheer is de volgorde op de website.
-- **Uitlichten**: projecten met een ster komen als eerste op de homepage.
-- **Review koppelen**: heeft de klant van dit project een review geschreven, koppel die dan.
+- **Uitlichten**: de eerste zes projecten met een ster staan op de homepage. Op de dienstenpagina's staan projecten met een ster vooraan.
+- **Review koppelen**: heeft de klant van dit project een review geschreven, koppel die dan. Op de dienstenpagina's komt het project dan eerder in beeld. De review zelf staat op de pagina Ervaringen.
 
 ## Foto's
 
@@ -35,7 +35,7 @@ Alle foto's op één plek. Upload hier meerdere foto's tegelijk; ze worden autom
 
 Reviews die klanten via de website sturen, verschijnen pas nadat u op **Publiceren op de website** drukt. U kunt een review ook weer van de website halen. De knoppen in de e-mail die u bij elke review krijgt, blijven gewoon werken.
 
-De reviews van de vorige website staan onderaan. Die kunt u niet aanpassen, maar wel **verbergen** en later weer tonen.
+De reviews van de vorige website staan onderaan. De tekst daarvan kunt u niet aanpassen, de datum wel. U kunt ze ook **verbergen** en later weer tonen.
 
 ## Aanvragen
 
@@ -43,7 +43,7 @@ Elke offerteaanvraag via de website staat hier, ook als een e-mail niet aankomt.
 
 ## Teksten
 
-Pas hier de teksten van de homepage, de dienstenpagina's, de kostenpagina, de pagina's voor Almere en Amsterdam, Over ons en Contact aan, en de **veelgestelde vragen** per pagina. Staat er {price} of {area} in een tekst, laat dat dan staan: daar vult de website zelf de prijs en oppervlakte uit de calculator in. De prijzen op de badkamer- en calculatorpagina komen rechtstreeks uit **Calculator en prijzen**; pas ze daar aan.
+Pas hier de teksten van de homepage, de dienstenpagina's, de kostenpagina, de pagina's voor Almere en Amsterdam, Over ons, Contact en de calculator aan, en de **veelgestelde vragen** per pagina. Staat er {price} of {area} in een tekst, laat dat dan staan: daar vult de website zelf de prijs en oppervlakte uit de calculator in. De prijzen op de badkamer- en calculatorpagina komen rechtstreeks uit **Calculator en prijzen**; pas ze daar aan.
 
 - Links staat de Nederlandse tekst, rechts de Engelse. Laat u de Engelse tekst leeg, dan ziet een Engelstalige bezoeker uw Nederlandse tekst.
 - Heeft u de Nederlandse tekst aangepast maar de Engelse niet, dan krijgt u een melding.
@@ -59,7 +59,7 @@ De prijzen in de prijscalculator op de website.
 
 ## Bedrijfsgegevens
 
-Telefoonnummer, WhatsApp, e-mailadres, adres, openingstijden, werkgebied en links naar Instagram, Facebook en TikTok. Deze gegevens staan overal op de website, ook in de knoppen om te bellen en te WhatsAppen.
+Telefoonnummer, WhatsApp, e-mailadres, adres, openingstijden, werkgebied en links naar Instagram, Facebook en TikTok. Deze gegevens staan overal op de website, ook in de knoppen om te bellen en te WhatsAppen. Alleen de pagina's voor Almere en Amsterdam hebben een eigen, vaste lijst met plaatsen.
 
 ## Wachtwoord vergeten
 

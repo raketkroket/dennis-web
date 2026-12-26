@@ -185,7 +185,7 @@ export default function ProjectEditor() {
                 { value: 'hidden', label: 'Verborgen', description: 'Concept, alleen in beheer' },
                 { value: 'archived', label: 'Gearchiveerd', description: 'Opgeborgen, niet zichtbaar' },
               ]} />
-              <Toggle label="Uitlichten op de homepage" checked={draft.isFeatured} onChange={(isFeatured) => update({ isFeatured })} help="Uitgelichte projecten met een grote foto verschijnen bovenaan de homepage." />
+              <Toggle label="Uitlichten op de homepage" checked={draft.isFeatured} onChange={(isFeatured) => update({ isFeatured })} help="De eerste zes uitgelichte projecten staan op de homepage. Op de dienstenpagina’s staan uitgelichte projecten vooraan." />
             </div>
           </Panel>
 
@@ -199,7 +199,7 @@ export default function ProjectEditor() {
               ]} />
               <TextField label="Plaats" value={draft.location} onChange={(location) => update({ location })} error={shownErrors.location} help="Alleen invullen als u de plaats zeker weet en de klant er geen bezwaar tegen heeft." placeholder="Bijvoorbeeld: Almere Poort" />
               <BilingualField label="Korte omschrijving van het werk" multiline nl={draft.summaryNl} en={draft.summaryEn} onChangeNl={(summaryNl) => update({ summaryNl })} onChangeEn={(summaryEn) => update({ summaryEn })} help="Eén of twee zinnen over wat er is gedaan." />
-              <FieldShell label="Review van deze klant" help="Koppel alleen een review als die echt over dit project gaat. De review verschijnt dan op de projectpagina.">
+              <FieldShell label="Review van deze klant" help="Koppel alleen een review als die echt over dit project gaat. Op de dienstenpagina’s komt het project dan eerder in beeld. De review zelf staat op de pagina Ervaringen.">
                 {({ id: fieldId, describedBy }) => (
                   <select id={fieldId} aria-describedby={describedBy} value={draft.reviewRef} onChange={(event) => update({ reviewRef: event.target.value })} className="block min-h-12 w-full border border-denra-ink/25 bg-white px-4 text-[17px]">
                     <option value="">Geen review koppelen</option>
@@ -211,7 +211,7 @@ export default function ProjectEditor() {
             </div>
           </Panel>
 
-          <Panel title="Foto’s" description="De omslagfoto is de foto die in overzichten wordt getoond. Zet de mooiste foto’s bovenaan.">
+          <Panel title="Foto’s" description="Bezoekers zien van elk project alleen de omslagfoto. De andere foto’s, de soort en het bijschrift worden bewaard, maar staan nu niet op de website.">
             {shownErrors.photos && <div className="mb-4"><Notice tone="error">{shownErrors.photos}</Notice></div>}
             {draft.photos.length === 0 && <p className="mb-4 text-denra-muted">Nog geen foto’s toegevoegd.</p>}
             <ol className="space-y-3">

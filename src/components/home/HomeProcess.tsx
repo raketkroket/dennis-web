@@ -17,7 +17,8 @@ const sizes = '(min-width: 1024px) 60vw, 100vw';
 // the next one fades in by how far along you are.
 export default function HomeProcess() {
   const { t } = useLanguage();
-  const stages = t('studio.processStages').split('|');
+  const names = t('studio.processStages').split('|');
+  const stages = frames.map((_, index) => names[index] ?? '');
   const texts = t('studio.processTexts').split('|');
   const [value, setValue] = useState(0);
   const [touched, setTouched] = useState(false);
@@ -99,7 +100,7 @@ export default function HomeProcess() {
                 src={image.img.src}
                 srcSet={Object.values(image.sources)[0]}
                 sizes={sizes}
-                alt={index === current ? `${t('studio.processRule')}: ${stages[index]}` : ''}
+                alt={index === current ? [t('studio.processRule'), stages[index]].filter(Boolean).join(': ') : ''}
                 aria-hidden={index === current ? undefined : true}
                 width={1600}
                 height={1200}
@@ -128,11 +129,11 @@ export default function HomeProcess() {
               onPointerUp={() => glide(current)}
               onKeyDown={onKeyDown}
               aria-label={t('studio.processRule')}
-              aria-valuetext={stages[current]}
+              aria-valuetext={stages[current] || undefined}
             />
             <ol className="st-rule-stops">
               {stages.map((stage, index) => (
-                <li key={stage} style={{ left: `${(index / last) * 100}%` }}>
+                <li key={index} style={{ left: `${(index / last) * 100}%` }}>
                   <button type="button" onClick={() => { setTouched(true); glide(index); }} data-on={index === current} tabIndex={-1}>
                     <span className="st-nums">{index + 1}</span>
                     <span className="st-rule-name">{stage}</span>

@@ -55,7 +55,7 @@ export default function Projects() {
     <div className="space-y-6">
       <PageHeader
         title="Projecten"
-        description="De volgorde hier is de volgorde op de website. Projecten met een ster komen als eerste op de homepage."
+        description="De volgorde hier is de volgorde op de website. De eerste zes projecten met een ster staan op de homepage."
         actions={<Link to="/admin/projecten/nieuw" className="btn-primary min-h-12"><Plus size={18} aria-hidden="true" />Nieuw project</Link>}
       />
       <div className="flex gap-2" role="group" aria-label="Welke projecten tonen">

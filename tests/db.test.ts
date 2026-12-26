@@ -88,7 +88,7 @@ test('visitors and logged-in non-admins cannot change content', async () => {
     await rejects(role, sub, `select public.save_calculator('{"rooms":[],"options":[]}'::jsonb)`);
     assert.equal((await rows(role, sub, `update public.projects set title_nl = 'Gehackt' returning id`)).length, 0);
     assert.equal((await rows(role, sub, `update public.business_settings set phone_display = '0000000' returning id`)).length, 0);
-    await rejects(role, sub, `insert into public.site_content (key, value_nl) values ('marketing.heroTitle', 'Gehackt')`);
+    await rejects(role, sub, `insert into public.site_content (key, value_nl) values ('studio.heroTitle', 'Gehackt')`);
     await rejects(role, sub, `insert into storage.objects (bucket_id, name) values ('project-photos', 'x/test.webp')`);
   }
   assert.equal((await rows('authenticated', visitorId, `update public.reviews set status = 'approved' returning id`)).length, 0);

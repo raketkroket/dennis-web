@@ -8,7 +8,7 @@
     "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.api.json --noEmit && tsc -p tsconfig.node.json --noEmit",
-    "test": "node --test tests/calculator.test.ts",
+    "test": "node --test tests/calculator.test.ts tests/admin-texts.test.ts",
     "test:db": "node --test tests/db.test.ts",
     "cms:seed-sql": "node scripts/generate-cms-seed.ts",
     "preview": "vite preview"

@@ -166,7 +166,7 @@ export default function CalculatorAdmin() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Calculator en prijzen" description={<>De prijzen die bezoekers in de prijscalculator zien en die bij een offerteaanvraag worden meegestuurd. De website zet er “incl. btw” bij; die tekst past u aan bij <GuardedLink to="/admin/website" className="underline">Website aanpassen</GuardedLink>.</>} />
+      <PageHeader title="Calculator en prijzen" description={<>De prijzen die bezoekers in de prijscalculator zien en die bij een offerteaanvraag worden meegestuurd. De website zet er “incl. btw” bij; die tekst past u aan bij <GuardedLink to="/admin/website" className="underline">Teksten</GuardedLink>, tabblad Calculator.</>} />
 
       {draft.rooms.map((room) => (
         <Panel key={room.roomType} title={`Basisprijs ${room.labelNl.toLowerCase()}`} description="De basisprijs geldt tot een bepaalde oppervlakte. Daarboven komt een bedrag per extra m² bij.">

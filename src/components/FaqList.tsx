@@ -23,7 +23,7 @@ export function FaqDetails({ items, className = '' }: { items: FaqItem[]; classN
 }
 
 /**
- * Frequently asked questions as managed in the admin (Website aanpassen →
+ * Frequently asked questions as managed in the admin (Teksten →
  * Veelgestelde vragen). Answers are in the HTML even while folded shut.
  */
 export default function FaqList({ pages, id }: { pages: FaqPage[]; id: string }) {

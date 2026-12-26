@@ -15,7 +15,7 @@ export interface PagePhotoSlot {
 export const pagePhotoSlots: PagePhotoSlot[] = [
   { id: 'homeHero', label: 'Grote foto bovenaan', page: 'Homepage', path: '/', shape: 'liggend' },
   { id: 'homeServices', label: 'Foto bij de diensten', page: 'Homepage', path: '/', shape: 'staand' },
-  { id: 'calculatorHero', label: 'Foto bovenaan', page: 'Prijs berekenen', path: '/configurator', shape: 'liggend' },
+  { id: 'calculatorHero', label: 'Foto onder de calculator', page: 'Prijs berekenen', path: '/configurator', shape: 'liggend' },
   { id: 'localBathroom', label: 'Foto bovenaan', page: 'Badkamer renovatie Almere en Amsterdam', path: '/badkamer-renovatie-almere', shape: 'liggend' },
   { id: 'localToilet', label: 'Foto bovenaan', page: 'WC renovatie Almere en Amsterdam', path: '/wc-renovatie-almere', shape: 'liggend' },
 ];

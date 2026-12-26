@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ExternalLink, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { translations } from '../../i18n/translations';
 import { faqPages, type Faq, type FaqPage } from '../../content/defaults';
 import { faqFromRow, type FaqRow } from '../../content/load';
 import { useSiteContent } from '../../content/SiteContentProvider';
 import { useAdminClient } from '../auth';
-import { contentSections, type ContentField } from '../contentFields';
+import { contentFields, contentSections, type ContentField } from '../contentFields';
 import { BilingualField, friendlyError, IconButton, ListEditor, LoadingBlock, Notice, PageHeader, Panel, SaveBar, TextField, Toggle, useSaveState, useUnsavedChanges } from '../ui';
 
 type Values = Record<string, { nl: string; en: string }>;
@@ -15,7 +15,10 @@ function builtIn(language: 'nl' | 'en', key: string): string {
   return ((translations[language] as Record<string, Record<string, string>>)[section]?.[entry]) ?? '';
 }
 
-const clean = (value: string) => value.replace(/\|/g, '/').trim();
+// "|" keeps the lines of a list apart, so it cannot be part of a text. Spaces at the ends and empty lines at
+// the bottom only go when saving: while someone types, the space after a word is still at the end.
+const clean = (value: string) => value.replace(/\|/g, '/');
+const tidy = (value: string) => value.split('|').map((line) => line.trim()).join('|').replace(/\|+$/, '');
 
 export default function SiteContent() {
   const client = useAdminClient();
@@ -24,15 +27,15 @@ export default function SiteContent() {
   const [saved, setSaved] = useState<Values | null>(null);
   const [draft, setDraft] = useState<Values | null>(null);
   const [loadError, setLoadError] = useState('');
-  const { state, run } = useSaveState();
-
-  const allFields = useMemo(() => contentSections.flatMap((section) => section.fields), []);
+  const [faqDirty, setFaqDirty] = useState(false);
+  const { state, run, clearError } = useSaveState();
+  useEffect(clearError, [draft, clearError]);
 
   const load = useCallback(async () => {
     const { data, error } = await client.from('site_content').select('key, value_nl, value_en');
     if (error) return setLoadError(friendlyError(error));
     const values: Values = {};
-    for (const field of allFields) {
+    for (const field of contentFields) {
       const row = (data as { key: string; value_nl: string; value_en: string }[]).find((candidate) => candidate.key === field.key);
       // An empty English value next to an edited Dutch one means "show the Dutch text".
       values[field.key] = row
@@ -41,7 +44,7 @@ export default function SiteContent() {
     }
     setSaved(values);
     setDraft(values);
-  }, [client, allFields]);
+  }, [client]);
   useEffect(() => { void load(); }, [load]);
 
   const dirty = Boolean(draft && saved && JSON.stringify(draft) !== JSON.stringify(saved));
@@ -49,34 +52,44 @@ export default function SiteContent() {
 
   const save = () => run(async () => {
     if (!draft || !saved) return;
-    const changed = allFields.filter((field) => JSON.stringify(draft[field.key]) !== JSON.stringify(saved[field.key]));
+    const changed = contentFields.filter((field) => JSON.stringify(draft[field.key]) !== JSON.stringify(saved[field.key]));
+    const stored = { ...draft };
     const upserts: { key: string; value_nl: string; value_en: string }[] = [];
     const removals: string[] = [];
     for (const field of changed) {
-      const value = draft[field.key];
+      const value = { nl: tidy(draft[field.key].nl), en: tidy(draft[field.key].en) };
       // Only store what differs from the built-in text, so later
       // improvements to the built-in wording still reach the site.
       // A single space means "deliberately empty" (used to hide a figure).
-      const hidden = field.key.endsWith('Value') && !value.nl.trim();
-      const dutchEdited = value.nl.trim() !== builtIn('nl', field.key);
-      const nl = hidden ? ' ' : dutchEdited ? value.nl.trim() : '';
-      // With edited Dutch, English is stored as shown: kept, rewritten or
+      const hidden = field.key.endsWith('Value') && !value.nl;
+      stored[field.key] = hidden ? { nl: '', en: '' } : value;
+      // An emptied English text needs the Dutch one beside it, also when that is still the built-in text.
+      const storeDutch = value.nl !== builtIn('nl', field.key) || !value.en;
+      const nl = hidden ? ' ' : storeDutch ? value.nl : '';
+      // Next to a stored Dutch text, English is stored as shown: kept, rewritten or
       // emptied (empty = English visitors see the Dutch text).
-      const en = hidden ? ' ' : dutchEdited ? value.en.trim() : value.en.trim() === builtIn('en', field.key) ? '' : value.en.trim();
+      const en = hidden ? ' ' : storeDutch ? value.en : value.en === builtIn('en', field.key) ? '' : value.en;
       if (!nl && !en) removals.push(field.key);
       else upserts.push({ key: field.key, value_nl: nl, value_en: en });
     }
-    const emptyRequired = changed.find((field) => !draft[field.key].nl.trim() && !field.key.endsWith('Value'));
-    if (emptyRequired) throw new Error(`“${emptyRequired.label}” mag niet leeg zijn.`);
+    const emptyRequired = changed.find((field) => !stored[field.key].nl && !field.key.endsWith('Value'));
+    if (emptyRequired) {
+      const place = contentSections.find((candidate) => candidate.fields.includes(emptyRequired))?.title;
+      throw new Error(`Op het tabblad ${place} is “${emptyRequired.label}” leeg. Vul daar een Nederlandse tekst in.`);
+    }
     if (upserts.length) {
       const { error } = await client.from('site_content').upsert(upserts);
       if (error) throw error;
+      // These are on the website now, also when the rest fails.
+      setSaved((current) => ({ ...current, ...Object.fromEntries(upserts.map(({ key }) => [key, stored[key]])) }));
     }
     if (removals.length) {
       const { error } = await client.from('site_content').delete().in('key', removals);
       if (error) throw error;
     }
-    setSaved(draft);
+    setSaved(stored);
+    // Show what was stored, unless someone typed on while it was being saved.
+    setDraft((current) => (current === draft ? stored : current));
     await reload();
   });
 
@@ -103,7 +116,9 @@ export default function SiteContent() {
       </div>
 
       {loadError && <Notice tone="error">{loadError}</Notice>}
-      {tab === 'faq' ? <FaqEditor /> : !draft || !section ? (!loadError && <LoadingBlock />) : (
+      {/* Stays on the page out of sight, so that typed questions are still there after a look at another tab. */}
+      <div hidden={tab !== 'faq'} className="space-y-6"><FaqEditor open={tab === 'faq'} onDirty={setFaqDirty} textsDirty={dirty} /></div>
+      {tab === 'faq' ? null : !draft || !section ? (!loadError && <LoadingBlock />) : (
         <>
           <Panel title={section.title} description={<>{section.description} <a href={section.page} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline underline-offset-4">Bekijk deze pagina<ExternalLink size={14} aria-hidden="true" /></a></>}>
             <div className="space-y-8">
@@ -112,7 +127,7 @@ export default function SiteContent() {
               ))}
             </div>
           </Panel>
-          <SaveBar state={state} dirty={dirty} onSave={save} onReset={() => setDraft(saved)} saveLabel="Teksten opslaan" />
+          <SaveBar state={state} dirty={dirty} elsewhere={faqDirty && 'Bij Veelgestelde vragen is nog niet alles opgeslagen.'} onSave={save} onReset={() => setDraft(saved)} saveLabel="Teksten opslaan" />
         </>
       )}
     </div>
@@ -131,7 +146,7 @@ function FieldEditor({ field, value, onChange }: { field: ContentField; value: {
   const englishWarning = staleEnglish && <p className="text-[14px] text-[#5E4419]">Let op: de Engelse tekst is nog de oude versie. Pas hem aan of maak hem leeg om de Nederlandse tekst te tonen.</p>;
 
   if (field.kind === 'list') {
-    const split = (text: string) => (text ? text.split('|') : []);
+    const split = (text: string) => text.split('|');
     return (
       <div className="space-y-4 border-b border-denra-line pb-8 last:border-0">
         <div className="grid gap-6 lg:grid-cols-2">
@@ -170,27 +185,39 @@ function FieldEditor({ field, value, onChange }: { field: ContentField; value: {
   );
 }
 
-function FaqEditor() {
+function FaqEditor({ open, onDirty, textsDirty }: { open: boolean; onDirty: (dirty: boolean) => void; textsDirty: boolean }) {
   const client = useAdminClient();
   const { reload } = useSiteContent();
   const [page, setPage] = useState<FaqPage>('algemeen');
   const [items, setItems] = useState<Faq[] | null>(null);
   const [saved, setSaved] = useState('');
   const [error, setError] = useState('');
-  const { state, run } = useSaveState();
+  const { state, run, clearError } = useSaveState();
+  useEffect(clearError, [items, clearError]);
 
+  // Loads when the tab is opened, and again at the next visit when that failed. An answer for a page that
+  // is no longer chosen is ignored: saving would put those questions on the wrong page.
+  const loaded = useRef<FaqPage | null>(null);
   useEffect(() => {
+    if (!open || loaded.current === page) return undefined;
+    let wanted = true;
+    loaded.current = null;
     setItems(null);
+    setError('');
     client.from('faqs').select('*').eq('page', page).order('sort_order').then(({ data, error: loadError }) => {
+      if (!wanted) return;
       if (loadError) return setError(friendlyError(loadError));
       const next = (data as FaqRow[]).map(faqFromRow);
+      loaded.current = page;
       setItems(next);
       setSaved(JSON.stringify(next));
     });
-  }, [client, page]);
+    return () => { wanted = false; };
+  }, [client, page, open]);
 
   const dirty = items !== null && JSON.stringify(items) !== saved;
   useUnsavedChanges(dirty);
+  useEffect(() => onDirty(dirty), [dirty, onDirty]);
   const update = (index: number, patch: Partial<Faq>) => setItems((current) => current?.map((item, position) => (position === index ? { ...item, ...patch } : item)) ?? null);
   const move = (index: number, direction: number) => setItems((current) => {
     if (!current) return current;
@@ -215,14 +242,14 @@ function FaqEditor() {
 
   return (
     <>
-      <Panel title="Veelgestelde vragen" description="Kies de pagina waarop de vragen staan. Algemene vragen staan op de homepage en de contactpagina.">
+      <Panel title="Veelgestelde vragen" description="Kies de pagina waarop de vragen staan. Algemene vragen staan bij de calculator, op de contactpagina en onder de vragen van de dienstenpagina’s en de kostenpagina. De vragen van Badkamerrenovatie staan ook op de kostenpagina.">
         <div className="mb-6 flex flex-wrap gap-2">
           {faqPages.map((option) => (
-            <button key={option.id} type="button" aria-pressed={page === option.id} onClick={() => { if (!dirty || window.confirm('De wijzigingen op deze pagina zijn nog niet opgeslagen. Toch wisselen?')) setPage(option.id); }} className={`min-h-11 px-4 text-[15px] ${page === option.id ? 'bg-denra-ink text-denra-ivory' : 'border border-denra-ink/20'}`}>{option.label}</button>
+            <button key={option.id} type="button" disabled={state.status === 'saving'} aria-pressed={page === option.id} onClick={() => { if (!dirty || window.confirm('De wijzigingen op deze pagina zijn nog niet opgeslagen. Toch wisselen?')) setPage(option.id); }} className={`min-h-11 px-4 text-[15px] ${page === option.id ? 'bg-denra-ink text-denra-ivory' : 'border border-denra-ink/20'}`}>{option.label}</button>
           ))}
         </div>
         {error && <Notice tone="error">{error}</Notice>}
-        {!items ? <LoadingBlock /> : (
+        {!items ? !error && <LoadingBlock /> : (
           <>
             {items.length === 0 && <p className="text-denra-muted">Er staan nog geen vragen op deze pagina.</p>}
             <ol className="space-y-5">
@@ -250,7 +277,7 @@ function FaqEditor() {
           </>
         )}
       </Panel>
-      <SaveBar state={state} dirty={dirty} onSave={save} onReset={() => setItems(JSON.parse(saved))} saveLabel="Vragen opslaan" />
+      <SaveBar state={state} dirty={dirty} elsewhere={textsDirty && 'Op de andere tabbladen is nog niet alles opgeslagen.'} onSave={save} onReset={() => setItems(JSON.parse(saved))} saveLabel="Vragen opslaan" />
     </>
   );
 }

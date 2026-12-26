@@ -7,7 +7,6 @@ import { BilingualField, friendlyError, ListEditor, LoadingBlock, Notice, PageHe
 
 function problemsFor(business: BusinessSettings): Partial<Record<keyof BusinessSettings, string>> {
   const problems: Partial<Record<keyof BusinessSettings, string>> = {};
-  if (business.companyName.trim().length < 2) problems.companyName = 'Vul de bedrijfsnaam in.';
   if (!/^\+?[0-9]{8,15}$/.test(business.phoneLink.replace(/[\s-]/g, ''))) problems.phoneLink = 'Vul het nummer in cijfers in, bijvoorbeeld +31612345678.';
   if (business.phoneDisplay.trim().length < 6) problems.phoneDisplay = 'Vul het telefoonnummer in zoals bezoekers het zien.';
   if (!/^[0-9]{8,15}$/.test(business.whatsappNumber.replace(/[\s+-]/g, ''))) problems.whatsappNumber = 'Vul het nummer in zonder + en zonder 0 vooraan, bijvoorbeeld 31612345678.';
@@ -79,14 +78,8 @@ export default function Business() {
           <BilingualField label="Openingstijden" nl={draft.hoursNl} en={draft.hoursEn} onChangeNl={(hoursNl) => set({ hoursNl })} onChangeEn={(hoursEn) => set({ hoursEn })} placeholderNl="Ma-Za: 08:00-18:00" />
         </div>
       </Panel>
-      <Panel title="Bedrijf">
-        <div className="grid gap-6 sm:grid-cols-2">
-          <TextField label="Naam op de website" value={draft.companyName} onChange={(companyName) => set({ companyName })} error={shown.companyName} />
-          <TextField label="Uitgevoerd door (officiële naam)" value={draft.legalName} onChange={(legalName) => set({ legalName })} help="Staat in de voettekst. Leeg laten om niet te tonen." />
-        </div>
-        <div className="mt-6">
-          <ListEditor label="Werkgebied (plaatsen)" items={draft.serviceAreas} onChange={(serviceAreas) => set({ serviceAreas })} addLabel="Plaats toevoegen" />
-        </div>
+      <Panel title="Werkgebied" description="Deze plaatsen staan op de homepage, de contactpagina, de dienstenpagina’s en de kostenpagina. De pagina’s voor Almere en Amsterdam hebben een eigen, vaste lijst.">
+        <ListEditor label="Plaatsen" items={draft.serviceAreas} onChange={(serviceAreas) => set({ serviceAreas })} addLabel="Plaats toevoegen" />
       </Panel>
       <Panel title="Sociale media" description="Laat een veld leeg als u dat kanaal niet gebruikt; de link verdwijnt dan van de website.">
         <div className="grid gap-6">

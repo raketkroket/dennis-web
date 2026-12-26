@@ -173,7 +173,6 @@ export default function Configurator({ title = 'h2', id = 'prijs' }: Configurato
     width: decimal(sizeW),
     options: optionIds.length ? `${t('site.preview3dWith')}${optionIds.map((optionId) => labelFor(optionId).toLowerCase()).join(', ')}` : '',
   }) : t('site.preview3dTitle');
-  const [titleTop, titleBottom] = t('configuratorPage.title').split('|');
 
   return (
     <section ref={rootRef} id={id} className="cfg" data-step={draft.step} aria-label={t('common.calculatePrice')}>
@@ -198,7 +197,7 @@ export default function Configurator({ title = 'h2', id = 'prijs' }: Configurato
         )}
         {title && (
           <div className="cfg-title">
-            <TitleTag>{titleTop} <br />{titleBottom}</TitleTag>
+            <TitleTag>{t('configuratorPage.title')}</TitleTag>
             <p>{t('marketing.estimateLabel')}</p>
           </div>
         )}
