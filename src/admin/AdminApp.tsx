@@ -13,6 +13,7 @@ import { RequestDetail, RequestsList } from './pages/Requests';
 import SiteContent from './pages/SiteContent';
 import CalculatorAdmin from './pages/CalculatorAdmin';
 import Business from './pages/Business';
+import ContentWeek from './pages/ContentWeek';
 import Appearance from './pages/Appearance';
 
 function AdminRoutes() {
@@ -31,6 +32,7 @@ function AdminRoutes() {
           <Route index element={<Overview />} />
           <Route path="projecten" element={<Projects />} />
           <Route path="projecten/:id" element={<ProjectEditor />} />
+          <Route path="content" element={<ContentWeek />} />
           <Route path="fotos" element={<Photos />} />
           <Route path="reviews" element={<Reviews />} />
           <Route path="aanvragen" element={<RequestsList />} />

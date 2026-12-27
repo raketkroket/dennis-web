@@ -80,6 +80,109 @@ export function RequestsList() {
   );
 }
 
+// Local drafts only. The request message helps detect details already provided,
+// but is never copied into the quotation or sent to a service for analysis.
+function intakeText(row: QuoteRequestRow, language: QuoteRequestRow['language']) {
+  const en = language === 'en';
+  const message = row.message || '';
+  const pair = /\d+(?:[.,]\d+)?\s*(?:cm|m|meter|metre)?\s*(?:x|×|bij|by)\s*\d/i.test(message);
+  const length = pair || !!row.length_m || /\b(?:lengte|length)\s*[:=]?\s*\d|\d\s*(?:cm|m|meter)?\s*(?:lang|long)\b/i.test(message);
+  const width = pair || !!row.width_m || /\b(?:breedte|width)\s*[:=]?\s*\d|\d\s*(?:cm|m|meter)?\s*(?:breed|wide)\b/i.test(message);
+  const questions: string[] = [];
+  if (!length || !width) {
+    const size = !length && !width ? (en ? 'length and width' : 'lengte en breedte') : !width ? (en ? 'width' : 'breedte') : (en ? 'length' : 'lengte');
+    questions.push(en ? 'The approximate ' + size + ' of the space' : 'De geschatte ' + size + ' van de ruimte');
+  }
+  if (!row.city?.trim() && !/\b(?:woonplaats|plaats|city|town|locatie|location)\s*:\s*\p{L}/iu.test(message)) {
+    questions.push(en ? 'The town where the work is needed' : 'De plaats waar het werk uitgevoerd wordt');
+  }
+  if (!/\b(?:foto|photo|picture|image|bijlage|attachment)/i.test(message)) {
+    questions.push(en ? 'A few photos of the space as it is now' : 'Een paar foto’s van de huidige situatie');
+  }
+  if (!/\b(?:jan(?:uari|uary)?|feb(?:ruari|ruary)?|maart|march|apr(?:il)?|mei|may|jun[ie]?|jul[iy]?|aug(?:ustus|ust)?|sep(?:tember)?|okt(?:ober)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|20\d{2}|zsm|asap|zo snel mogelijk|as soon as possible|volgende (?:week|maand)|next (?:week|month)|voorjaar|zomer|najaar|winter|spring|summer|autumn|flexibel|flexible)\b|\b\d{1,2}[/-]\d{1,2}\b/i.test(message)) {
+    questions.push(en ? 'When you would like the work done' : 'Wanneer u het werk graag wilt laten uitvoeren');
+  }
+  if (!/\b(?:budget|begroting|richtbedrag|euro|eur)\b|€/i.test(message)) {
+    questions.push(en ? 'Your budget range, if you have one (optional)' : 'Een richtbedrag, als u dat al weet (optioneel)');
+  }
+  const firstName = row.name.trim().split(/\s+/)[0];
+  const greeting = (en ? 'Hello' : 'Hallo') + (firstName ? ' ' + firstName : '') + ',';
+  const thanks = en ? 'Thank you for contacting Denra Badkamers.' : 'Bedankt voor uw aanvraag bij Denra Badkamers.';
+  const reply = questions.length
+    ? [en ? 'Could you send us the following?' : 'Zou u ons het volgende kunnen sturen?', ...questions.map((question) => '• ' + question)].join('\n')
+    : en ? 'We’ll review the details and get back to you.' : 'We bekijken de gegevens en komen bij u terug.';
+  return [greeting, thanks, reply, en ? 'Kind regards,\nDenra Badkamers' : 'Met vriendelijke groet,\nDenra Badkamers'].join('\n\n');
+}
+
+function quoteText(row: QuoteRequestRow) {
+  const lines = ['Conceptofferte – Denra Badkamers', serviceLabels[row.service] ?? 'Renovatie'];
+  if (row.room_type) lines.push('Ruimte: ' + (row.room_type === 'wc' ? 'WC' : 'Badkamer'));
+  if (row.length_m) lines.push('Lengte: ' + formatNumber(row.length_m) + ' m');
+  if (row.width_m) lines.push('Breedte: ' + formatNumber(row.width_m) + ' m');
+  if (row.area_m2) lines.push('Oppervlakte: ' + formatNumber(row.area_m2) + ' m²');
+  for (const option of row.selected_options ?? []) lines.push('• ' + option.label + ' (' + formatEuro(option.price) + ')');
+  lines.push(row.estimate_total == null ? 'Prijs nog te bepalen.' : 'Totaalindicatie inclusief gekozen opties: ' + formatEuro(row.estimate_total));
+  lines.push('Indicatief. Werkzaamheden, maten en prijzen moeten nog worden gecontroleerd.');
+  return lines.join('\n');
+}
+
+function DraftActions({ text, phone }: { text: string; phone?: string }) {
+  const [feedback, setFeedback] = useState({ value: '', message: '' });
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setFeedback({ value: text, message: 'Gekopieerd.' });
+    } catch {
+      setFeedback({ value: text, message: 'Selecteer en kopieer de tekst handmatig.' });
+    }
+  }
+  return (
+    <div className="mt-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <button type="button" className="btn-secondary min-h-12" disabled={!text.trim()} onClick={copy}>
+          {phone !== undefined ? 'Bericht kopiëren' : 'Kopiëren voor Jortt'}
+        </button>
+        {phone && /^\d{8,15}$/.test(phone) && (
+          <button type="button" className="btn-primary min-h-12" disabled={!text.trim()}
+            onClick={() => window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer')}>
+            Open in WhatsApp
+          </button>
+        )}
+      </div>
+      <p role="status" className="mt-2 text-[15px] text-denra-muted">{feedback.value === text ? feedback.message : ''}</p>
+    </div>
+  );
+}
+
+function RequestDrafts({ row }: { row: QuoteRequestRow }) {
+  const [language, setLanguage] = useState<QuoteRequestRow['language']>(row.language === 'en' ? 'en' : 'nl');
+  const [drafts, setDrafts] = useState(() => ({ nl: intakeText(row, 'nl'), en: intakeText(row, 'en') }));
+  const [quote, setQuote] = useState(() => quoteText(row));
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <Panel title="WhatsApp" className="min-w-0" description="Controleer de vragen aan de hand van het klantbericht. U verstuurt het bericht zelf in WhatsApp.">
+        <div role="group" aria-label="Taal van het bericht" className="mb-4 flex flex-wrap gap-2">
+          {(['nl', 'en'] as const).map((lang) => (
+            <button type="button" key={lang} aria-pressed={language === lang} onClick={() => setLanguage(lang)}
+              className={'min-h-11 px-4 text-[15px] ' + (language === lang ? 'bg-denra-ink text-denra-ivory' : 'border border-denra-ink/20')}>
+              {lang === 'nl' ? 'Nederlands' : 'Engels'}
+            </button>
+          ))}
+        </div>
+        <TextField label="Conceptbericht" multiline rows={9} value={drafts[language]} onChange={(value) => setDrafts((current) => ({ ...current, [language]: value }))} />
+        <DraftActions text={drafts[language]} phone={whatsappNumber(row.phone)} />
+      </Panel>
+      <Panel title="Conceptofferte voor Jortt" className="min-w-0" description="Controleer het bedrag, de btw en de werkzaamheden. Plak de tekst zelf in Jortt. Er wordt niets geboekt of verstuurd.">
+        {row.client_total !== null && row.estimate_total !== null && row.client_total !== row.estimate_total && (
+          <div className="mb-4"><Notice tone="warning">De klant zag een ander bedrag. Het concept gebruikt de serverberekening.</Notice></div>
+        )}
+        <TextField label="Offertetekst" multiline rows={9} value={quote} onChange={setQuote} help="Bewerkingen in beide concepten blijven alleen op deze pagina." />
+        <DraftActions text={quote} />
+      </Panel>
+    </div>
+  );
+}
+
 export function RequestDetail() {
   const { id } = useParams();
   const client = useAdminClient();
@@ -150,6 +253,8 @@ export function RequestDetail() {
           ) : <p className="text-denra-muted">De klant heeft geen prijsberekening meegestuurd.</p>}
         </Panel>
       </div>
+
+      <RequestDrafts key={row.id} row={row} />
 
       <Panel title="Afhandeling">
         <div className="space-y-5">
