@@ -1,3 +1,4 @@
+import BufferExport from '../BufferExport';
 import { useState, useEffect, useRef } from 'react';
 import { Check, ChevronLeft, ChevronRight, Copy, Download, FileUp, Film, LockKeyhole } from 'lucide-react';
 import { photoLibrary } from '../../content/photoLibrary';
@@ -196,6 +197,7 @@ export default function ContentWeek() {
         <button className={button} disabled={!count || dirty || busy} onClick={approvedExport}><Download size={16}/>Alleen goedgekeurd ({count})</button>
       </div>
     </>}
+    {draft && !dirty && status === "ready" && <BufferExport week={draft} key={monday + "-" + draft.revision}/>}
     <Panel title="Verder met de aanvragen">
       <p className="text-sm leading-6">Open een <GuardedLink to="/admin/aanvragen" className="underline underline-offset-4">offerteaanvraag</GuardedLink> voor een WhatsApp-antwoord en een conceptofferte voor Jortt. Controleer de inhoud voordat u deze gebruikt.</p>
     </Panel>

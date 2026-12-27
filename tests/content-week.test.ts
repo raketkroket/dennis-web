@@ -37,3 +37,23 @@ test('editing revokes only affected approvals and stale writes fail', () => {
   assert.deepEqual(revised(approved,later).approved,[true,true,false,true,false,true,true,false]);
   assert.throws(()=>revised(approved,draft));
 });
+
+import { bufferCsv } from '../src/lib/bufferExport.ts';
+test('only approved single image posts can be staged for Buffer', () => {
+  const x = current();
+  const slot = {day:4, image:'/assets/een foto-123.jpg',time:'12:00'};
+  assert.throws(()=>bufferCsv(x,[slot]));
+  x.approved.fill(true);
+  x.posts[4].caption='Eén "foto", graag.\n\nWat denk jij?';
+  const content = bufferCsv(x,[slot]);
+  assert.match(content, /^Text,Image URL,Tags,Posting Time\r\n/);
+  assert.match(content, /Eén ""foto"", graag/);
+  assert.match(content, /2027-01-01 12:00/);
+  assert.match(content, /een%20foto-123.jpg/);
+  assert.ok(!content.includes('Eigen beeld'));
+  assert.throws(()=>bufferCsv(x,[slot,slot]));
+  assert.throws(()=>bufferCsv(x,[{...slot,image:'https://example.org/a.jpg'}]));
+  assert.throws(()=>bufferCsv(x,[{...slot,day:2}]));
+  x.posts[4].caption='  =1+1';
+  assert.throws(()=>bufferCsv(x,[slot]));
+});

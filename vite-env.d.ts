@@ -21,3 +21,8 @@ declare module '*&format=webp' {
   const src: string;
   export default src;
 }
+
+declare module '*&format=jpg' {
+  const src: string;
+  export default src;
+}
