@@ -20,25 +20,34 @@ export default function HeroSection() {
   const animateIn = useStartedOnClient();
   const chosenPhoto = usePagePhoto('homeHero');
   const video = useRef<HTMLVideoElement>(null);
-  const [playVideo, setPlayVideo] = useState(false);
+  const [videoAllowed, setVideoAllowed] = useState(false);
   const [videoShown, setVideoShown] = useState(false);
   const [paused, setPaused] = useState(false);
+  // A chosen photo can arrive after the film has started; the film then makes way for it.
+  const playVideo = videoAllowed && !chosenPhoto;
   const featured = projects.find((project) => project.isFeatured && project.cover);
 
   // The film only loads in the browser, and not for visitors who asked for
   // less motion or less data; the still is shown until it plays.
   useEffect(() => {
-    if (chosenPhoto) return;
     const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (!lessMotion && !saveData) setPlayVideo(true);
-  }, [chosenPhoto]);
+    if (!lessMotion && !saveData) setVideoAllowed(true);
+  }, []);
 
   useEffect(() => {
     const element = video.current;
     if (!element) return;
     element.muted = true;
     element.play().catch(() => {});
+    return () => {
+      // A film that is only taken off the page keeps downloading.
+      element.removeAttribute('src');
+      element.load();
+      // If the film comes back, it starts and fades in as on a first visit.
+      setVideoShown(false);
+      setPaused(false);
+    };
   }, [playVideo]);
 
   const togglePlayback = () => {
@@ -61,6 +70,7 @@ export default function HeroSection() {
 
   return (
     <section className="st-hero" aria-labelledby="st-hero-title">
+      {/* decoding: a chosen photo takes over from the still at once, without a dark moment in between. */}
       <img
         src={chosenPhoto?.image.src ?? posterImage.img.src}
         srcSet={chosenPhoto ? chosenPhoto.image.srcSet : Object.values(posterImage.sources)[0]}
@@ -69,7 +79,7 @@ export default function HeroSection() {
         width={1920}
         height={1021}
         fetchPriority="high"
-        decoding="async"
+        decoding={chosenPhoto ? 'sync' : 'async'}
         className="st-hero-media"
       />
       {mounted && playVideo && (
