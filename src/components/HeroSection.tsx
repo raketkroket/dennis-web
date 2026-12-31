@@ -9,7 +9,11 @@ import { pagePhotoAlt, usePagePhoto } from '../content/pagePhotos';
 
 // The bathroom in the hero photo with a still camera: only the steam over the bath
 // and the leaves outside move. A photo chosen in the admin replaces it.
-const heroVideo = '/media/hero.mp4';
+// The same film is kept twice: in H.265, and in H.264 for browsers that cannot
+// play that. Replace them together, and h265Type with them.
+const h265Video = '/media/hero.mp4';
+const h265Type = 'video/mp4; codecs="hvc1.2.4.L120.90"';
+const h264Video = '/media/hero-h264.mp4';
 
 export default function HeroSection() {
   const { t, language } = useLanguage();
@@ -20,11 +24,11 @@ export default function HeroSection() {
   const animateIn = useStartedOnClient();
   const chosenPhoto = usePagePhoto('homeHero');
   const video = useRef<HTMLVideoElement>(null);
-  const [videoAllowed, setVideoAllowed] = useState(false);
+  const [videoFile, setVideoFile] = useState<string | null>(null);
   const [videoShown, setVideoShown] = useState(false);
   const [paused, setPaused] = useState(false);
   // A chosen photo can arrive after the film has started; the film then makes way for it.
-  const playVideo = videoAllowed && !chosenPhoto;
+  const playVideo = videoFile !== null && !chosenPhoto;
   const featured = projects.find((project) => project.isFeatured && project.cover);
 
   // The film only loads in the browser, and not for visitors who asked for
@@ -32,7 +36,8 @@ export default function HeroSection() {
   useEffect(() => {
     const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (!lessMotion && !saveData) setVideoAllowed(true);
+    if (lessMotion || saveData) return;
+    setVideoFile(document.createElement('video').canPlayType(h265Type) ? h265Video : h264Video);
   }, []);
 
   useEffect(() => {
@@ -49,6 +54,13 @@ export default function HeroSection() {
       setPaused(false);
     };
   }, [playVideo]);
+
+  // A browser can say it plays H.265 and still fail, even halfway through. The still is shown
+  // again, without the button, until the other film plays. A film the visitor had paused stays off.
+  const handleVideoError = () => {
+    setVideoShown(false);
+    if (!paused) setVideoFile(h264Video);
+  };
 
   const togglePlayback = () => {
     const element = video.current;
@@ -85,7 +97,7 @@ export default function HeroSection() {
       {mounted && playVideo && (
         <video
           ref={video}
-          src={heroVideo}
+          src={videoFile}
           autoPlay
           muted
           loop
@@ -94,6 +106,7 @@ export default function HeroSection() {
           aria-hidden="true"
           tabIndex={-1}
           onPlaying={() => setVideoShown(true)}
+          onError={handleVideoError}
           className={`st-hero-media transition-opacity duration-1000 ${videoShown ? 'opacity-100' : 'opacity-0'}`}
         />
       )}
@@ -129,7 +142,7 @@ export default function HeroSection() {
         {/* Always in the layout, shown once the film plays, so nothing moves when it starts. Its words
             say what it will do (pause or play), so it is a plain button, not a pressed/unpressed one. */}
         <div className="st-wrap mt-6 flex justify-end lg:mt-8">
-          <button type="button" className={`st-pause ${mounted && playVideo ? '' : 'invisible'}`} onClick={togglePlayback} disabled={!(mounted && playVideo)}>
+          <button type="button" className={`st-pause ${playVideo && videoShown ? '' : 'invisible'}`} onClick={togglePlayback} disabled={!(playVideo && videoShown)}>
               <i aria-hidden="true">
                 {paused
                   ? <svg width="9" height="10" viewBox="0 0 9 10"><path d="M0 0l9 5-9 5z" fill="currentColor" /></svg>
