@@ -115,6 +115,12 @@ function intakeText(row: QuoteRequestRow, language: QuoteRequestRow['language'])
 }
 
 function quoteText(row: QuoteRequestRow) {
+  if (row.service === 'Seniorenbadkamer') {
+    // Stop before postcode, period and the free-text customer's message.
+    const end = row.message.indexOf('\n\nPostcode: ');
+    const details = end > 0 ? row.message.slice(0, end) : 'Controleer de berekening in het klantbericht.';
+    return ['Conceptofferte – Denra Badkamers', details].join('\n');
+  }
   const lines = ['Conceptofferte – Denra Badkamers', serviceLabels[row.service] ?? 'Renovatie'];
   if (row.room_type) lines.push('Ruimte: ' + (row.room_type === 'wc' ? 'WC' : 'Badkamer'));
   if (row.length_m) lines.push('Lengte: ' + formatNumber(row.length_m) + ' m');
@@ -229,7 +235,7 @@ export function RequestDetail() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Panel title="Bericht van de klant">
-          <p className="whitespace-pre-line text-[17px] leading-relaxed">{row.message}</p>
+          <p className="whitespace-pre-line break-words text-[17px] leading-relaxed">{row.message}</p>
           <dl className="mt-5 space-y-1 border-t border-denra-line pt-4 text-[15px]">
             <div><dt className="inline text-denra-muted">E-mail: </dt><dd className="inline break-all">{row.email}</dd></div>
             <div><dt className="inline text-denra-muted">Telefoon: </dt><dd className="inline">{row.phone}</dd></div>
@@ -238,7 +244,7 @@ export function RequestDetail() {
           </dl>
         </Panel>
         <Panel title="Prijsberekening van de klant">
-          {row.room_type ? (
+          {row.service === 'Seniorenbadkamer' ? <p>De volledige berekening met de gekozen opties en eventuele posten op aanvraag staat in het klantbericht. De prijs is bij ontvangst op de server berekend.</p> : row.room_type ? (
             <>
               <dl className="space-y-1 text-[15px]">
                 <div className="flex justify-between gap-4"><dt className="text-denra-muted">Ruimte</dt><dd>{row.room_type === 'wc' ? 'WC' : 'Badkamer'}</dd></div>

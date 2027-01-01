@@ -185,7 +185,12 @@ export default function ContentWeek() {
               <button className={button} disabled={busy} onClick={() => {if (window.confirm('Alle wijzigingen sinds de laatste keer opslaan weggooien?')) {setDraft(server); setError(''); setNotice('');}}}>Wijzigingen wissen</button>
             </> : <button className={primary} disabled={busy} onClick={() => save(true)}><Check size={16}/>{draft.approved[selected] ? 'Terug naar concept' : isArticle ? 'Artikel goedkeuren' : 'Bericht goedkeuren'}</button>}
             <button className={button} disabled={busy} onClick={async () => {
-              try {await navigator.clipboard.writeText(isArticle ? draft.blog : post.caption); setNotice('Tekst gekopieerd.');}
+              try {
+                const text = isArticle ? draft.blog : post?.caption;
+                if (!text) throw Error('Geen bericht geselecteerd.');
+                await navigator.clipboard.writeText(text);
+                setNotice('Tekst gekopieerd.');
+              }
               catch {setError('Selecteer en kopieer de tekst handmatig.');}
             }}><Copy size={16}/>Kopiëren</button>
           </div>

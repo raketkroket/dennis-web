@@ -1,0 +1,339 @@
+.sc.st {
+  font-size: 1.125rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.sc,
+.sc :is(h2, input, textarea, aside, button) {
+  scroll-margin-block: calc(var(--header-height, 76px) + 1.5rem);
+}
+.sc small {
+  display: block;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--st-body);
+}
+.sc p {
+  margin-block: 1rem;
+  color: var(--st-body);
+}
+.sc :is(button, summary, .sc-choice) {
+  min-height: 3.125rem;
+  cursor: pointer;
+}
+.sc :is(button, summary, .sc-choice):hover {
+  background-color: var(--st-beige);
+}
+.sc button {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  padding: 0.6rem 0.9rem;
+}
+.sc :is(button, input):disabled {
+  cursor: default;
+}
+.sc button:disabled {
+  opacity: 0.58;
+}
+.sc :is(input, textarea, button, summary):focus-visible {
+  outline: 3px solid #86522f;
+  outline-offset: 3px;
+}
+.sc svg {
+  flex: none;
+}
+.sc nav ol {
+  display: flex;
+  flex-wrap: wrap;
+  border-block: 1px solid var(--st-line);
+  margin-bottom: clamp(1.5rem, 4cqw, 3rem);
+}
+.sc nav li {
+  flex: 1 1 auto;
+}
+.sc nav button {
+  width: 100%;
+  padding-inline: 0.5rem;
+  border-bottom: 3px solid transparent;
+}
+.sc nav button[aria-current] {
+  border-color: var(--st-espresso);
+  font-weight: bold;
+}
+.sc nav button span {
+  font-weight: 500;
+  font-size: 1rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  min-width: 1.8rem;
+}
+.sc nav button[aria-current] span,
+.sc .sc-primary,
+.sc .sc-primary:hover,
+.sc-price {
+  background: var(--st-espresso);
+  color: var(--st-paper);
+}
+.sc .sc-primary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25rem;
+}
+.sc-layout {
+  display: grid;
+  gap: clamp(1.5rem, 4cqw, 4rem);
+}
+.sc-editor,
+.sc-summary,
+.sc fieldset,
+.sc label,
+.sc fieldset > div {
+  min-width: 0;
+}
+.sc h2 {
+  margin-bottom: 1rem;
+}
+.sc h2:focus,
+.sc-summary:focus {
+  outline: none;
+}
+.sc h3 {
+  font-size: 2rem;
+  line-height: 1.1;
+  font-weight: 500;
+}
+.sc .sc-mobile,
+.sc-tools button {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  padding-inline: 0.15rem;
+}
+.sc-grid,
+.sc-packages {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 0.75rem 1.5rem;
+}
+.sc input:not([type='radio'], [type='checkbox'], .sr-only),
+.sc textarea {
+  display: block;
+  width: 100%;
+  background: white;
+  border: 1px solid var(--st-muted);
+  border-radius: 0.125rem;
+  min-height: 3rem;
+  padding: 0.7rem;
+  margin-top: 0.35rem;
+  min-width: 0;
+}
+.sc form fieldset > label {
+  display: block;
+  margin-block: 1.25rem;
+}
+.sc legend,
+.sc summary {
+  font-weight: 600;
+}
+.sc .sc-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  align-content: center;
+  gap: 0.85rem;
+  padding: 1rem;
+  border: 1px solid var(--st-grey);
+  border-radius: 0.15rem;
+}
+.sc-packages .sc-choice {
+  padding: clamp(1rem, 2cqw, 1.6rem);
+  align-items: start;
+}
+.sc-packages input {
+  margin-top: 0.3rem;
+}
+.sc-packages strong {
+  font-size: 1.28rem;
+  font-weight: 600;
+}
+.sc-packages span span {
+  display: block;
+  margin: 0.5rem 0;
+  color: var(--st-body);
+}
+.sc .sc-choice:has(:checked) {
+  border-color: var(--st-ink);
+  background: var(--st-beige);
+  box-shadow: inset 0 0 0 1px var(--st-ink);
+}
+.sc input:is([type='radio'], [type='checkbox']) {
+  height: 1.4rem;
+  width: 1.4rem;
+  accent-color: var(--st-espresso);
+}
+.sc-option {
+  display: flex;
+  flex-direction: column;
+}
+.sc-option .sc-choice {
+  flex: 1;
+}
+.sc-sample {
+  grid-column: 1/-1;
+  display: block;
+  width: 100%;
+  height: 5rem;
+  object-fit: cover;
+  border: 1px solid var(--st-line);
+}
+.sc img.sc-sample {
+  height: auto;
+  aspect-ratio: 1.7;
+}
+.sc-count {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid var(--st-line);
+  border-top: 0;
+}
+.sc-group {
+  border-bottom: 1px solid var(--st-line);
+}
+.sc-group summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 0.25rem;
+  font-size: 1.22rem;
+}
+.sc-group summary::-webkit-details-marker {
+  display: none;
+}
+.sc-group[open] summary svg {
+  transform: rotate(180deg);
+}
+.sc-group summary small {
+  margin-top: 0.35rem;
+}
+.sc-next,
+.sc-images,
+.sc-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.sc-next {
+  margin-block: 1.75rem 0.5rem;
+}
+.sc-next .sc-primary {
+  margin-left: auto;
+}
+.sc-summary {
+  --pad: clamp(1rem, 2.4cqw, 2rem);
+  background: var(--st-beige);
+  padding: 0 var(--pad) var(--pad);
+}
+.sc-price {
+  margin: 0 calc(-1 * var(--pad)) 1.5rem;
+  padding: 1rem var(--pad);
+}
+.sc-price strong {
+  display: block;
+  font-size: 1.6rem;
+}
+.sc-summary dl {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.sc-summary dl > div {
+  display: flex;
+  gap: 0.25rem 0.75rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--st-line);
+}
+.sc-summary dd {
+  font-weight: 600;
+}
+.sc .sc-error {
+  color: #8c2518;
+  font-weight: 600;
+}
+.sc-images button {
+  padding: 0.25rem;
+  border: 1px solid var(--st-grey);
+}
+.sc-images img {
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: cover;
+}
+@container (min-width: 35rem) {
+  .sc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 60rem) {
+  .sc-layout {
+    grid-template-columns: minmax(0, 1.9fr) minmax(21rem, 1fr);
+  }
+  .sc .sc-mobile,
+  .sc-tools button:first-child:not(:only-child) {
+    display: none;
+  }
+  .sc-price {
+    position: sticky;
+    top: var(--header-height, 76px);
+  }
+  .sc .sc-editor {
+    align-self: start;
+  }
+}
+@container (max-width: 59.99rem) {
+  .sc-layout[data-final='true'] .sc-summary {
+    order: -1;
+  }
+  .sc-next .sc-primary {
+    margin: 0;
+  }
+}
+@media print {
+  .sc.st {
+    container-type: normal;
+  }
+  .sc-layout {
+    display: block;
+  }
+  .sc nav,
+  .sc-editor,
+  .sc-tools {
+    display: none;
+  }
+  .sc-price {
+    color: black;
+    background: none;
+    position: static;
+  }
+  .sc-summary dl > div {
+    break-inside: avoid;
+  }
+}
+@container (max-width: 59.99rem) {
+  .sc .sc-mobile {
+    position: sticky;
+    inset-block-start: var(--header-height, 76px);
+    z-index: 1;
+    background: var(--st-paper);
+    padding-inline: 0.5rem;
+    border-bottom: 1px solid var(--st-line);
+  }
+  .sc-summary .sc-tools {
+    justify-content: space-between;
+  }
+}

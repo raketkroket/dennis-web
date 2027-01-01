@@ -9,6 +9,8 @@
     }
   ],
   "rewrites": [
+    { "source": "/seniorenbadkamers", "destination": "/app" },
+    { "source": "/seniorenbadkamers/:slug", "destination": "/app" },
     {
       "source": "/admin",
       "destination": "/app"

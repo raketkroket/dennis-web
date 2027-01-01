@@ -2,15 +2,18 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 // The logo without its empty margin; 444 px wide is enough for sharp screens.
 import logo from '../assets/denra-logo.png?w=444&format=webp';
+import { useSeniorVisibility, seniorPath } from '../senioren/visibility';
 import { useLanguage } from '../i18n/useLanguage';
 import { useSiteContent } from '../content/SiteContentProvider';
 
 export default function Footer() {
   const { t, language } = useLanguage();
+  const seniors = useSeniorVisibility();
   const { business } = useSiteContent();
   const services = [
     { label: t('studio.sBathroom'), path: '/badkamerrenovatie' },
     { label: t('studio.sToilet'), path: '/wc-renovatie' },
+    ...(seniors ? [{ label: 'Seniorenbadkamers', path: seniorPath() }] : []),
     { label: t('nav.interior'), path: '/binnenrenovatie' },
     { label: t('studio.costs'), path: '/badkamer-renovatie-kosten' },
   ];

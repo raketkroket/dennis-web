@@ -12,12 +12,30 @@ const root = resolve(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 const ssrDir = join(root, 'dist-ssr');
 const server = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href);
-const { pages, notFound, canonicalUrl, siteUrl, render, loadPublishedContent, packContent } = server;
+const { pages: allPages, notFound, canonicalUrl, siteUrl, render, loadPublishedContent, packContent } = server;
 
 // Dennis's texts, photos, colours and projects from the admin. Rendered into
 // every page, and saved once as a cacheable file the browser loads before it
 // takes over the page (index.tsx), so both start from the same content.
 const content = await loadPublishedContent();
+// Never bake rates or private drafts into the client. A build before the first
+// publication must not expose the new section in navigation or the sitemap.
+async function seniorsPublished() {
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return false;
+  const { createClient } = await import('@supabase/supabase-js');
+  const db = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {auth:{persistSession:false}});
+  const bucket = 'denra-content-private';
+  const info = await db.storage.getBucket(bucket);
+  if (info.data?.public !== false) return false;
+  const store = db.storage.from(bucket);
+  const files = await store.list('senioren', {limit:1, sortBy:{column:'name',order:'desc'}});
+  const name = files.data?.[0]?.name;
+  if (!name || !/^\d{8}\.json$/.test(name)) return false;
+  const file = await store.download('senioren/' + name);
+  return file.data && file.data.size <= 65536 && JSON.parse(await file.data.text()).published === true;
+}
+const active = Boolean(await seniorsPublished().catch(() => false));
+const pages = allPages.filter(page => active || !page.path.startsWith('/seniorenbadkamers'));
 let contentTags = '';
 if (content) {
   const packed = packContent(content);
@@ -97,7 +115,7 @@ function service(page) {
 const target = (path) => (path === '/' ? join(dist, 'index.html') : join(dist, `${path.slice(1)}.html`));
 
 async function writePage(page, url, file) {
-  const rendered = await render(url, content);
+  const rendered = await render(url, content, active);
   if (!rendered.includes('<main')) throw new Error(`Prerendered ${page.path} has no <main>`);
   // React puts image preload hints in front of the markup; they belong in <head>.
   // Only the high-priority hint (the hero photo) is kept, so it is not held
@@ -106,7 +124,7 @@ async function writePage(page, url, file) {
   const markup = rendered.slice(allHints.length);
   const hints = (allHints.match(/<link [^>]*\/?>/g) ?? []).filter((hint) => hint.includes('fetchPriority="high"')).join('');
   const html = withMeta(template, page)
-    .replace('</head>', `${hints}${contentTags}${breadcrumbs(page)}${service(page)}</head>`)
+    .replace('</head>', `${active ? '<meta name="denra-senioren" content="1">' : ''}${hints}${contentTags}${breadcrumbs(page)}${service(page)}</head>`)
     .replace('<div id="root"></div>', () => `<div id="root">${markup}</div>`);
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, html);

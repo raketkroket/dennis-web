@@ -3,6 +3,8 @@
 // HTML file per page (scripts/prerender.ts), so crawlers get the right text
 // without running JavaScript.
 
+import { seniorTopics } from '../senioren/topics';
+import { seniorPath } from '../senioren/visibility';
 export const siteUrl = 'https://denrabadkamers.nl';
 
 export interface PageMeta {
@@ -122,6 +124,10 @@ export const pages: PageMeta[] = [
     title: 'Algemene voorwaarden | Denra Badkamers',
     description: 'De algemene voorwaarden van Denra Badkamers voor renovatiewerkzaamheden.',
   },
+  ...seniorTopics.map(({slug, name, title, description}) => ({
+    path: seniorPath(slug), name, title, description,
+    parent: slug ? seniorPath() : undefined, service: {name},
+  })),
 ];
 
 export const notFound: PageMeta = {

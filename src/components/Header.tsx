@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 // The logo without its empty margin; 444 px wide is enough for sharp screens.
 import logo from '../assets/denra-logo.png?w=444&format=webp';
 import LanguageSwitcher from './LanguageSwitcher';
+import { useSeniorVisibility, seniorPath } from '../senioren/visibility';
 import { useLanguage } from '../i18n/useLanguage';
 import { useSiteContent } from '../content/SiteContentProvider';
 
@@ -14,6 +15,7 @@ const FILM_TONES: Record<string, 'clear' | 'open' | 'bare' | undefined> = {
 export default function Header() {
   const location = useLocation();
   const { t } = useLanguage();
+  const seniors = useSeniorVisibility();
   const { business } = useSiteContent();
   // Over the opening films the header is see-through until you scroll, then it turns to paper:
   // light text over the dark home film and the espresso wall on Contact, ink on a thin veil of paper
@@ -33,6 +35,7 @@ export default function Header() {
   const services = [
     { label: t('studio.sBathroom'), path: '/badkamerrenovatie' },
     { label: t('studio.sToilet'), path: '/wc-renovatie' },
+    ...(seniors ? [{ label: 'Seniorenbadkamers', path: seniorPath() }] : []),
     { label: t('nav.interior'), path: '/binnenrenovatie' },
     { label: t('studio.costs'), path: '/badkamer-renovatie-kosten' },
   ];

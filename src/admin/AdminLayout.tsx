@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Building2, Calculator, CalendarDays, ExternalLink, FileText, Home, Image, Inbox, LayoutGrid, LogOut, Menu, Palette, RefreshCw, Star, X } from 'lucide-react';
+import { Building2, ShowerHead, Calculator, CalendarDays, ExternalLink, FileText, Home, Image, Inbox, LayoutGrid, LogOut, Menu, Palette, RefreshCw, Star, X } from 'lucide-react';
 import logo from '../assets/denra-logo.png';
 import { useAdminClient, useAuth } from './auth';
 import { formatDate, useGuard } from './ui';
@@ -11,6 +11,7 @@ const adminNav = [
     group: 'Website',
     items: [
       { to: '/admin/uitstraling', label: 'Uitstraling', icon: Palette },
+      { to: '/admin/seniorenbadkamers', label: 'Seniorenbadkamers', icon: ShowerHead },
       { to: '/admin/website', label: 'Teksten', icon: FileText },
       { to: '/admin/projecten', label: 'Projecten', icon: LayoutGrid },
       { to: '/admin/content', label: 'Contentweek', icon: CalendarDays },

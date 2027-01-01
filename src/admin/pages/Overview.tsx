@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Calculator, FileText, Image, Inbox, LayoutGrid, Palette, Star } from 'lucide-react';
+import { ArrowRight, ShowerHead, Calculator, FileText, Image, Inbox, LayoutGrid, Palette, Star } from 'lucide-react';
 import { useAdminClient, useAuth } from '../auth';
 import { formatDate, friendlyError, Notice, PageHeader, StatusBadge } from '../ui';
 
@@ -51,6 +51,7 @@ export default function Overview() {
     { to: '/admin/projecten/nieuw', icon: LayoutGrid, label: 'Nieuw project toevoegen', text: 'Foto’s uploaden, titel en omschrijving invullen en publiceren.' },
     { to: '/admin/uitstraling', icon: Palette, label: 'Kleuren en foto’s', text: 'De kleuren van de website en de grote foto’s op de pagina’s.' },
     { to: '/admin/website', icon: FileText, label: 'Teksten aanpassen', text: 'Homepage, dienstenpagina’s en veelgestelde vragen.' },
+    { to: '/admin/seniorenbadkamers', icon: ShowerHead, label: 'Seniorenbadkamers', text: 'Pakketten, meerprijzen, foto’s en het voorbeeld voor klanten.' },
     { to: '/admin/calculator', icon: Calculator, label: 'Prijzen bijwerken', text: 'Basisprijzen en opties van de prijscalculator.' },
   ];
 

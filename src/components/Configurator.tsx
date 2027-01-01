@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { track, trackOnce } from '../lib/analytics';
 import {
   calculateEstimate,
@@ -14,6 +14,7 @@ import {
   type RoomType,
 } from '../lib/calculator';
 import { useSiteContent } from '../content/SiteContentProvider';
+import { useSeniorVisibility, seniorPath } from '../senioren/visibility';
 import { useLanguage } from '../i18n/useLanguage';
 import { fill, useLocalized } from '../i18n/format';
 import { loadCalculatorDraft, saveCalculatorDraft, saveQuoteConfiguration, type CalculatorDraft } from '../types/quote';
@@ -35,6 +36,7 @@ interface ConfiguratorProps {
 
 export default function Configurator({ title = 'h2', id = 'prijs' }: ConfiguratorProps) {
   const { language, t } = useLanguage();
+  const seniors = useSeniorVisibility();
   const pick = useLocalized();
   const navigate = useNavigate();
   const { calculator } = useSiteContent();
@@ -253,6 +255,10 @@ export default function Configurator({ title = 'h2', id = 'prijs' }: Configurato
                     </label>
                   );
                 })}
+                {seniors && <Link to={seniorPath('samenstellen')} className="cfg-room" style={{gridColumn:'1 / -1', minHeight:0}}>
+                  <span className="nm" style={{fontSize:'clamp(1.45rem, 3vw, 2rem)'}}>Seniorenbadkamers ↗</span>
+                  <span className="ds">Stel uw veilige badkamer samen met een lage instap, steun en antislipvloer.</span>
+                </Link>}
               </fieldset>
             </div>
           )}

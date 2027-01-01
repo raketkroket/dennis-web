@@ -22,11 +22,11 @@ export async function loadPublishedContent(): Promise<SiteContent | null> {
   return loadSiteContent(client, defaultSiteContent());
 }
 
-async function renderOnce(url: string, content: SiteContent | null): Promise<string> {
+async function renderOnce(url: string, content: SiteContent | null, active: boolean): Promise<string> {
   const { prelude } = await prerenderToNodeStream(
     <React.StrictMode>
       <StaticRouter location={url}>
-        <App initialContent={content} />
+        <App initialContent={content} seniorsActive={active} />
       </StaticRouter>
     </React.StrictMode>,
     // One complete document: never split large sections out for streaming.
@@ -42,9 +42,9 @@ async function renderOnce(url: string, content: SiteContent | null): Promise<str
  * imported page code; the second renders with it in place, so the page comes
  * out in one piece instead of as a hidden copy that a script moves into place.
  */
-export async function render(url: string, content: SiteContent | null = null): Promise<string> {
-  await renderOnce(url, content);
-  const html = await renderOnce(url, content);
+export async function render(url: string, content: SiteContent | null = null, active = false): Promise<string> {
+  await renderOnce(url, content, active);
+  const html = await renderOnce(url, content, active);
   if (/<template|\$RC|hidden id="S:/.test(html)) throw new Error(`${url} still has a deferred part after the second render`);
   return html;
 }

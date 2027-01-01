@@ -7,6 +7,7 @@ import { LanguageProvider } from './src/i18n/LanguageProvider';
 import { SiteContentProvider } from './src/content/SiteContentProvider';
 import type { SiteContent } from './src/content/types';
 
+import { SeniorVisibility, seniorPath } from './src/senioren/visibility';
 import Home from './src/pages/Home';
 import NotFound from './src/pages/NotFound';
 import LocalServicePage from './src/pages/LocalServicePage';
@@ -41,6 +42,7 @@ const OverOns = lazyPage(() => import('./src/pages/OverOns'));
 const Contact = lazyPage(() => import('./src/pages/Contact'));
 const ConfiguratorPage = lazyPage(() => import('./src/pages/ConfiguratorPage'));
 const AlgemeneVoorwaarden = lazyPage(() => import('./src/pages/AlgemeneVoorwaarden'));
+const Senioren = lazyPage(() => import('./src/senioren/PublicPage'));
 const Ervaringen = lazyPage(() => import('./src/pages/Ervaringen'));
 
 const pagesByPath: Record<string, { preload: () => Promise<unknown> }> = {
@@ -59,7 +61,7 @@ const pagesByPath: Record<string, { preload: () => Promise<unknown> }> = {
 
 /** Loads the file of the page at this address, if it is a separately loaded page. */
 // eslint-disable-next-line react-refresh/only-export-components
-export const preloadPage = (pathname: string) => pagesByPath[pathname.replace(/\/+$/, '') || '/']?.preload() ?? Promise.resolve();
+export const preloadPage = (pathname: string) => pathname.startsWith(seniorPath()) ? Senioren.preload() : pagesByPath[pathname.replace(/\/+$/, '') || '/']?.preload() ?? Promise.resolve();
 
 const AdminApp = lazy(() => import('./src/admin/AdminApp'));
 
@@ -191,6 +193,7 @@ const AppRoutes = () => {
             <Route path="/projecten" element={<Projecten />} />
             <Route path="/over-ons" element={<OverOns />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/seniorenbadkamers/:slug?" element={<Senioren />} />
             <Route path="/configurator" element={<ConfiguratorPage />} />
             <Route path="/ervaringen" element={<Ervaringen />} />
             <Route path="/algemene-voorwaarden" element={<AlgemeneVoorwaarden />} />
@@ -205,7 +208,21 @@ const AppRoutes = () => {
 // StaticRouter when the build writes the HTML for each page.
 // initialContent: Dennis's content as it was baked into the page at build
 // time (scripts/prerender.mjs), so the page and React start from the same text.
-const App: React.FC<{ initialContent?: SiteContent | null }> = ({ initialContent }) => {
+const App: React.FC<{ initialContent?: SiteContent | null; seniorsActive?: boolean }> = ({ initialContent, seniorsActive = false }) => {
+  const [active, setActive] = React.useState(seniorsActive);
+  React.useEffect(() => {
+    if (location.pathname.startsWith('/admin')) return;
+    const controller = new AbortController();
+    const update = () => {
+      if (document.visibilityState === 'hidden') return;
+      fetch('/api/senioren?status=1', {signal: controller.signal, cache: 'no-store'})
+        .then(res => res.ok ? res.json() : null)
+        .then(data => { if (typeof data?.active === 'boolean') setActive(data.active); }).catch(() => undefined);
+    };
+    update();
+    document.addEventListener('visibilitychange', update);
+    return () => { controller.abort(); document.removeEventListener('visibilitychange', update); };
+  }, []);
   return (
     <div className="denra-root">
       <LazyMotion features={loadMotionFeatures}>
@@ -213,7 +230,7 @@ const App: React.FC<{ initialContent?: SiteContent | null }> = ({ initialContent
         <MotionConfig reducedMotion="user">
         <SiteContentProvider initialContent={initialContent ?? null}>
           <LanguageProvider>
-            <AppRoutes />
+            <SeniorVisibility.Provider value={active}><AppRoutes /></SeniorVisibility.Provider>
           </LanguageProvider>
         </SiteContentProvider>
         </MotionConfig>

@@ -14,8 +14,10 @@ import SiteContent from './pages/SiteContent';
 import CalculatorAdmin from './pages/CalculatorAdmin';
 import Business from './pages/Business';
 import ContentWeek from './pages/ContentWeek';
+import { lazy } from 'react';
 import Appearance from './pages/Appearance';
 
+const Senioren = lazy(() => import('./pages/Senioren'));
 function AdminRoutes() {
   const { state } = useAuth();
   if (state.status === 'loading') return <div className="min-h-screen bg-denra-ivory"><LoadingBlock label="Beheer openen…" /></div>;
@@ -39,6 +41,7 @@ function AdminRoutes() {
           <Route path="aanvragen/:id" element={<RequestDetail />} />
           <Route path="uitstraling" element={<Appearance />} />
           <Route path="website" element={<SiteContent />} />
+          <Route path="seniorenbadkamers" element={<Senioren />} />
           <Route path="calculator" element={<CalculatorAdmin />} />
           <Route path="bedrijf" element={<Business />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />

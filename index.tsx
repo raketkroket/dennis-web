@@ -11,7 +11,7 @@ const container = document.getElementById('root')!;
 const app = (initialContent: SiteContent | null) => (
   <React.StrictMode>
     <BrowserRouter>
-      <App initialContent={initialContent} />
+      <App initialContent={initialContent} seniorsActive={!!document.querySelector('meta[name="denra-senioren"]')} />
     </BrowserRouter>
   </React.StrictMode>
 );
