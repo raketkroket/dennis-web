@@ -73,6 +73,7 @@ export default function Footer() {
             <a href="#main" className="hover:text-c-272521">{t('studio.footerTop')} ↑</a>
           </p>
         </div>
+        <p data-chas-signed="" className="pb-4 text-xs text-c-6e665c"><a href="https://chas.nu/" target="_blank" rel="noopener noreferrer">Made by CHAS</a> · Ontwerp en code niet kopiëren zonder toestemming.</p>
       </div>
     </footer>
   );
