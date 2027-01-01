@@ -18,7 +18,7 @@
   const tile = svg('pattern',{id:'chas-seal-tile', patternUnits:'userSpaceOnUse',width:248,height:316,viewBox:'0 0 248 316'});
   // Half a step between rows, with every full horse kept inside the tile.
   for (const [x,y] of [[15,29],[139,187]]) {
-    const mark=svg('image',{x,y,width:87,height:87,href:logo,opacity:0.32});
+    const mark=svg('image',{x,y,width:87,height:87,href:logo,opacity:0});
     mark.style.setProperty('pointer-events','none','important');
     tile.appendChild(mark);
   }
@@ -41,7 +41,7 @@
   };
   attach();
   document.addEventListener('fullscreenchange',attach);
-  let hold,printing=false;
+  let hold;
   function level(value) {
     for(const node of tile.children) node.setAttribute('opacity',String(value));
   }
@@ -50,14 +50,15 @@
     if(e.key==='PrintScreen' || e.code==='PrintScreen' ||
        (e.metaKey && e.shiftKey && /^(Digit[3456]|KeyS)$/.test(e.code))) {
       clearTimeout(hold);
-      level(0.56);
-      hold=setTimeout(()=>{if(!printing)level(0.32)},3000);
+      level(0.32);
+      hold=setTimeout(()=>level(0),3000);
     }
   }
   for(const name of ['keydown','keyup']) window.addEventListener(name,signal,{capture:true,passive:true});
-  window.addEventListener('beforeprint',()=>{printing=true;level(0.56)});
-  window.addEventListener('afterprint',()=>{printing=false;level(0.32)});
-  window.addEventListener('pageshow',()=>{printing=false;level(0.32);attach()});
+  function reset() {clearTimeout(hold);level(0)}
+  window.addEventListener('pagehide',reset);
+  window.addEventListener('pageshow',()=>{reset();attach()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
   // Static sites and client-side routes sometimes render the footer after page load.
   const creditSelector='footer,[role="contentinfo"],[data-chas-credit],.ftr-base,.hx-footer,.nx-footer,.site-footer';
   function credit(root) {
